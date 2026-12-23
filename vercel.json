@@ -1,10 +1,10 @@
 {
-  "rewrites": [
-    { "source": "/health", "destination": "/api/health" }
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "^/health$", "dest": "/api/proxy?__path=/health" },
+    { "src": "^/api/(.*)$", "dest": "/api/proxy?__path=/api/$1" }
   ],
   "functions": {
-    "api/[...path].ts": {
-      "maxDuration": 60
-    }
+    "api/proxy.js": { "maxDuration": 60 }
   }
 }
