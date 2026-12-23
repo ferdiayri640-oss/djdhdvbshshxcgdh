@@ -708,6 +708,7 @@ let STATE = {
     apiDisabledEngines: [], // engine ids disabled for external API keys
     freeLuraph: false,      // website Free Luraph tab (default OFF — premium only when false)
     webBans: [],            // discord user ids banned from website
+    feedback: [],           // public website feedback (1-5 stars + text), never expires
     webStats: {
         visits: 0,
         logins: 0,
@@ -6419,6 +6420,43 @@ if (require.main === module) {
             const s = getSession(req, {});
             if (s) WEB_SESSIONS.delete(s.token);
             return apiJson(res, 200, { ok: true });
+        }
+
+        // ---- public feedback (stays forever, visible to everyone) ----
+        if (pathOnly === '/api/feedback' && req.method === 'GET') {
+            const list = (Array.isArray(STATE.feedback) ? STATE.feedback : [])
+                .slice()
+                .sort((a, b) => (b.time || 0) - (a.time || 0))
+                .map(f => ({ id: f.id, stars: f.stars, text: f.text, user: f.user || 'Guest', time: f.time }));
+            return apiJson(res, 200, { ok: true, feedback: list });
+        }
+
+        if (pathOnly === '/api/feedback' && req.method === 'POST') {
+            try {
+                const body = await readJsonBody(req, 4096);
+                if (!Array.isArray(STATE.feedback)) STATE.feedback = [];
+                const stars = Math.round(Number(body.stars || body.rating || 0));
+                if (!Number.isFinite(stars) || stars < 1 || stars > 5) {
+                    return apiJson(res, 400, { ok: false, error: 'Pick a rating from 1 to 5 stars' });
+                }
+                const text = String(body.text || body.message || '').replace(/\u0000/g, '').trim().slice(0, 500);
+                if (!text) return apiJson(res, 400, { ok: false, error: 'Write a short message' });
+                const sess = getSession(req, body);
+                const entry = {
+                    id: newToken().slice(0, 12),
+                    stars,
+                    text,
+                    user: sess ? String(sess.username || 'Discord user') : 'Guest',
+                    time: Date.now(),
+                };
+                STATE.feedback.unshift(entry);
+                if (STATE.feedback.length > 1000) STATE.feedback.length = 1000;
+                saveState();
+                return apiJson(res, 200, { ok: true, feedback: entry });
+            } catch (e) {
+                const code = e && e.code === 413 ? 413 : (e && e.code === 400 ? 400 : 500);
+                return apiJson(res, code, { ok: false, error: String(e && e.message || e) });
+            }
         }
 
         if (pathOnly === '/api/detect' && req.method === 'POST') {
