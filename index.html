@@ -597,6 +597,42 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
   .to-top{bottom:88px;left:14px}
 }
 
+/* ---------- big update: code viewer, steps, particles, compare ---------- */
+.hero-canvas{position:absolute;inset:-8%;width:116%;height:116%;z-index:0;pointer-events:none;opacity:.75}
+.steps-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.steps-bar .st{display:flex;align-items:center;gap:6px;font:600 .71rem var(--font);color:var(--muted2);padding:5px 10px 5px 6px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.02);transition:.22s;white-space:nowrap}
+.steps-bar .st span{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:600 .62rem var(--mono);background:rgba(255,255,255,.07);color:var(--muted);transition:.22s}
+.steps-bar .st.done{color:var(--muted);border-color:rgba(52,211,153,.28)}
+.steps-bar .st.done span{background:rgba(52,211,153,.18);color:#6ee7b7}
+.steps-bar .st.active{color:#fff;border-color:rgba(109,155,255,.5);background:rgba(109,155,255,.12);box-shadow:0 0 18px -7px rgba(109,155,255,.7)}
+.steps-bar .st.active span{background:linear-gradient(145deg,#3558c9,#a78bfa);color:#fff}
+.steps-bar i{flex:1;min-width:8px;height:1px;background:linear-gradient(90deg,rgba(109,155,255,.35),rgba(167,139,250,.35))}
+@media(max-width:560px){.steps-bar i{display:none}.steps-bar{gap:6px}.steps-bar .st{padding:4px 8px 4px 5px;font-size:.68rem}}
+.code-view{background:#0a0b11;border:1px solid var(--border);border-radius:12px;padding:10px 0;font:0.8rem/1.7 var(--mono);color:#cbd5e1;overflow:auto;max-height:440px;margin:0;text-align:left}
+.code-view .cl{display:flex;padding:0 12px;min-height:1.7em}
+.code-view .cl:hover{background:rgba(109,155,255,.055)}
+.code-view .ln{flex:none;width:38px;text-align:right;padding-right:14px;color:#4d556a;user-select:none;font-size:.74rem}
+.code-view .lc{white-space:pre}
+.code-view.wrap .lc{white-space:pre-wrap;overflow-wrap:anywhere}
+.t-com{color:#64708a;font-style:italic}
+.t-str{color:#7ee0b8}
+.t-kw{color:#c4a8ff}
+.t-num{color:#f8c98a}
+.t-fn{color:#8fb8ff}
+.compare{position:relative;height:310px;border-radius:16px;overflow:hidden;border:1px solid var(--border-strong);background:#0a0b11;box-shadow:0 30px 60px -40px rgba(0,0,0,1);--pos:55%;touch-action:pan-y}
+.cmp-pane{position:absolute;inset:0;padding:50px 22px 18px;overflow:hidden}
+.cmp-pane pre{margin:0;font:0.8rem/1.75 var(--mono);white-space:pre;overflow:hidden;color:#cbd5e1}
+.cmp-before{background:radial-gradient(600px circle at 20% 10%,rgba(251,113,133,.08),transparent 60%),#090a10}
+.cmp-before pre{color:#8d96ad}
+.cmp-after{background:radial-gradient(600px circle at 80% 10%,rgba(109,155,255,.10),transparent 60%),#0b0c13;clip-path:inset(0 0 0 var(--pos))}
+.cmp-handle{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,#7aa6ff 15%,#a78bfa 85%,transparent);z-index:4;pointer-events:none;box-shadow:0 0 18px rgba(109,155,255,.8)}
+.cmp-handle::after{content:"⇄";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(15,17,25,.95);border:1px solid rgba(109,155,255,.55);color:#dfe7ff;font-size:.95rem;box-shadow:0 10px 26px -12px rgba(0,0,0,.95),0 0 20px -6px rgba(109,155,255,.8)}
+.cmp-tag{position:absolute;top:13px;z-index:5;font:600 .66rem var(--font);letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:rgba(12,13,20,.8);backdrop-filter:blur(8px);pointer-events:none}
+.cmp-tag.before{left:14px;color:#fecdd3;border-color:rgba(251,113,133,.35)}
+.cmp-tag.after{right:14px;color:#c7d6ff;border-color:rgba(109,155,255,.4)}
+#cmpRange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:6}
+@media(max-width:680px){.compare{height:260px}.cmp-pane{padding:46px 14px 14px}.cmp-pane pre{font-size:.7rem;line-height:1.65}}
+
 /* ---------- responsive ---------- */
 @media(max-width:980px){
   .hero{grid-template-columns:1fr;gap:34px}
@@ -702,6 +738,7 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
         </div>
       </div>
       <div class="hero-visual" id="heroVisual">
+        <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
         <div class="glow"></div>
         <div class="ring r1"></div>
         <div class="ring r2"></div>
@@ -769,6 +806,46 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
           <h3>Discord linked</h3>
           <p>Log in with Discord once. Your premium status and role carry over to the website automatically.</p>
         </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Before / after</h2>
+        <p>Drag the slider to compare a protected script with its recovered source.</p>
+      </div>
+      <div class="compare" id="compare">
+        <div class="cmp-pane cmp-before"><pre>local a,b,c = string.char, string.byte, string.sub
+local d = {0x1F,0x8B,0x08,0x00,0x5A,0x2E,0xC3,0x99}
+local e = {{},{},{},{}}
+local function f(g, h)
+  local i = 1
+  while i &lt;= #h do
+    local j, k, l, m = 1, 0, 0, 0
+    for n = 1, 8 do
+      local o = b(h, i) - 1
+      j = j + (o % 2) * 2 ^ (n - 1)
+      o = (o - o % 2) / 2
+    end
+    e[#e + 1] = j
+    i = i + 1
+  end
+end
+return f(a, d)</pre></div>
+        <div class="cmp-pane cmp-after"><pre><span class="t-com">-- recovered source</span>
+<span class="t-kw">local</span> Players = game:<span class="t-fn">GetService</span>(<span class="t-str">"Players"</span>)
+<span class="t-kw">local</span> lp = Players.LocalPlayer
+
+<span class="t-kw">local function</span> <span class="t-fn">give</span>(n)
+  lp.Coins.Value += n <span class="t-kw">or</span> <span class="t-num">50</span>
+<span class="t-kw">end</span>
+
+task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
+<span class="t-fn">give</span>(<span class="t-num">100</span>)</pre></div>
+        <span class="cmp-tag before">Protected</span>
+        <span class="cmp-tag after">Recovered</span>
+        <div class="cmp-handle" aria-hidden="true"></div>
+        <input id="cmpRange" type="range" min="0" max="100" value="55" aria-label="Compare protected and recovered code"/>
       </div>
     </div>
 
@@ -865,6 +942,12 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
     <p class="sub">Loadstring or file — press Detect to identify the protector, then pick the glowing engine to recover the source.</p>
     <div class="tool-grid">
       <div class="panel" id="deobPanel">
+        <div class="steps-bar" id="deobSteps">
+          <div class="st active" data-step="1"><span>1</span>Input</div><i></i>
+          <div class="st" data-step="2"><span>2</span>Detect</div><i></i>
+          <div class="st" data-step="3"><span>3</span>Engine</div><i></i>
+          <div class="st" data-step="4"><span>4</span>Result</div>
+        </div>
         <div class="editor-bar">
           <span class="ed-dot"></span><span class="ed-name">input.lua</span>
           <span class="ed-info" id="inputMeta">0 chars · 0 lines</span>
@@ -887,9 +970,11 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
           <div class="result-head">
             <label class="lbl" id="deobResultTitle">Output</label>
             <span class="result-meta" id="deobResultMeta"></span>
+            <button type="button" class="mini-btn" id="btnRaw" title="Toggle raw text">Raw</button>
             <button type="button" class="mini-btn" id="btnWrap" title="Toggle line wrap">No wrap</button>
           </div>
-          <textarea id="deobOutput" readonly></textarea>
+          <textarea id="deobOutput" readonly class="hidden"></textarea>
+          <pre id="deobView" class="code-view" tabindex="0"></pre>
           <div class="row">
             <button type="button" class="btn btn-solid" id="btnDeobCopy">Copy</button>
             <button type="button" class="btn" id="btnDeobDl">Download</button>
@@ -947,8 +1032,10 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
         <div class="result-head">
           <label class="lbl">Output</label>
           <span class="result-meta" id="lphResultMeta"></span>
+          <button type="button" class="mini-btn" id="btnLphRaw" title="Toggle raw text">Raw</button>
         </div>
-        <textarea id="lphOutput" readonly></textarea>
+        <textarea id="lphOutput" readonly class="hidden"></textarea>
+        <pre id="lphView" class="code-view" tabindex="0"></pre>
         <div class="row">
           <button type="button" class="btn btn-solid" id="btnLphCopy">Copy</button>
           <button type="button" class="btn" id="btnLphDl">Download</button>
@@ -1224,6 +1311,38 @@ function countUp(el, to){
   }
   requestAnimationFrame(step);
 }
+function highlightLine(line){
+  const escHtml = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const re = /(--.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(local|function|end|if|then|else|elseif|for|do|while|repeat|until|return|break|in|and|or|not|nil|true|false|goto)\b|\b(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|0[xX][0-9a-fA-F]+|0[bB][01]+)\b|\b([A-Za-z_][A-Za-z0-9_]*)\b/g;
+  let out = '', last = 0, m;
+  while((m = re.exec(line))){
+    out += escHtml(line.slice(last, m.index));
+    if(m[1]) out += '<span class="t-com">' + escHtml(m[1]) + '</span>';
+    else if(m[2]) out += '<span class="t-str">' + escHtml(m[2]) + '</span>';
+    else if(m[3]) out += '<span class="t-kw">' + escHtml(m[3]) + '</span>';
+    else if(m[4]) out += '<span class="t-num">' + escHtml(m[4]) + '</span>';
+    else if(m[5]){
+      const rest = line.slice(re.lastIndex);
+      if(/^\s*\(/.test(rest)) out += '<span class="t-fn">' + escHtml(m[5]) + '</span>';
+      else out += escHtml(m[5]);
+    }
+    last = re.lastIndex;
+  }
+  out += escHtml(line.slice(last));
+  return out;
+}
+function renderOutputView(text, viewEl){
+  if(!viewEl) return;
+  const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+  viewEl.innerHTML = lines.map((line, i)=>'<div class="cl"><span class="ln">' + (i+1) + '</span><span class="lc">' + highlightLine(line) + '</span></div>').join('');
+}
+function setStep(n){
+  document.querySelectorAll('#deobSteps .st').forEach(el=>{
+    const s = Number(el.getAttribute('data-step'));
+    el.classList.toggle('active', s === n);
+    el.classList.toggle('done', s < n);
+  });
+}
 
 /* drawer */
 $('burger').onclick = () => $('drawer').classList.add('open');
@@ -1411,6 +1530,7 @@ function renderEngines(){
 function openEngine(id){
   showTab('deob');
   detectedEngine = id;
+  setStep(3);
   $('engineWrap').classList.remove('hidden');
   renderEngines();
   const label = (engines.find(e=>e.id===id) || {}).label || id;
@@ -1478,6 +1598,7 @@ function initDrop(){
       if(!f) return;
       input.value = await f.text();
       updateInputMeta();
+      if(input.id === 'deobInput') setStep(1);
       setStatus(status, 'Loaded ' + f.name, 'ok');
       toast('File loaded: ' + f.name, 'ok');
     });
@@ -1552,6 +1673,7 @@ async function resolveInput(raw, st){
 
 $('btnDetect').onclick = async ()=>{
   const st=$('deobStatus'); $('btnDetect').disabled=true;
+  setStep(2);
   $('deobResultWrap').classList.add('hidden');
   try{
     setStatus(st,'Preparing…','live');
@@ -1564,6 +1686,7 @@ $('btnDetect').onclick = async ()=>{
     if(!j.ok) throw new Error(j.error||'Detect failed');
     const d=j.detection||{};
     detectedEngine = d.type||d.id||d.name||null;
+    setStep(3);
     $('engineWrap').classList.remove('hidden');
     renderEngines();
     setStatus(st, detectedEngine?('Detected: '+detectedEngine):'No match — pick engine', detectedEngine?'ok':'err');
@@ -1573,6 +1696,8 @@ $('btnDetect').onclick = async ()=>{
 
 async function runDeob(id){
   const st=$('deobStatus');
+  const t0 = performance.now();
+  setStep(4);
   document.querySelectorAll('#engineButtons .eng').forEach(b=>b.disabled=true);
   $('deobResultWrap').classList.add('hidden');
   setStatus(st,'Devirtualizing ['+id+']…','live');
@@ -1580,20 +1705,22 @@ async function runDeob(id){
     const script = await resolveInput($('deobInput').value, st);
     const j = await api('/api/deobfuscate',{body:{script,engine:id}});
     if(!j.ok) throw new Error(j.error||'Failed');
+    const ms = Math.round(performance.now() - t0);
     $('deobOutput').value = j.output||'';
+    renderOutputView($('deobOutput').value, $('deobView'));
     $('deobResultTitle').textContent = (j.engine||id)+' Deobfuscated!';
-    $('deobResultMeta').textContent = outputMeta($('deobOutput').value);
+    $('deobResultMeta').textContent = outputMeta($('deobOutput').value) + ' · ' + (ms/1000).toFixed(2) + 's';
     $('deobResultWrap').classList.remove('hidden');
-    setStatus(st,'Done — '+(j.engine||id),'ok');
+    setStatus(st,'Done — '+(j.engine||id)+' · '+(ms/1000).toFixed(2)+'s','ok');
     const histLabel = (engines.find(e=>e.id===id)||{}).label || j.engine || id;
-    saveHistory({ engine:id, label:histLabel, input:$('deobInput').value, output:j.output||'', time:Date.now() });
+    saveHistory({ engine:id, label:histLabel, input:$('deobInput').value, output:j.output||'', time:Date.now(), ms });
   }catch(e){ setStatus(st,String(e.message||e),'err'); }
   finally{ document.querySelectorAll('#engineButtons .eng').forEach(b=>b.disabled=false); }
 }
 
 $('btnDeobFile').onclick=()=>$('deobFile').click();
-$('deobFile').onchange=async()=>{ const f=$('deobFile').files[0]; if(!f)return; $('deobInput').value=await f.text(); updateInputMeta(); setStatus($('deobStatus'),'Loaded '+f.name,'ok'); };
-$('btnDeobClear').onclick=()=>{ $('deobInput').value=''; $('deobOutput').value=''; $('deobResultWrap').classList.add('hidden'); $('engineWrap').classList.add('hidden'); updateInputMeta(); setStatus($('deobStatus'),'Cleared.',''); };
+$('deobFile').onchange=async()=>{ const f=$('deobFile').files[0]; if(!f)return; $('deobInput').value=await f.text(); updateInputMeta(); setStep(1); setStatus($('deobStatus'),'Loaded '+f.name,'ok'); };
+$('btnDeobClear').onclick=()=>{ $('deobInput').value=''; $('deobOutput').value=''; $('deobResultWrap').classList.add('hidden'); $('engineWrap').classList.add('hidden'); updateInputMeta(); setStep(1); setStatus($('deobStatus'),'Cleared.',''); };
 $('btnDeobCopy').onclick=async()=>{ await navigator.clipboard.writeText($('deobOutput').value); setStatus($('deobStatus'),'Copied.','ok'); toast('Output copied','ok'); };
 $('btnDeobDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('deobOutput').value],{type:'text/plain'})); a.download='deobfuscated.lua'; a.click(); toast('Download started','ok'); };
 
@@ -1610,6 +1737,7 @@ document.querySelectorAll('#lphVersions .eng').forEach(btn=>{
       const j=await api('/api/deobfuscate',{body:{script:$('lphInput').value,engine:btn.dataset.ver,freeLuraph:true}});
       if(!j.ok) throw new Error(j.error||'Failed');
       $('lphOutput').value=j.output||'';
+      renderOutputView($('lphOutput').value, $('lphView'));
       $('lphResultMeta').textContent=outputMeta($('lphOutput').value);
       $('lphResultWrap').classList.remove('hidden');
       setStatus($('lphStatus'),'Done','ok');
@@ -1705,7 +1833,8 @@ function renderHistory(){
   w.innerHTML = list.map((h,i)=>{
     const d = new Date(h.time || Date.now());
     const t = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
-    return '<button type="button" class="hist-item" data-hist="' + i + '">' + logoHTML(h.engine, h.label, 'sm') + '<span class="hist-name">' + esc(h.label || h.engine) + '</span><span class="t">' + t + '</span></button>';
+    const dur = h.ms ? ' · ' + (h.ms/1000).toFixed(1) + 's' : '';
+    return '<button type="button" class="hist-item" data-hist="' + i + '">' + logoHTML(h.engine, h.label, 'sm') + '<span class="hist-name">' + esc(h.label || h.engine) + '</span><span class="t">' + t + dur + '</span></button>';
   }).join('');
   w.querySelectorAll('[data-hist]').forEach(b=>{
     b.onclick = () => {
@@ -1713,11 +1842,12 @@ function renderHistory(){
       showTab('deob');
       $('deobInput').value = h.input || '';
       $('deobOutput').value = h.output || '';
+      renderOutputView(h.output || '', $('deobView'));
       $('deobResultTitle').textContent = (h.label || h.engine) + ' Deobfuscated!';
-      $('deobResultMeta').textContent = outputMeta(h.output || '');
+      $('deobResultMeta').textContent = outputMeta(h.output || '') + (h.ms ? ' · ' + (h.ms/1000).toFixed(2) + 's' : '');
       $('deobResultWrap').classList.remove('hidden');
       $('engineWrap').classList.remove('hidden');
-      detectedEngine = h.engine; renderEngines(); updateInputMeta();
+      detectedEngine = h.engine; renderEngines(); updateInputMeta(); setStep(4);
       setStatus($('deobStatus'), 'Restored: ' + (h.label || h.engine), 'ok');
     };
   });
@@ -1725,7 +1855,7 @@ function renderHistory(){
 (function initEditor(){
   const ta = $('deobInput');
   if(ta){
-    ta.addEventListener('input', updateInputMeta);
+    ta.addEventListener('input', ()=>{ updateInputMeta(); setStep(1); });
     ta.addEventListener('keydown', e=>{
       if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); $('btnDetect').click(); }
     });
@@ -1734,7 +1864,7 @@ function renderHistory(){
       try{
         const t = await navigator.clipboard.readText();
         if(!t){ toast('Clipboard is empty','err'); return; }
-        ta.value = t; updateInputMeta(); setStatus($('deobStatus'),'Pasted from clipboard.','ok'); toast('Pasted from clipboard','ok');
+        ta.value = t; updateInputMeta(); setStep(1); setStatus($('deobStatus'),'Pasted from clipboard.','ok'); toast('Pasted from clipboard','ok');
       }catch(_){ ta.focus(); toast('Clipboard blocked — press Ctrl+V in the field','err'); }
     };
     updateInputMeta();
@@ -1760,21 +1890,40 @@ function renderHistory(){
   function runQuick(){
     const v = inp.value.trim();
     if(!v){ showTab('deob'); $('deobInput').focus(); toast('Paste a script first','err'); return; }
-    $('deobInput').value = v; updateInputMeta(); showTab('deob');
+    $('deobInput').value = v; updateInputMeta(); setStep(1); showTab('deob');
     setStatus($('deobStatus'),'Loaded from quick start — press Detect or pick an engine.','ok');
     toast('Loaded into deobfuscator','ok'); inp.value = '';
   }
   go.onclick = runQuick;
   inp.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); runQuick(); } });
 })();
-(function initWrap(){
-  const btn = $('btnWrap'), out = $('deobOutput'); if(!btn || !out) return;
+(function initOutputToggles(){
+  const btn = $('btnWrap'), out = $('deobOutput'), view = $('deobView'); if(!btn || !out) return;
   btn.onclick = () => {
     const off = out.getAttribute('wrap') !== 'off';
     out.setAttribute('wrap', off ? 'off' : 'soft');
     out.classList.toggle('nowrap', off);
+    if(view) view.classList.toggle('wrap', !off);
     btn.textContent = off ? 'Wrap' : 'No wrap';
   };
+  const raw = $('btnRaw');
+  if(raw && view){
+    raw.onclick = () => {
+      const showRaw = out.classList.contains('hidden');
+      out.classList.toggle('hidden', !showRaw);
+      view.classList.toggle('hidden', showRaw);
+      raw.textContent = showRaw ? 'Pretty' : 'Raw';
+    };
+  }
+  const lraw = $('btnLphRaw'), lout = $('lphOutput'), lview = $('lphView');
+  if(lraw && lout && lview){
+    lraw.onclick = () => {
+      const showRaw = lout.classList.contains('hidden');
+      lout.classList.toggle('hidden', !showRaw);
+      lview.classList.toggle('hidden', showRaw);
+      lraw.textContent = showRaw ? 'Pretty' : 'Raw';
+    };
+  }
 })();
 (function initDocsCopy(){
   document.querySelectorAll('#page-docs .endpoint').forEach(ep=>{
@@ -1788,6 +1937,51 @@ function renderHistory(){
     const desc = head.lastElementChild;
     if(desc && desc !== head.firstElementChild) head.insertBefore(b, desc); else head.appendChild(b);
   });
+})();
+(function initCompare(){
+  const box = $('compare'), range = $('cmpRange'); if(!box || !range) return;
+  const upd = () => box.style.setProperty('--pos', range.value + '%');
+  range.addEventListener('input', upd);
+  upd();
+})();
+(function initParticles(){
+  const cv = $('heroCanvas'); if(!cv) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ctx = cv.getContext('2d'); if(!ctx) return;
+  let w = 0, h = 0, parts = [], raf = 0;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  function size(){
+    const r = cv.getBoundingClientRect(); w = Math.max(1, r.width); h = Math.max(1, r.height);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.max(16, Math.min(42, Math.round(w * h / 11000)));
+    parts = Array.from({ length: n }, ()=>({ x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-.5)*.32, vy:(Math.random()-.5)*.32, r:Math.random()*1.5+.7 }));
+  }
+  function tick(){
+    ctx.clearRect(0, 0, w, h);
+    for(const p of parts){
+      p.x += p.vx; p.y += p.vy;
+      if(p.x < -10) p.x = w + 10; else if(p.x > w + 10) p.x = -10;
+      if(p.y < -10) p.y = h + 10; else if(p.y > h + 10) p.y = -10;
+    }
+    for(let i = 0; i < parts.length; i++){
+      const a = parts[i];
+      for(let j = i + 1; j < parts.length; j++){
+        const b = parts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx*dx + dy*dy;
+        if(d2 < 130*130){
+          const al = (1 - Math.sqrt(d2)/130) * .26;
+          ctx.strokeStyle = 'rgba(125,165,255,' + al.toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      ctx.fillStyle = 'rgba(165,195,255,.6)';
+      ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI*2); ctx.fill();
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  size(); tick();
+  window.addEventListener('resize', ()=>{ cancelAnimationFrame(raf); size(); tick(); });
 })();
 try{ api('/api/stats/visit',{method:'POST',body:{}}); }catch(_){}
 $('docBase').textContent = API_BASE || location.origin;
