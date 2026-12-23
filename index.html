@@ -634,6 +634,72 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 #cmpRange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:6}
 @media(max-width:680px){.compare{height:260px}.cmp-pane{padding:46px 14px 14px}.cmp-pane pre{font-size:.7rem;line-height:1.65}.cmp-after pre{margin-left:0}}
 
+/* ---------- playground + guide ---------- */
+.playground{padding:0;overflow:hidden}
+.pg-top{padding:14px 16px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.pg-routes{display:flex;gap:6px;flex-wrap:wrap}
+.pg-route{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--muted);font:500 .78rem var(--mono);cursor:pointer;transition:.18s}
+.pg-route:hover{color:#fff;border-color:var(--border-strong)}
+.pg-route.active{color:#fff;border-color:rgba(109,155,255,.5);background:rgba(109,155,255,.13);box-shadow:0 0 18px -8px rgba(109,155,255,.7)}
+.pg-route .method{font-size:.6rem;padding:2px 6px;border-radius:5px}
+.pg-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0}
+.pg-req{padding:18px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:12px}
+.pg-path{display:flex;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0a0b11;font:0.82rem var(--mono);color:#9fb4da;overflow:auto}
+.pg-opt{font:500 .64rem var(--font);color:var(--muted2);text-transform:none;letter-spacing:0;margin-left:4px}
+.pg-body{min-height:120px;font:0.78rem/1.6 var(--mono)!important;resize:vertical;white-space:pre;overflow:auto}
+.pg-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:auto}
+.pg-note{font-size:.74rem;color:var(--muted2)}
+.pg-res{padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pg-res-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pg-badge{font:600 .7rem var(--mono);padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted)}
+.pg-badge.ok{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
+.pg-badge.err{color:#fda4af;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.1)}
+.pg-badge.live{color:#c7d6ff;border-color:rgba(109,155,255,.45);background:rgba(109,155,255,.12)}
+.pg-meta{font:500 .72rem var(--mono);color:var(--muted2);margin-right:auto}
+.pg-out{margin:0;flex:1;min-height:180px;max-height:330px;overflow:auto;padding:14px;border-radius:12px;border:1px solid var(--border);background:#0a0b11;font:0.76rem/1.65 var(--mono);color:#cbd5e1;white-space:pre;text-align:left}
+.pg-out .j-key{color:#8fb8ff}.pg-out .j-str{color:#7ee0b8}.pg-out .j-num{color:#f8c98a}.pg-out .j-bool{color:#c4a8ff}
+.pg-out.err{color:#fda4af}
+@media(max-width:800px){.pg-grid{grid-template-columns:1fr}.pg-req{border-right:0;border-bottom:1px solid var(--border)}}
+.guide-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+.guide-toc{position:sticky;top:96px;padding:16px 12px;border:1px solid var(--border);border-radius:16px;background:rgba(13,15,22,.72);backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:2px}
+.guide-toc .toc-title{font:600 .66rem var(--font);text-transform:uppercase;letter-spacing:.12em;color:var(--muted2);padding:4px 10px 8px}
+.toc-link{text-align:left;background:none;border:0;color:var(--muted);font:500 .81rem var(--font);padding:8px 10px;border-radius:9px;cursor:pointer;transition:.18s;border-left:2px solid transparent}
+.toc-link:hover{color:#fff;background:rgba(255,255,255,.04)}
+.toc-link.active{color:#fff;background:rgba(109,155,255,.12);border-left-color:#7aa6ff}
+.guide-body{min-width:0}
+.gcard{border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg,rgba(19,20,27,.8),rgba(11,12,18,.82));padding:24px;margin-bottom:18px;scroll-margin-top:96px}
+.gcard h3{margin:0 0 8px;font-size:1.15rem}
+.gcard p{color:var(--muted);font-size:.9rem;line-height:1.7;margin:0 0 10px}
+.gcard p:last-child{margin-bottom:0}
+.gcard code{padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.06);font:0.82em var(--mono);color:#c7d6ff}
+.gchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.gchips span{font-size:.72rem;color:var(--muted);border:1px solid var(--border);padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.02)}
+.gsteps{counter-reset:gs;display:grid;gap:12px;margin-top:14px}
+.gstep{counter-increment:gs;display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.02)}
+.gstep::before{content:counter(gs);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 .78rem var(--mono);background:linear-gradient(145deg,#3558c9,#a78bfa);color:#fff}
+.gstep b{display:block;margin-bottom:2px;font-size:.9rem}
+.gstep span{color:var(--muted);font-size:.83rem;line-height:1.55}
+.gformats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.gfmt{border:1px solid var(--border);border-radius:12px;padding:14px;background:rgba(255,255,255,.02);min-width:0}
+.gfmt b{font-size:.86rem}
+.gfmt p{font-size:.8rem;margin:4px 0 10px}
+.gfmt pre{margin:0;padding:9px 11px;border-radius:8px;background:#0a0b11;border:1px solid var(--border);font:0.72rem/1.55 var(--mono);color:#9fb4da;overflow:auto;white-space:pre}
+.guide-engines{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.geng{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.02);font-size:.8rem;min-width:0}
+.geng span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gtr{display:grid;gap:10px;margin-top:14px}
+.gtr-row{display:grid;grid-template-columns:minmax(130px,180px) 1fr;gap:14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.02);font-size:.84rem}
+.gtr-row b{color:#fff}
+.gtr-row span{color:var(--muted);line-height:1.55}
+.gcode{margin:12px 0 0!important;padding:12px 14px!important;border-radius:10px;background:#0a0b11;border:1px solid var(--border);font:0.76rem/1.65 var(--mono)!important;color:#cbd5e1;overflow:auto;white-space:pre}
+.g-inline-link{background:none;border:0;color:#9db8ff;font:inherit;cursor:pointer;text-decoration:underline;padding:0}
+.guide-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;border-radius:16px;border:1px solid rgba(109,155,255,.35);background:linear-gradient(120deg,rgba(109,155,255,.14),rgba(167,139,250,.1));margin-top:6px}
+.guide-cta b{display:block;color:#fff;font-size:.95rem}
+.guide-cta span{font-size:.82rem;color:var(--muted)}
+.guide-hint{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:15px 18px;margin-bottom:18px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(120deg,rgba(109,155,255,.12),rgba(167,139,250,.08));font-size:.86rem;color:var(--muted)}
+.guide-hint b{color:#fff;margin-right:6px}
+@media(max-width:860px){.guide-layout{grid-template-columns:1fr}.guide-toc{position:static;flex-direction:row;overflow-x:auto;gap:4px}.guide-toc .toc-title{display:none}.toc-link{border-left:0;border-bottom:2px solid transparent;white-space:nowrap}.toc-link.active{border-left:0;border-bottom-color:#7aa6ff}.gformats{grid-template-columns:1fr}.gtr-row{grid-template-columns:1fr;gap:4px}}
+
 /* ---------- responsive ---------- */
 @media(max-width:980px){
   .hero{grid-template-columns:1fr;gap:34px}
@@ -666,6 +732,7 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
   <div class="drawer-panel">
     <div class="drawer-title">Oblivion Menu</div>
     <button type="button" class="navi active" data-tab="home">Home</button>
+    <button type="button" class="navi" data-tab="guide">Guide</button>
     <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
     <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
     <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
@@ -1112,6 +1179,130 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
       <h3 style="margin-top:22px">Disabled engines</h3>
       <p>The owner can disable engines for external API keys. The website key always keeps full access.</p>
     </div>
+
+    <h2 style="margin-top:34px">Try it live</h2>
+    <p class="sub">Send real requests from your browser. Public routes work right away. Protected routes need your API key or a Discord login.</p>
+    <div class="panel playground" id="playground">
+      <div class="pg-top">
+        <div class="pg-routes" id="pgRoutes">
+          <button type="button" class="pg-route active" data-route="health"><span class="method get">GET</span>/health</button>
+          <button type="button" class="pg-route" data-route="engines"><span class="method get">GET</span>/api/engines</button>
+          <button type="button" class="pg-route" data-route="detect"><span class="method post">POST</span>/api/detect</button>
+          <button type="button" class="pg-route" data-route="deob"><span class="method post">POST</span>/api/deobfuscate</button>
+        </div>
+      </div>
+      <div class="pg-grid">
+        <div class="pg-req">
+          <div class="field" style="margin-bottom:0">
+            <label class="lbl">Path</label>
+            <div class="pg-path"><code id="pgPath">/health</code></div>
+          </div>
+          <div class="field hidden" id="pgKeyField" style="margin-bottom:0">
+            <label class="lbl">X-API-Key <span class="pg-opt">optional with Discord login</span></label>
+            <input id="pgKey" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false"/>
+          </div>
+          <div class="field hidden" id="pgBodyField" style="margin-bottom:0">
+            <label class="lbl">JSON body</label>
+            <textarea id="pgBody" class="pg-body" spellcheck="false"></textarea>
+          </div>
+          <div class="pg-actions">
+            <button type="button" class="btn btn-solid" id="pgSend">Send request <kbd>Ctrl ↵</kbd></button>
+            <span class="pg-note" id="pgNote">Public · no auth needed</span>
+          </div>
+        </div>
+        <div class="pg-res">
+          <div class="pg-res-head">
+            <span class="pg-badge" id="pgStatus">Ready</span>
+            <span class="pg-meta" id="pgMeta"></span>
+            <button type="button" class="mini-btn" id="pgCopy">Copy</button>
+            <button type="button" class="mini-btn" id="pgCurl">Copy cURL</button>
+          </div>
+          <pre class="pg-out" id="pgOut">Pick a route and press Send.</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GUIDE ============ -->
+  <section class="page" id="page-guide">
+    <span class="eyebrow"><i></i> Learn</span>
+    <h2>Deobfuscation guide</h2>
+    <p class="sub">What protectors do, how Oblivion recovers source, and how to get a clean result fast.</p>
+    <div class="guide-layout">
+      <aside class="guide-toc" aria-label="Guide sections">
+        <div class="toc-title">On this page</div>
+        <button type="button" class="toc-link active" data-goto="guide-what">What is obfuscation?</button>
+        <button type="button" class="toc-link" data-goto="guide-steps">Step by step</button>
+        <button type="button" class="toc-link" data-goto="guide-engines-sec">Supported engines</button>
+        <button type="button" class="toc-link" data-goto="guide-formats">Input formats</button>
+        <button type="button" class="toc-link" data-goto="guide-output">Reading the output</button>
+        <button type="button" class="toc-link" data-goto="guide-fix">Troubleshooting</button>
+        <button type="button" class="toc-link" data-goto="guide-api">API quickstart</button>
+      </aside>
+      <div class="guide-body">
+        <article class="gcard" id="guide-what">
+          <h3>What is Lua obfuscation?</h3>
+          <p>Obfuscators rewrite a Lua or Luau script so it is hard to read. Variables get random names, strings are encoded, and the real logic often sits in a virtual machine. The script still runs, but you can no longer see what it does.</p>
+          <p>Oblivion reverses that. It looks at the structure of the script, picks the matching protector and rebuilds readable source from it. Your input is only used to make output.</p>
+          <div class="gchips"><span>String encoding</span><span>Control-flow flattening</span><span>Virtual machines</span><span>Constant wrapping</span></div>
+        </article>
+        <article class="gcard" id="guide-steps">
+          <h3>Step by step</h3>
+          <p>You need four short steps from a protected file to readable code.</p>
+          <div class="gsteps">
+            <div class="gstep"><div><b>Load your script</b><span>Paste Lua or Luau, paste a loadstring, drop a .lua file, or enter a script URL. The quick-start field on the home page skips ahead for you.</span></div></div>
+            <div class="gstep"><div><b>Detect the protector</b><span>Press Detect. Oblivion reads the script and marks the engine that fits best. The Detect step turns green in the step bar.</span></div></div>
+            <div class="gstep"><div><b>Pick or confirm the engine</b><span>If the match is correct, press Deobfuscate. If not, choose another engine below the editor. Every engine shows a logo and its id.</span></div></div>
+            <div class="gstep"><div><b>Read and export</b><span>The result opens in the code viewer with line numbers and Lua colors. Switch to Raw for plain text, copy it, or download it as a .lua file.</span></div></div>
+          </div>
+        </article>
+        <article class="gcard" id="guide-engines-sec">
+          <h3>Supported engines</h3>
+          <p>Oblivion currently loads <b id="guideCount">28</b> engines. They cover Luraph versions 14.3 to 15.2, IronBrew 2, MoonSec, MoonVeil, Prometheus, LuaObfuscator, 77fuscator, PSU, Clyde, XHider and more.</p>
+          <div class="guide-engines" id="guideEngines"></div>
+          <p style="margin-top:14px">A full list with logos and a filter is on the <button type="button" class="g-inline-link" data-tab="obfuscators">Obfuscators page</button>.</p>
+        </article>
+        <article class="gcard" id="guide-formats">
+          <h3>Input formats</h3>
+          <p>Every input type below is accepted in the deobfuscator.</p>
+          <div class="gformats">
+            <div class="gfmt"><b>Raw Lua / Luau</b><p>The whole obfuscated script, straight from the file.</p><pre>local v0 = string.char
+local v1 = string.byte</pre></div>
+            <div class="gfmt"><b>Loadstring</b><p>Paste the loadstring call. Oblivion unwraps it.</p><pre>loadstring(game:HttpGet("https://…"))()</pre></div>
+            <div class="gfmt"><b>Script URL</b><p>A direct https link to the file. The server fetches it for you.</p><pre>https://example.com/script.lua</pre></div>
+            <div class="gfmt"><b>File upload</b><p>Use the Upload button or drop a file on the editor.</p><pre>script.lua · script.txt · script.luau</pre></div>
+          </div>
+        </article>
+        <article class="gcard" id="guide-output">
+          <h3>Reading the output</h3>
+          <p>The viewer shows line numbers and colors for comments, strings, keywords, numbers and function calls. Long scripts scroll inside the box, so the page stays short.</p>
+          <p>Press <b>Raw</b> to see the exact text, and <b>No wrap</b> / <b>Wrap</b> to change line breaks. Copy puts the whole result on your clipboard. Download saves it as <code>deobfuscated.lua</code>.</p>
+          <p>Results start with a short credit line: <code>-- Deobfuscated by gg/obliviondbf</code>. Every run is saved in Recent runs on the deobfuscator page so you can open it again later.</p>
+        </article>
+        <article class="gcard" id="guide-fix">
+          <h3>Troubleshooting</h3>
+          <div class="gtr">
+            <div class="gtr-row"><b>Nothing detected</b><span>The script may be custom or cut off. Paste the full file and pick an engine manually.</span></div>
+            <div class="gtr-row"><b>Engine returns an error</b><span>Try Auto-detect or another version of the same family, for example Luraph 14.8 instead of 14.7.</span></div>
+            <div class="gtr-row"><b>Run takes a long time</b><span>Big Luraph scripts can need minutes. Keep the tab open. The page waits for the server and shows the run time when it finishes.</span></div>
+            <div class="gtr-row"><b>Output is hard to read</b><span>Some code uses generated names and encoded strings. Use the Raw view, search for strings, and rename the main functions by hand.</span></div>
+          </div>
+        </article>
+        <article class="gcard" id="guide-api">
+          <h3>API quickstart</h3>
+          <p>You can do the same flow from a bot or script. Send a POST request with your script and an engine name.</p>
+          <pre class="gcode">curl -X POST BASE/api/deobfuscate \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_KEY" \
+  -d '{"script":"-- lua here","engine":"auto"}'</pre>
+          <p style="margin-top:12px">Test routes directly in your browser on the <button type="button" class="g-inline-link" data-tab="docs">API Docs page</button> in the live playground.</p>
+        </article>
+        <div class="guide-cta">
+          <div><b>Ready to try it?</b><span>Paste your first script and watch the source come back.</span></div>
+          <button type="button" class="btn btn-solid" data-tab="deob">Open deobfuscator →</button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- ============ HELP ============ -->
@@ -1119,6 +1310,11 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
     <span class="eyebrow"><i></i> Support</span>
     <h2>Help &amp; FAQ</h2>
     <p class="sub">Short answers to the most common questions. Need more? Join the Discord.</p>
+
+    <div class="guide-hint">
+      <div><b>New here?</b> The guide explains the full flow in four steps.</div>
+      <button type="button" class="btn btn-solid" data-tab="guide">Open the guide →</button>
+    </div>
 
     <div class="faq">
       <details open>
@@ -1230,6 +1426,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
     </div>
     <div class="foot-col">
       <h4>Resources</h4>
+      <a href="#guide" data-tab="guide">Guide</a>
       <a href="#docs" data-tab="docs">API Docs</a>
       <a href="#help" data-tab="help">Help &amp; FAQ</a>
       <a href="https://discord.gg/obliviondbf" target="_blank" rel="noopener">Discord</a>
@@ -1344,6 +1541,22 @@ function setStep(n){
     el.classList.toggle('done', s < n);
   });
 }
+function highlightJson(src){
+  const escJ = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const re = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(true|false|null)\b|-?\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/g;
+  let out = '', last = 0, m;
+  while((m = re.exec(src))){
+    out += escJ(src.slice(last, m.index));
+    if(m[1]){
+      if(m[2]) out += '<span class="j-key">' + escJ(m[1]) + '</span>' + escJ(m[2]);
+      else out += '<span class="j-str">' + escJ(m[1]) + '</span>';
+    } else if(m[3]) out += '<span class="j-bool">' + escJ(m[3]) + '</span>';
+    else out += '<span class="j-num">' + escJ(m[0]) + '</span>';
+    last = re.lastIndex;
+  }
+  out += escJ(src.slice(last));
+  return out;
+}
 
 /* drawer */
 $('burger').onclick = () => $('drawer').classList.add('open');
@@ -1362,7 +1575,7 @@ function showTab(name){
 document.querySelectorAll('[data-tab]').forEach(el=>{
   el.addEventListener('click', e=>{ const t=el.getAttribute('data-tab'); if(t){ e.preventDefault(); showTab(t);} });
 });
-if(location.hash) showTab(location.hash.slice(1));
+if(location.hash){ const ht = location.hash.slice(1); if($('page-'+ht)) showTab(ht); }
 window.addEventListener('hashchange',()=>{ const t=location.hash.slice(1); if(t && $('page-'+t)) showTab(t); });
 
 /* auth */
@@ -1511,7 +1724,7 @@ async function loadEngines(){
     engines = (j.engines||[]).filter(e=>e.id!=='auto');
     freeLuraph = !!j.freeLuraph;
   }catch(_){ engines = [{id:'luraphv147',label:'Luraph 14.7'}]; }
-  renderEngines(); renderGrid(); renderHomeProtectors(); updateLphGate();
+  renderEngines(); renderGrid(); renderHomeProtectors(); renderGuideEngines(); updateLphGate();
   countUp($('metaEngines'), engines.length);
   countUp($('metaLuraph'), engines.filter(e=>String(e.id).toLowerCase().startsWith('luraphv')).length);
   const be = $('bentoEngines'); if(be) be.innerHTML = '<b>' + engines.length + '</b> ready';
@@ -1614,6 +1827,7 @@ function initPalette(){
     ['home','Home','Page','⌂'],
     ['deob','Deobfuscator','Page','⚙'],
     ['freeluraph','Free Luraph','Page','✦'],
+    ['guide','Guide','Page','📖'],
     ['obfuscators','Obfuscators','Page','◈'],
     ['docs','API Docs','Page','⌘'],
     ['help','Help','Page','?']
@@ -1983,6 +2197,116 @@ function renderHistory(){
   }
   size(); tick();
   window.addEventListener('resize', ()=>{ cancelAnimationFrame(raf); size(); tick(); });
+})();
+function renderGuideEngines(){
+  const box = $('guideEngines'); if(!box) return;
+  const list = (engines || []).filter(e => e && e.id && e.id !== 'auto');
+  const count = $('guideCount'); if(count) count.textContent = String(list.length || 28);
+  if(list.length) box.innerHTML = list.map(e => '<div class="geng">' + logoHTML(e.id, e.label, 'sm') + '<span>' + esc(e.label || e.id) + '</span></div>').join('');
+}
+(function initGuide(){
+  const page = $('page-guide'); if(!page) return;
+  const links = [...page.querySelectorAll('.toc-link')];
+  links.forEach(b => {
+    b.addEventListener('click', () => {
+      const el = $(b.getAttribute('data-goto')); if(!el) return;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 88, behavior:'smooth' });
+    });
+  });
+  function spy(){
+    if(!page.classList.contains('active')) return;
+    const cards = [...page.querySelectorAll('.gcard')]; if(!cards.length) return;
+    let cur = cards[0].id;
+    for(const c of cards){ if(c.getBoundingClientRect().top <= 140) cur = c.id; }
+    links.forEach(l => l.classList.toggle('active', l.getAttribute('data-goto') === cur));
+  }
+  window.addEventListener('scroll', spy, {passive:true});
+  window.addEventListener('resize', spy);
+})();
+(function initPlayground(){
+  const routes = {
+    health: { method:'GET', path:'/health', auth:false, body:null, note:'Public · no auth needed' },
+    engines: { method:'GET', path:'/api/engines', auth:false, body:null, note:'Public · no auth needed' },
+    detect: { method:'POST', path:'/api/detect', auth:true, body:'{\n  "script": "print(\\"hello\\")"\n}', note:'Needs X-API-Key or Discord login' },
+    deob: { method:'POST', path:'/api/deobfuscate', auth:true, body:'{\n  "script": "print(\\"hello\\")",\n  "engine": "auto"\n}', note:'Needs X-API-Key or Discord login' }
+  };
+  const drafts = { detect: routes.detect.body, deob: routes.deob.body };
+  let cur = 'health', lastText = '', lastPretty = '';
+  const pathEl = $('pgPath'), keyF = $('pgKeyField'), bodyF = $('pgBodyField'), bodyEl = $('pgBody'), noteEl = $('pgNote'), statusEl = $('pgStatus'), metaEl = $('pgMeta'), outEl = $('pgOut'), sendBtn = $('pgSend');
+  if(!pathEl || !sendBtn || !outEl) return;
+  function fmtSize(n){ return n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB'; }
+  function setBadge(txt, cls){ statusEl.textContent = txt; statusEl.className = 'pg-badge' + (cls ? ' ' + cls : ''); }
+  function selectRoute(id){
+    if(!routes[id]) return;
+    if(cur && drafts[cur] !== undefined) drafts[cur] = bodyEl.value;
+    cur = id;
+    const r = routes[cur];
+    document.querySelectorAll('#pgRoutes .pg-route').forEach(b => b.classList.toggle('active', b.getAttribute('data-route') === id));
+    pathEl.textContent = r.path;
+    keyF.classList.toggle('hidden', !r.auth);
+    bodyF.classList.toggle('hidden', r.body === null);
+    if(r.body !== null) bodyEl.value = drafts[cur] || r.body;
+    noteEl.textContent = r.note;
+    setBadge('Ready',''); metaEl.textContent = '';
+    outEl.className = 'pg-out'; outEl.textContent = 'Press Send to call ' + r.method + ' ' + r.path + '.';
+    lastText = ''; lastPretty = '';
+  }
+  function buildCurl(r, rawBody, hasKey){
+    let cmd = 'curl -X ' + r.method + ' BASE' + r.path;
+    if(rawBody !== null) cmd += ' \\\n  -H "Content-Type: application/json"';
+    if(r.auth) cmd += ' \\\n  -H "X-API-Key: ' + (hasKey ? '$API_KEY' : 'YOUR_KEY') + '"';
+    if(rawBody !== null) cmd += ' \\\n  -d \'' + rawBody.replace(/'/g, "'\\''") + '\'';
+    return cmd;
+  }
+  async function run(){
+    const r = routes[cur];
+    if(sendBtn.disabled) return;
+    let rawBody = null;
+    if(r.body !== null){
+      rawBody = bodyEl.value.trim();
+      if(!rawBody){ setBadge('Invalid body','err'); outEl.className = 'pg-out err'; outEl.textContent = 'JSON body is empty.'; return; }
+      try{ JSON.parse(rawBody); }
+      catch(err){ setBadge('Invalid JSON','err'); outEl.className = 'pg-out err'; outEl.textContent = 'Body is not valid JSON:\n' + err.message; return; }
+    }
+    const headers = { 'Accept':'application/json' };
+    if(rawBody !== null) headers['Content-Type'] = 'application/json';
+    const key = $('pgKey').value.trim();
+    if(key) headers['X-API-Key'] = key;
+    else if(session) headers['X-Session-Token'] = session;
+    sendBtn.disabled = true;
+    setBadge('Sending…','live'); metaEl.textContent = '';
+    outEl.className = 'pg-out'; outEl.textContent = 'Waiting for response…';
+    try{
+      const t0 = performance.now();
+      const res = await fetch(apiUrl(r.path), { method:r.method, headers, body:rawBody });
+      const ms = Math.round(performance.now() - t0);
+      const text = await res.text();
+      let pretty = text;
+      try{ pretty = JSON.stringify(JSON.parse(text), null, 2); }catch(_){}
+      lastText = text; lastPretty = pretty;
+      setBadge(res.status + ' ' + (res.statusText || (res.ok ? 'OK' : 'Error')), res.ok ? 'ok' : 'err');
+      metaEl.textContent = ms + ' ms · ' + fmtSize(new Blob([text]).size);
+      outEl.className = 'pg-out' + (res.ok ? '' : ' err');
+      if(res.ok && /^\s*[\[{]/.test(pretty)) outEl.innerHTML = highlightJson(pretty);
+      else outEl.textContent = pretty || '(empty response)';
+    }catch(err){
+      setBadge('Request failed','err'); metaEl.textContent = '';
+      outEl.className = 'pg-out err'; outEl.textContent = String(err && err.message || err);
+    }finally{ sendBtn.disabled = false; }
+  }
+  document.querySelectorAll('#pgRoutes .pg-route').forEach(b => { b.onclick = () => selectRoute(b.getAttribute('data-route')); });
+  sendBtn.onclick = run;
+  bodyEl.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); run(); } });
+  $('pgCopy').onclick = async () => {
+    if(!lastText){ toast('Send a request first','err'); return; }
+    try{ await navigator.clipboard.writeText(lastPretty); toast('Response copied','ok'); }catch(_){ toast('Clipboard blocked','err'); }
+  };
+  $('pgCurl').onclick = async () => {
+    const r = routes[cur];
+    const rawBody = r.body !== null ? bodyEl.value.trim() : null;
+    try{ await navigator.clipboard.writeText(buildCurl(r, rawBody, !!$('pgKey').value.trim())); toast('cURL copied','ok'); }catch(_){ toast('Clipboard blocked','err'); }
+  };
+  selectRoute('health');
 })();
 try{ api('/api/stats/visit',{method:'POST',body:{}}); }catch(_){}
 $('docBase').textContent = API_BASE || location.origin;
