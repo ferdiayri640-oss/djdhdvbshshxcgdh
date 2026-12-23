@@ -700,6 +700,92 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .guide-hint b{color:#fff;margin-right:6px}
 @media(max-width:860px){.guide-layout{grid-template-columns:1fr}.guide-toc{position:static;flex-direction:row;overflow-x:auto;gap:4px}.guide-toc .toc-title{display:none}.toc-link{border-left:0;border-bottom:2px solid transparent;white-space:nowrap}.toc-link.active{border-left:0;border-bottom-color:#7aa6ff}.gformats{grid-template-columns:1fr}.gtr-row{grid-template-columns:1fr;gap:4px}}
 
+/* ---------- power update ---------- */
+.cursor-glow{position:fixed;left:0;top:0;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(109,155,255,.10),rgba(109,155,255,0) 65%);opacity:0;transition:opacity .4s;will-change:transform}
+.cursor-glow.on{opacity:1}
+@media(hover:none){.cursor-glow{display:none}}
+.ann-bar{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:9px 12px 9px 14px;border:1px solid rgba(109,155,255,.32);border-radius:14px;background:linear-gradient(90deg,rgba(109,155,255,.13),rgba(167,139,250,.08));font-size:.82rem;color:var(--muted);animation:annIn .5s cubic-bezier(.2,.7,.2,1) both}
+.ann-tag{font:700 .62rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:#0b0c12;background:linear-gradient(135deg,#7aa6ff,#a78bfa);padding:3px 8px;border-radius:999px;flex:none}
+.ann-text{flex:1;min-width:0}
+.ann-open{background:none;border:0;color:#c7d6ff;font:600 .8rem var(--font);cursor:pointer;white-space:nowrap;padding:4px 2px}
+.ann-open:hover{color:#fff}
+.ann-x{background:none;border:0;color:var(--muted2);font-size:1.1rem;line-height:1;cursor:pointer;padding:2px 6px;border-radius:8px;flex:none}
+.ann-x:hover{color:#fff;background:rgba(255,255,255,.06)}
+@keyframes annIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.page.active{animation:pageIn .34s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.btn{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.28);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(2.6);opacity:0}}
+.eng-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;margin-bottom:10px}
+.eng-filter{max-width:190px;padding:7px 10px!important;font-size:.78rem!important}
+.result-head{flex-wrap:wrap}
+.find-bar{display:flex;align-items:center;gap:6px;margin-top:8px;padding:7px 8px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.02)}
+.find-bar input{flex:1;min-width:0;background:#0a0b11;border:1px solid var(--border);border-radius:8px;color:#fff;font:500 .78rem var(--mono);padding:6px 9px;outline:none}
+.find-bar input:focus{border-color:rgba(109,155,255,.6)}
+#findCount{font:500 .72rem var(--mono);color:var(--muted2);white-space:nowrap}
+.hist-head{display:flex;align-items:center;gap:8px}
+.hist-head h3{margin:0}
+.hist-head .mini-btn{margin-left:auto}
+.obf-sort{width:auto!important;padding:9px 12px!important;font-size:.8rem!important}
+.obf-cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.cat-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--muted);font:500 .76rem var(--font);cursor:pointer;transition:.16s}
+.cat-chip:hover{color:#fff;border-color:var(--border-strong)}
+.cat-chip.active{color:#fff;border-color:rgba(109,155,255,.55);background:rgba(109,155,255,.14)}
+.chip{position:relative}
+.chip-info{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);font:600 .72rem var(--mono);cursor:pointer;display:grid;place-items:center;padding:0;transition:.16s}
+.chip-info:hover{color:#fff;border-color:rgba(109,155,255,.6);background:rgba(109,155,255,.14)}
+.faq-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.faq-tools input{flex:1;min-width:180px}
+.faq-tools .btn{padding:9px 14px;font-size:.78rem}
+.faq-empty{margin:-4px 0 14px;color:var(--muted2);font-size:.83rem}
+.faq details.hidden{display:none}
+.toc-progress{height:3px;border-radius:999px;background:rgba(255,255,255,.06);margin:2px 10px 6px;overflow:hidden}
+.toc-progress i{display:block;height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,#7aa6ff,#a78bfa);transition:width .15s linear}
+.toc-percent{font:500 .68rem var(--mono);color:var(--muted2);padding:0 10px 6px}
+.gcard-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.gcard-head h3{margin:0}
+.modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal.open{opacity:1;pointer-events:auto}
+.modal-bg{position:absolute;inset:0;background:rgba(4,5,9,.76);backdrop-filter:blur(8px)}
+.modal-box{position:relative;width:min(560px,100%);max-height:82vh;overflow:auto;padding:24px;border-radius:20px;border:1px solid var(--border-strong);background:linear-gradient(160deg,#151824,#0d0e15);box-shadow:0 40px 90px -40px #000;transform:translateY(12px) scale(.98);transition:.24s cubic-bezier(.2,.7,.2,1)}
+.modal.open .modal-box{transform:none}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:1.15rem}
+.modal-x{width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);font-size:1.1rem;line-height:1;cursor:pointer}
+.modal-x:hover{color:#fff;border-color:var(--border-strong)}
+.keyrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--border);font-size:.86rem;color:var(--muted)}
+.keyrow:last-child{border-bottom:0}
+.keyrow kbd{font:600 .72rem var(--mono);color:#dfe7ff;padding:4px 8px;border-radius:7px;border:1px solid var(--border);background:rgba(255,255,255,.04);white-space:nowrap}
+.clog{display:grid;grid-template-columns:52px 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.clog:last-child{border-bottom:0}
+.clog-ver{grid-row:span 2;align-self:start;font:700 .68rem var(--mono);color:#c7d6ff;border:1px solid rgba(109,155,255,.4);border-radius:999px;padding:4px 9px;text-align:center;background:rgba(109,155,255,.1)}
+.clog b{color:#fff;font-size:.9rem}
+.clog p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.55}
+.eng-modal-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.eng-modal-top .eng-logo{width:48px;height:48px}
+.eng-modal-top h3{margin:0 0 2px}
+.eng-modal-top span{font:500 .76rem var(--mono);color:var(--muted2)}
+.eng-kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:.84rem;color:var(--muted);padding:14px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.02)}
+.eng-kv b{color:#fff}
+.foot-share{background:none;border:1px solid var(--border);border-radius:999px;color:var(--muted);font:500 .74rem var(--font);padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.foot-share:hover{color:#fff;border-color:var(--border-strong)}
+.foot-meta-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.foot-col a.foot-btn{background:none;border:0;padding:4px 0;font:inherit;color:var(--muted);cursor:pointer;text-align:left;width:fit-content}
+.foot-col a.foot-btn:hover{color:#fff;transform:translateX(2px)}
+.pg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pg-auth{font:600 .68rem var(--mono);padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted2);white-space:nowrap}
+.pg-auth.ok{color:#6ee7b7;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.pg-hist{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.pg-hist-title{font:600 .64rem var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);padding-top:6px}
+.pg-hist-list{display:flex;gap:6px;flex-wrap:wrap}
+.pg-hist-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.02);color:var(--muted);font:500 .7rem var(--mono);cursor:pointer}
+.pg-hist-chip:hover{color:#fff;border-color:var(--border-strong)}
+.pg-hist-chip em{font-style:normal;color:#6ee7b7}
+.pg-hist-chip em.err{color:#fda4af}
+@media(max-width:560px){.ann-bar{flex-wrap:wrap}.ann-text{flex-basis:100%;order:2}.ann-open{order:3;margin-left:auto}.ann-x{order:4}.eng-filter{max-width:none;flex:1}}
+@media(prefers-reduced-motion:reduce){.page.active,.ann-bar,.ripple{animation:none!important}.cursor-glow{display:none}}
+
 /* ---------- responsive ---------- */
 @media(max-width:980px){
   .hero{grid-template-columns:1fr;gap:34px}
@@ -726,6 +812,7 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <div class="drawer" id="drawer">
   <div class="drawer-bg" id="drawerBg"></div>
@@ -741,7 +828,7 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
     <div class="drawer-group hidden" id="drawerAdminGroup">Staff</div>
     <button type="button" class="navi hidden" data-tab="admin" id="navAdmin">Admin</button>
     <button type="button" class="navi hidden" data-tab="owner" id="navOwner">Owner</button>
-    <div class="drawer-foot">Oblivion · Lua &amp; Luau deobfuscator<br/><a href="https://discord.gg/obliviondbf">Join our Discord</a></div>
+    <div class="drawer-foot">Oblivion · Lua &amp; Luau deobfuscator<br/><a href="https://discord.gg/obliviondbf">Join our Discord</a> · <a href="#shortcuts" id="drawerShortcuts">Shortcuts</a> · <a href="#whatsnew" id="drawerWhatsNew">What's new</a></div>
   </div>
 </div>
 <div class="palette" id="palette" aria-hidden="true">
@@ -754,6 +841,35 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
     </div>
     <div class="palette-list" id="paletteList"></div>
   </div>
+</div>
+<div class="modal" id="shortcutsModal" aria-hidden="true">
+  <div class="modal-bg" data-close="shortcutsModal"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+    <div class="modal-head"><h3>Keyboard shortcuts</h3><button type="button" class="modal-x" data-close="shortcutsModal" aria-label="Close">×</button></div>
+    <div class="keyrow"><span>Open quick search</span><kbd>Ctrl K</kbd></div>
+    <div class="keyrow"><span>Detect in the editor</span><kbd>Ctrl Enter</kbd></div>
+    <div class="keyrow"><span>Switch pages</span><kbd>Alt 1 – 7</kbd></div>
+    <div class="keyrow"><span>Focus engine search</span><kbd>/</kbd></div>
+    <div class="keyrow"><span>Send playground request</span><kbd>Ctrl Enter</kbd></div>
+    <div class="keyrow"><span>Find in output</span><kbd>Ctrl F</kbd></div>
+    <div class="keyrow"><span>Open this window</span><kbd>?</kbd></div>
+    <div class="keyrow"><span>Close window, palette or drawer</span><kbd>Esc</kbd></div>
+  </div>
+</div>
+<div class="modal" id="whatsNew" aria-hidden="true">
+  <div class="modal-bg" data-close="whatsNew"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="What's new">
+    <div class="modal-head"><h3>What's new</h3><button type="button" class="modal-x" data-close="whatsNew" aria-label="Close">×</button></div>
+    <div class="clog"><span class="clog-ver">v1.4</span><b>Power update</b><p>Output find bar, engine search, engine details, sample loader, smart downloads, FAQ filters, playground history, headers, downloads and auth status, guide progress, announcement bar, cursor glow, ripples, modals, shortcuts and page history.</p></div>
+    <div class="clog"><span class="clog-ver">v1.3</span><b>Playground &amp; guide</b><p>Live API playground on the docs page and a full guide with table of contents, engine tiles and troubleshooting.</p></div>
+    <div class="clog"><span class="clog-ver">v1.2</span><b>Code viewer</b><p>Line numbers, Lua colors, step bar, run time, before/after slider and hero particles.</p></div>
+    <div class="clog"><span class="clog-ver">v1.1</span><b>Navigation &amp; polish</b><p>Scroll progress, mobile bottom bar, quick start field, docs copy buttons and wrap toggle.</p></div>
+    <div class="clog"><span class="clog-ver">v1.0</span><b>Oblivion launch</b><p>Redesigned site, 28 engines with logos, credit clean-up and long-running proxy.</p></div>
+  </div>
+</div>
+<div class="modal" id="engineModal" aria-hidden="true">
+  <div class="modal-bg" data-close="engineModal"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Engine details" id="engineModalBox"></div>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <button type="button" class="to-top" id="btnTop" aria-label="Back to top">↑</button>
@@ -787,6 +903,13 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
       <button type="button" class="btn hidden" id="btnLogout">Logout</button>
     </div>
   </header>
+
+  <div class="ann-bar hidden" id="annBar">
+    <span class="ann-tag">New</span>
+    <span class="ann-text">Live API playground and the full deobfuscation guide are here.</span>
+    <button type="button" class="ann-open" data-tab="docs">Try the playground →</button>
+    <button type="button" class="ann-x" id="annClose" aria-label="Dismiss announcement">×</button>
+  </div>
 
   <!-- ============ HOME ============ -->
   <section class="page active" id="page-home">
@@ -1026,11 +1149,12 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
         <div class="row">
           <button type="button" class="btn btn-solid" id="btnDetect">Detect</button>
           <button type="button" class="btn" id="btnDeobFile">Upload file</button>
+          <button type="button" class="btn" id="btnSample">Try sample</button>
           <input type="file" id="deobFile" accept=".lua,.txt,.luau" class="hidden"/>
           <button type="button" class="btn" id="btnDeobClear">Clear</button>
         </div>
         <div id="engineWrap" class="hidden">
-          <label class="lbl" style="margin-top:18px">Engines</label>
+          <div class="eng-head"><label class="lbl" style="margin:0">Engines</label><input id="engFilter" class="input eng-filter" type="search" placeholder="Filter engines…" aria-label="Filter engines" autocomplete="off"/></div>
           <div class="engines" id="engineButtons"></div>
         </div>
         <div class="status" id="deobStatus">Ready.</div>
@@ -1038,11 +1162,19 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           <div class="result-head">
             <label class="lbl" id="deobResultTitle">Output</label>
             <span class="result-meta" id="deobResultMeta"></span>
+            <button type="button" class="mini-btn" id="btnFind" title="Find in output">Find</button>
             <button type="button" class="mini-btn" id="btnRaw" title="Toggle raw text">Raw</button>
             <button type="button" class="mini-btn" id="btnWrap" title="Toggle line wrap">No wrap</button>
           </div>
           <textarea id="deobOutput" readonly class="hidden"></textarea>
           <pre id="deobView" class="code-view" tabindex="0"></pre>
+          <div class="find-bar hidden" id="findBar">
+            <input id="findInput" type="text" placeholder="Find in raw output…" autocomplete="off" aria-label="Find in output"/>
+            <span id="findCount">0/0</span>
+            <button type="button" class="mini-btn" id="findPrev" aria-label="Previous match">↑</button>
+            <button type="button" class="mini-btn" id="findNext" aria-label="Next match">↓</button>
+            <button type="button" class="mini-btn" id="findClose" aria-label="Close find">×</button>
+          </div>
           <div class="row">
             <button type="button" class="btn btn-solid" id="btnDeobCopy">Copy</button>
             <button type="button" class="btn" id="btnDeobDl">Download</button>
@@ -1068,7 +1200,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           <p>Send scripts through <code>/api/deobfuscate</code>. Check the API Docs tab for examples.</p>
         </div>
         <div class="side-card">
-          <div class="hist-head"><h3>Recent runs</h3><span class="hist-count" id="histCount">0</span></div>
+          <div class="hist-head"><h3>Recent runs</h3><span class="hist-count" id="histCount">0</span><button type="button" class="mini-btn" id="btnHistClear">Clear</button></div>
           <div id="historyList"><p class="hist-empty">No runs yet. Successful runs show up here.</p></div>
           <p style="margin-top:10px;color:var(--muted2);font-size:.72rem">Saved only in this browser.</p>
         </div>
@@ -1120,7 +1252,19 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
     <div class="panel">
       <div class="filter-bar">
         <input id="obfFilter" class="input" type="search" placeholder="Search engines…" autocomplete="off" aria-label="Search engines"/>
+        <select id="obfSort" class="input obf-sort" aria-label="Sort engines">
+          <option value="default">Default order</option>
+          <option value="az">Name A–Z</option>
+          <option value="za">Name Z–A</option>
+        </select>
         <span class="count-pill" id="obfCount">Loading engines…</span>
+      </div>
+      <div class="obf-cats" id="obfCats">
+        <button type="button" class="cat-chip active" data-cat="all">All</button>
+        <button type="button" class="cat-chip" data-cat="luraph">Luraph</button>
+        <button type="button" class="cat-chip" data-cat="ironbrew">IronBrew</button>
+        <button type="button" class="cat-chip" data-cat="moon">Moon</button>
+        <button type="button" class="cat-chip" data-cat="other">Other</button>
       </div>
       <div class="grid" id="obfGrid"></div>
       <p class="sub" style="margin:18px 0 0;font-size:.82rem">The list is fetched from <code>/api/engines</code>. If the API is offline, a fallback entry is shown.</p>
@@ -1190,6 +1334,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           <button type="button" class="pg-route" data-route="detect"><span class="method post">POST</span>/api/detect</button>
           <button type="button" class="pg-route" data-route="deob"><span class="method post">POST</span>/api/deobfuscate</button>
         </div>
+        <span class="pg-auth" id="pgAuth">No auth</span>
       </div>
       <div class="pg-grid">
         <div class="pg-req">
@@ -1205,6 +1350,10 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
             <label class="lbl">JSON body</label>
             <textarea id="pgBody" class="pg-body" spellcheck="false"></textarea>
           </div>
+          <div class="pg-hist hidden" id="pgHistWrap">
+            <span class="pg-hist-title">Recent</span>
+            <div class="pg-hist-list" id="pgHist"></div>
+          </div>
           <div class="pg-actions">
             <button type="button" class="btn btn-solid" id="pgSend">Send request <kbd>Ctrl ↵</kbd></button>
             <span class="pg-note" id="pgNote">Public · no auth needed</span>
@@ -1214,6 +1363,8 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           <div class="pg-res-head">
             <span class="pg-badge" id="pgStatus">Ready</span>
             <span class="pg-meta" id="pgMeta"></span>
+            <button type="button" class="mini-btn" id="pgHeaders">Headers</button>
+            <button type="button" class="mini-btn" id="pgDl">Download</button>
             <button type="button" class="mini-btn" id="pgCopy">Copy</button>
             <button type="button" class="mini-btn" id="pgCurl">Copy cURL</button>
           </div>
@@ -1231,6 +1382,8 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
     <div class="guide-layout">
       <aside class="guide-toc" aria-label="Guide sections">
         <div class="toc-title">On this page</div>
+        <div class="toc-progress"><i id="guideProgressBar"></i></div>
+        <div class="toc-percent" id="guideProgress">0% read</div>
         <button type="button" class="toc-link active" data-goto="guide-what">What is obfuscation?</button>
         <button type="button" class="toc-link" data-goto="guide-steps">Step by step</button>
         <button type="button" class="toc-link" data-goto="guide-engines-sec">Supported engines</button>
@@ -1289,7 +1442,7 @@ local v1 = string.byte</pre></div>
           </div>
         </article>
         <article class="gcard" id="guide-api">
-          <h3>API quickstart</h3>
+          <div class="gcard-head"><h3>API quickstart</h3><button type="button" class="mini-btn" id="guideApiCopy">Copy snippet</button></div>
           <p>You can do the same flow from a bot or script. Send a POST request with your script and an engine name.</p>
           <pre class="gcode">curl -X POST BASE/api/deobfuscate \
   -H "Content-Type: application/json" \
@@ -1315,6 +1468,13 @@ local v1 = string.byte</pre></div>
       <div><b>New here?</b> The guide explains the full flow in four steps.</div>
       <button type="button" class="btn btn-solid" data-tab="guide">Open the guide →</button>
     </div>
+
+    <div class="faq-tools">
+      <input id="faqSearch" class="input" type="search" placeholder="Search questions…" aria-label="Search questions" autocomplete="off"/>
+      <button type="button" class="btn" id="faqAll">Expand all</button>
+      <button type="button" class="btn" id="faqNone">Collapse all</button>
+    </div>
+    <p class="faq-empty hidden" id="faqEmpty">No question matches your search.</p>
 
     <div class="faq">
       <details open>
@@ -1429,9 +1589,11 @@ local v1 = string.byte</pre></div>
       <a href="#guide" data-tab="guide">Guide</a>
       <a href="#docs" data-tab="docs">API Docs</a>
       <a href="#help" data-tab="help">Help &amp; FAQ</a>
+      <a href="#shortcuts" class="foot-btn" id="btnShortcuts">Keyboard shortcuts</a>
+      <a href="#whatsnew" class="foot-btn" id="btnWhatsNew">What's new</a>
       <a href="https://discord.gg/obliviondbf" target="_blank" rel="noopener">Discord</a>
     </div>
-    <div class="foot-bottom"><span>Oblivion · gg/obliviondbf</span><span>Not affiliated with the protectors shown.</span></div>
+    <div class="foot-bottom"><span>Oblivion · gg/obliviondbf</span><span class="foot-meta-right"><button type="button" class="foot-share" id="btnShare">Copy page link</button><span>Not affiliated with the protectors shown.</span></span></div>
   </footer>
 </div>
 
@@ -1497,7 +1659,9 @@ function toast(msg, kind){
 function outputMeta(text){
   const t = String(text || '');
   const lines = t ? t.split('\n').length : 0;
-  return lines + ' lines · ' + t.length.toLocaleString('en-US') + ' chars';
+  const kb = (new Blob([t]).size / 1024).toFixed(1);
+  const fns = (t.match(/\bfunction\b/g) || []).length;
+  return lines + ' lines · ' + t.length.toLocaleString('en-US') + ' chars · ' + kb + ' KB · ' + fns + ' fns';
 }
 function countUp(el, to){
   if(!el) return;
@@ -1562,21 +1726,25 @@ function highlightJson(src){
 $('burger').onclick = () => $('drawer').classList.add('open');
 $('drawerBg').onclick = () => $('drawer').classList.remove('open');
 const mnavMenu = $('mnavMenu'); if(mnavMenu) mnavMenu.onclick = () => $('drawer').classList.add('open');
-function showTab(name){
+let currentTab = 'home';
+function showTab(name, push){
+  const page = $('page-'+name); if(!page) return;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.navi').forEach(n=>n.classList.remove('active'));
-  const page = $('page-'+name); if(page) page.classList.add('active');
+  page.classList.add('active');
   document.querySelectorAll('.navi[data-tab="'+name+'"]').forEach(n=>n.classList.add('active'));
   $('drawer').classList.remove('open');
-  history.replaceState(null,'','#'+name);
+  if(push !== false && name !== currentTab){ try{ history.pushState({tab:name}, '', '#'+name); }catch(_){ history.replaceState(null, '', '#'+name); } }
+  currentTab = name;
   window.scrollTo({top:0,behavior:'smooth'});
   if(name==='owner') refreshOwner();
 }
 document.querySelectorAll('[data-tab]').forEach(el=>{
   el.addEventListener('click', e=>{ const t=el.getAttribute('data-tab'); if(t){ e.preventDefault(); showTab(t);} });
 });
-if(location.hash){ const ht = location.hash.slice(1); if($('page-'+ht)) showTab(ht); }
-window.addEventListener('hashchange',()=>{ const t=location.hash.slice(1); if(t && $('page-'+t)) showTab(t); });
+if(location.hash){ const ht = location.hash.slice(1); if($('page-'+ht)) showTab(ht, false); }
+window.addEventListener('popstate', ()=>{ const t=(location.hash||'').slice(1); showTab(t && $('page-'+t) ? t : 'home', false); });
+window.addEventListener('hashchange', ()=>{ const t=location.hash.slice(1); if(t && $('page-'+t) && t !== currentTab) showTab(t, false); });
 
 /* auth */
 function hasOwnerId(){
@@ -1602,6 +1770,7 @@ function applyUser(){
     ['navAdmin','navAdminTop','navOwner','navOwnerTop','drawerAdminGroup'].forEach(id=>{ const el=$(id); if(el) el.classList.add('hidden'); });
   }
   updateLphGate();
+  if(typeof updatePgAuth === 'function') updatePgAuth();
 }
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
@@ -1730,16 +1899,41 @@ async function loadEngines(){
   const be = $('bentoEngines'); if(be) be.innerHTML = '<b>' + engines.length + '</b> ready';
   const sel = $('ownEngine'); if(sel){ sel.innerHTML = engines.map(e=>'<option value="'+e.id+'">'+esc(e.label||e.id)+'</option>').join(''); }
 }
-let engineFilter = '';
+let engineFilter = '', engQuery = '', engineCat = 'all', engineSort = 'default';
+function engineCategory(e){
+  const id = String(e && e.id || '').toLowerCase();
+  if(id.startsWith('luraph')) return 'luraph';
+  if(id.startsWith('ironbrew')) return 'ironbrew';
+  if(id.startsWith('moon')) return 'moon';
+  return 'other';
+}
 function renderEngines(){
-  const w=$('engineButtons'); w.innerHTML='';
-  engines.forEach(e=>{
+  const w=$('engineButtons'); if(!w) return; w.innerHTML='';
+  const q = engQuery.trim().toLowerCase();
+  const list = engines.filter(e => !q || String(e.label||'').toLowerCase().includes(q) || String(e.id).toLowerCase().includes(q));
+  if(!list.length) w.innerHTML = '<div class="empty-note">No engine matches this filter.</div>';
+  list.forEach(e=>{
     const b=document.createElement('button'); b.type='button'; b.className='eng';
     b.innerHTML = logoHTML(e.id, e.label, 'sm') + '<span>' + esc(e.label||e.id) + '</span>';
     if(detectedEngine && (e.id===detectedEngine || e.id.includes(String(detectedEngine)) || String(detectedEngine).includes(e.id))) b.classList.add('detected');
     b.onclick=()=>runDeob(e.id);
     w.appendChild(b);
   });
+}
+function openEngineModal(id){
+  const e = engines.find(x => x.id === id) || { id, label: id };
+  const box = $('engineModalBox'); if(!box) return;
+  const cat = engineCategory(e);
+  const catName = { luraph:'Luraph', ironbrew:'IronBrew', moon:'Moon', other:'Other' }[cat] || 'Other';
+  box.innerHTML = '<div class="modal-head"><h3>Engine details</h3><button type="button" class="modal-x" data-close="engineModal" aria-label="Close">×</button></div>' +
+    '<div class="eng-modal-top">' + logoHTML(e.id, e.label, '') + '<div><h3>' + esc(e.label || e.id) + '</h3><span>' + esc(e.id) + '</span></div></div>' +
+    '<div class="eng-kv"><span>Engine id</span><b><code>' + esc(e.id) + '</code></b><span>Family</span><b>' + catName + '</b><span>API status</span><b>' + (e.disabled ? 'Disabled for API keys' : 'Available') + '</b><span>Input</span><b>Lua, Luau, loadstring or URL</b></div>' +
+    '<div class="row" style="margin-top:16px"><button type="button" class="btn btn-solid" id="emUse">Use this engine →</button><button type="button" class="btn" id="emCopy">Copy engine id</button></div>';
+  box.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', () => closeModal('engineModal')));
+  openModal('engineModal');
+  const useBtn = $('emUse'), copyBtn = $('emCopy');
+  if(useBtn) useBtn.onclick = ()=>{ closeModal('engineModal'); openEngine(e.id); };
+  if(copyBtn) copyBtn.onclick = async ()=>{ try{ await navigator.clipboard.writeText(e.id); toast('Engine id copied','ok'); }catch(_){ toast('Clipboard blocked','err'); } };
 }
 function openEngine(id){
   showTab('deob');
@@ -1753,19 +1947,33 @@ function openEngine(id){
 function renderGrid(){
   const g=$('obfGrid'); if(!g) return;
   const q = engineFilter.trim().toLowerCase();
-  const list = engines.filter(e => !q || String(e.label||'').toLowerCase().includes(q) || String(e.id).toLowerCase().includes(q));
-  g.innerHTML = list.length ? '' : '<div class="empty-note">No engine matches “' + esc(engineFilter) + '”.</div>';
+  let list = engines.filter(e => (!q || String(e.label||'').toLowerCase().includes(q) || String(e.id).toLowerCase().includes(q)) && (engineCat === 'all' || engineCategory(e) === engineCat));
+  if(engineSort === 'az') list = [...list].sort((a,b)=>String(a.label||a.id).localeCompare(String(b.label||b.id)));
+  else if(engineSort === 'za') list = [...list].sort((a,b)=>String(b.label||b.id).localeCompare(String(a.label||a.id)));
+  g.innerHTML = list.length ? '' : '<div class="empty-note">No engine matches your filter.</div>';
   list.forEach(e=>{
-    const b=document.createElement('button'); b.type='button'; b.className='chip';
+    const b=document.createElement('div'); b.className='chip'; b.setAttribute('role','button'); b.setAttribute('tabindex','0');
     const meta = e.disabled ? 'disabled · API' : 'engine';
-    b.innerHTML = logoHTML(e.id, e.label, '') + '<span class="chip-text"><span class="name">' + esc(e.label||e.id) + '</span><span class="meta">' + meta + '</span></span><span class="arrow">→</span>';
-    b.onclick=()=>openEngine(e.id);
+    b.innerHTML = logoHTML(e.id, e.label, '') + '<span class="chip-text"><span class="name">' + esc(e.label||e.id) + '</span><span class="meta">' + meta + '</span></span><button type="button" class="chip-info" title="Engine details" aria-label="Details for ' + esc(e.label||e.id) + '">i</button><span class="arrow">→</span>';
+    b.onclick = ev => { if(ev.target.closest('.chip-info')){ ev.stopPropagation(); openEngineModal(e.id); return; } openEngine(e.id); };
+    b.onkeydown = ev => { if((ev.key === 'Enter' || ev.key === ' ') && ev.target === b){ ev.preventDefault(); openEngine(e.id); } };
     g.appendChild(b);
   });
   const c=$('obfCount'); if(c) c.innerHTML = '<b>' + list.length + '</b> of ' + engines.length + ' engines';
 }
 const filterInput = $('obfFilter');
 if(filterInput) filterInput.addEventListener('input', ()=>{ engineFilter = filterInput.value; renderGrid(); });
+const engFilterInput = $('engFilter');
+if(engFilterInput) engFilterInput.addEventListener('input', ()=>{ engQuery = engFilterInput.value; renderEngines(); });
+const obfSortSel = $('obfSort');
+if(obfSortSel) obfSortSel.addEventListener('change', ()=>{ engineSort = obfSortSel.value; renderGrid(); });
+const obfCats = $('obfCats');
+if(obfCats) obfCats.addEventListener('click', e=>{
+  const c = e.target.closest('.cat-chip'); if(!c) return;
+  engineCat = c.getAttribute('data-cat') || 'all';
+  [...obfCats.querySelectorAll('.cat-chip')].forEach(x=>x.classList.toggle('active', x === c));
+  renderGrid();
+});
 
 /* motion: spotlight cards + hero tilt */
 function initMotion(){
@@ -1836,8 +2044,13 @@ function initPalette(){
   function items(){
     const out = TABS.map(([id,label,hint,ico])=>({ type:'tab', id, label, hint, html:'<span class="p-ico">' + ico + '</span>' }));
     HOME_PROTECTORS.forEach(([key,label,eng])=>{
-      if(engines.some(e=>e.id===eng || familyKey(e.id)===key)) out.push({ type:'engine', id:eng, label, hint:'Engine', html:logoHTML(key,label,'sm') });
+      if(engines.some(e=>e.id===eng || familyKey(e.id)===key))     out.push({ type:'engine', id:eng, label, hint:'Engine', html:logoHTML(key,label,'sm') });
     });
+    out.push({ type:'act', id:'act-copy', label:'Copy deobfuscated output', hint:'Action', html:'<span class="p-ico">⧉</span>' });
+    out.push({ type:'act', id:'act-download', label:'Download deobfuscated output', hint:'Action', html:'<span class="p-ico">↓</span>' });
+    out.push({ type:'act', id:'act-sample', label:'Load sample script', hint:'Action', html:'<span class="p-ico">✦</span>' });
+    out.push({ type:'act', id:'act-shortcuts', label:'Keyboard shortcuts', hint:'Action', html:'<span class="p-ico">⌨</span>' });
+    out.push({ type:'act', id:'act-whatsnew', label:"What's new", hint:'Action', html:'<span class="p-ico">★</span>' });
     return out;
   }
   function render(){
@@ -1852,7 +2065,9 @@ function initPalette(){
   function close(){ pal.classList.remove('open'); pal.setAttribute('aria-hidden','true'); }
   function choose(i){
     const it = current[i]; if(!it) return; close();
-    if(it.type === 'tab') showTab(it.id); else openEngine(it.id);
+    if(it.type === 'tab') showTab(it.id);
+    else if(it.type === 'engine') openEngine(it.id);
+    else if(it.type === 'act') runPaletteAction(it.id);
   }
   const btn = $('btnPalette'); if(btn) btn.onclick = open;
   const bg = $('paletteBg'); if(bg) bg.onclick = close;
@@ -1937,7 +2152,14 @@ $('btnDeobFile').onclick=()=>$('deobFile').click();
 $('deobFile').onchange=async()=>{ const f=$('deobFile').files[0]; if(!f)return; $('deobInput').value=await f.text(); updateInputMeta(); setStep(1); setStatus($('deobStatus'),'Loaded '+f.name,'ok'); };
 $('btnDeobClear').onclick=()=>{ $('deobInput').value=''; $('deobOutput').value=''; $('deobResultWrap').classList.add('hidden'); $('engineWrap').classList.add('hidden'); updateInputMeta(); setStep(1); setStatus($('deobStatus'),'Cleared.',''); };
 $('btnDeobCopy').onclick=async()=>{ await navigator.clipboard.writeText($('deobOutput').value); setStatus($('deobStatus'),'Copied.','ok'); toast('Output copied','ok'); };
-$('btnDeobDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('deobOutput').value],{type:'text/plain'})); a.download='deobfuscated.lua'; a.click(); toast('Download started','ok'); };
+$('btnDeobDl').onclick=()=>{
+  const eng = String(detectedEngine || 'oblivion').replace(/[^a-z0-9_-]/gi,'') || 'oblivion';
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  const stamp = d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  const name = 'oblivion_' + eng + '_' + stamp + '.lua';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('deobOutput').value],{type:'text/plain'})); a.download=name; a.click();
+  toast('Download: ' + name,'ok');
+};
 
 /* free luraph */
 $('lphDrop').onclick=()=>$('lphFile').click();
@@ -2213,15 +2435,28 @@ function renderGuideEngines(){
       window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 88, behavior:'smooth' });
     });
   });
+  const pct = $('guideProgress'), pbar = $('guideProgressBar');
   function spy(){
     if(!page.classList.contains('active')) return;
     const cards = [...page.querySelectorAll('.gcard')]; if(!cards.length) return;
     let cur = cards[0].id;
     for(const c of cards){ if(c.getBoundingClientRect().top <= 140) cur = c.id; }
     links.forEach(l => l.classList.toggle('active', l.getAttribute('data-goto') === cur));
+    if(pct && pbar){
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, max)));
+      pct.textContent = Math.round(p * 100) + '% read';
+      pbar.style.width = (p * 100).toFixed(1) + '%';
+    }
   }
   window.addEventListener('scroll', spy, {passive:true});
   window.addEventListener('resize', spy);
+  const gc = $('guideApiCopy');
+  if(gc) gc.onclick = async () => {
+    const pre = page.querySelector('#guide-api .gcode'); if(!pre) return;
+    try{ await navigator.clipboard.writeText(pre.textContent); toast('Snippet copied','ok'); gc.textContent='Copied'; setTimeout(()=>{ gc.textContent='Copy snippet'; }, 1400); }
+    catch(_){ toast('Clipboard blocked','err'); }
+  };
 })();
 (function initPlayground(){
   const routes = {
@@ -2231,7 +2466,7 @@ function renderGuideEngines(){
     deob: { method:'POST', path:'/api/deobfuscate', auth:true, body:'{\n  "script": "print(\\"hello\\")",\n  "engine": "auto"\n}', note:'Needs X-API-Key or Discord login' }
   };
   const drafts = { detect: routes.detect.body, deob: routes.deob.body };
-  let cur = 'health', lastText = '', lastPretty = '';
+  let cur = 'health', lastText = '', lastPretty = '', lastHeaders = '', showHeaders = false, lastStatus = 0;
   const pathEl = $('pgPath'), keyF = $('pgKeyField'), bodyF = $('pgBodyField'), bodyEl = $('pgBody'), noteEl = $('pgNote'), statusEl = $('pgStatus'), metaEl = $('pgMeta'), outEl = $('pgOut'), sendBtn = $('pgSend');
   if(!pathEl || !sendBtn || !outEl) return;
   function fmtSize(n){ return n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB'; }
@@ -2249,7 +2484,9 @@ function renderGuideEngines(){
     noteEl.textContent = r.note;
     setBadge('Ready',''); metaEl.textContent = '';
     outEl.className = 'pg-out'; outEl.textContent = 'Press Send to call ' + r.method + ' ' + r.path + '.';
-    lastText = ''; lastPretty = '';
+    lastText = ''; lastPretty = ''; lastHeaders = ''; showHeaders = false; lastStatus = 0;
+    const hb = $('pgHeaders'); if(hb) hb.textContent = 'Headers';
+    updatePgAuth();
   }
   function buildCurl(r, rawBody, hasKey){
     let cmd = 'curl -X ' + r.method + ' BASE' + r.path;
@@ -2283,12 +2520,15 @@ function renderGuideEngines(){
       const text = await res.text();
       let pretty = text;
       try{ pretty = JSON.stringify(JSON.parse(text), null, 2); }catch(_){}
-      lastText = text; lastPretty = pretty;
+      lastText = text; lastPretty = pretty; lastStatus = res.status;
+      try{ lastHeaders = [...res.headers.entries()].map(([k,v]) => k + ': ' + v).join('\n'); }catch(_){ lastHeaders = ''; }
+      showHeaders = false; const hb = $('pgHeaders'); if(hb) hb.textContent = 'Headers';
       setBadge(res.status + ' ' + (res.statusText || (res.ok ? 'OK' : 'Error')), res.ok ? 'ok' : 'err');
       metaEl.textContent = ms + ' ms · ' + fmtSize(new Blob([text]).size);
       outEl.className = 'pg-out' + (res.ok ? '' : ' err');
       if(res.ok && /^\s*[\[{]/.test(pretty)) outEl.innerHTML = highlightJson(pretty);
       else outEl.textContent = pretty || '(empty response)';
+      addPgHistory(cur, rawBody, res.status, ms);
     }catch(err){
       setBadge('Request failed','err'); metaEl.textContent = '';
       outEl.className = 'pg-out err'; outEl.textContent = String(err && err.message || err);
@@ -2306,7 +2546,218 @@ function renderGuideEngines(){
     const rawBody = r.body !== null ? bodyEl.value.trim() : null;
     try{ await navigator.clipboard.writeText(buildCurl(r, rawBody, !!$('pgKey').value.trim())); toast('cURL copied','ok'); }catch(_){ toast('Clipboard blocked','err'); }
   };
+  function loadPgHist(){ try{ return JSON.parse(localStorage.getItem('oblivion_pg_hist_v1') || '[]'); }catch(_){ return []; } }
+  function addPgHistory(route, rawBody, status, ms){
+    try{
+      const list = loadPgHist().filter(h => !(h.route === route && (h.body || '') === (rawBody || '')));
+      list.unshift({ route, body: rawBody || '', status, ms, time: Date.now() });
+      localStorage.setItem('oblivion_pg_hist_v1', JSON.stringify(list.slice(0, 5)));
+    }catch(_){}
+    renderPgHist();
+  }
+  function renderPgHist(){
+    const wrap = $('pgHistWrap'), box = $('pgHist'); if(!wrap || !box) return;
+    const list = loadPgHist();
+    wrap.classList.toggle('hidden', !list.length);
+    const names = { health:'/health', engines:'/engines', detect:'/detect', deob:'/deob' };
+    box.innerHTML = list.map((h,i)=>'<button type="button" class="pg-hist-chip" data-pgh="' + i + '">' + (names[h.route] || h.route) + ' <em class="' + ((h.status >= 200 && h.status < 300) ? '' : 'err') + '">' + h.status + '</em></button>').join('');
+    box.querySelectorAll('[data-pgh]').forEach(b=>{
+      b.onclick = () => {
+        const h = loadPgHist()[Number(b.getAttribute('data-pgh'))]; if(!h || !routes[h.route]) return;
+        selectRoute(h.route);
+        if(routes[h.route].body !== null){ bodyEl.value = h.body || routes[h.route].body; drafts[h.route] = bodyEl.value; }
+        toast('Request restored','ok');
+      };
+    });
+  }
+  const rawBtn = $('btnRaw');
+  const hdrBtn = $('pgHeaders'), dlBtn = $('pgDl'), keyInp = $('pgKey');
+  if(keyInp) keyInp.addEventListener('input', updatePgAuth);
+  if(hdrBtn) hdrBtn.onclick = () => {
+    if(!lastText){ toast('Send a request first','err'); return; }
+    showHeaders = !showHeaders;
+    hdrBtn.textContent = showHeaders ? 'Body' : 'Headers';
+    outEl.className = 'pg-out' + (lastStatus >= 200 && lastStatus < 300 ? '' : ' err');
+    if(showHeaders){ outEl.textContent = lastHeaders || '(no headers)'; }
+    else if(/^\s*[\[{]/.test(lastPretty)) outEl.innerHTML = highlightJson(lastPretty);
+    else outEl.textContent = lastPretty || '(empty response)';
+  };
+  if(dlBtn) dlBtn.onclick = () => {
+    if(!lastText){ toast('Send a request first','err'); return; }
+    const isJson = /^\s*[\[{]/.test(lastPretty);
+    const name = 'oblivion_' + cur + '_' + Date.now() + (isJson ? '.json' : '.txt');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lastPretty], { type: isJson ? 'application/json' : 'text/plain' })); a.download = name; a.click();
+    toast('Saved ' + name,'ok');
+  };
+  renderPgHist();
   selectRoute('health');
+})();
+function updatePgAuth(){
+  const el = $('pgAuth'); if(!el) return;
+  const keyEl = $('pgKey');
+  const hasKey = !!(keyEl && keyEl.value.trim());
+  const hasSession = !!session;
+  el.textContent = hasKey && hasSession ? 'API key + session' : hasKey ? 'API key set' : hasSession ? 'Discord session active' : 'No auth';
+  el.classList.toggle('ok', hasKey || hasSession);
+}
+/* power features */
+function openModal(id){ const m=$(id); if(!m) return; document.querySelectorAll('.modal.open').forEach(x=>{ if(x!==m){ x.classList.remove('open'); x.setAttribute('aria-hidden','true'); } }); m.classList.add('open'); m.setAttribute('aria-hidden','false'); }
+function closeModal(id){ const m=$(id); if(!m) return; m.classList.remove('open'); m.setAttribute('aria-hidden','true'); }
+function anyModalOpen(){ return !!document.querySelector('.modal.open'); }
+function runPaletteAction(id){
+  if(id==='act-copy'){ const out=$('deobOutput'); if(!out || !out.value){ showTab('deob'); setStatus($('deobStatus'),'No output yet — run an engine first.','err'); toast('No output yet','err'); return; } showTab('deob'); $('btnDeobCopy').click(); }
+  else if(id==='act-download'){ const out=$('deobOutput'); if(!out || !out.value){ showTab('deob'); toast('No output yet','err'); return; } showTab('deob'); $('btnDeobDl').click(); }
+  else if(id==='act-sample'){ showTab('deob'); $('btnSample').click(); }
+  else if(id==='act-shortcuts'){ openModal('shortcutsModal'); }
+  else if(id==='act-whatsnew'){ openModal('whatsNew'); }
+}
+(function initSample(){
+  const b=$('btnSample'); if(!b) return;
+  b.onclick = async ()=>{
+    if(b.disabled) return;
+    const old=b.textContent; b.disabled=true; b.textContent='Loading…';
+    try{
+      const url='https://raw.githubusercontent.com/broskieking/Obfuscator-Samples/main/samples/LuaObfuscator/SixZensED__luau-obfuscator-samples/LuaObfuscator/ChaoticGood/1.lua';
+      const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
+      const t=await r.text();
+      $('deobInput').value=t; updateInputMeta(); setStep(1);
+      setStatus($('deobStatus'),'Sample loaded — press Detect or pick LuaObfuscator.','ok'); toast('Sample loaded','ok');
+    }catch(err){ setStatus($('deobStatus'),'Sample failed: '+String(err && err.message || err),'err'); toast('Could not load sample','err'); }
+    finally{ b.disabled=false; b.textContent=old; }
+  };
+})();
+(function initHistClear(){
+  const btn=$('btnHistClear'); if(!btn) return;
+  let armed=false, timer=0;
+  btn.onclick = ()=>{
+    const list=loadHistory();
+    if(!list.length){ toast('History is already empty','err'); return; }
+    if(!armed){ armed=true; btn.textContent='Confirm?'; clearTimeout(timer); timer=setTimeout(()=>{ armed=false; btn.textContent='Clear'; },3000); return; }
+    armed=false; clearTimeout(timer); btn.textContent='Clear';
+    try{ localStorage.removeItem('oblivion_history_v1'); }catch(_){}
+    renderHistory(); toast('History cleared','ok');
+  };
+})();
+(function initFind(){
+  const btn=$('btnFind'), bar=$('findBar'), inp=$('findInput'), count=$('findCount'), out=$('deobOutput'), raw=$('btnRaw'), view=$('deobView');
+  if(!btn || !bar || !inp || !out) return;
+  let matches=[], idx=-1;
+  function ensureRaw(){ if(out.classList.contains('hidden')){ out.classList.remove('hidden'); if(view) view.classList.add('hidden'); if(raw) raw.textContent='Pretty'; } }
+  function open(){ bar.classList.remove('hidden'); setTimeout(()=>inp.focus(),20); if(inp.value) search(inp.value); }
+  function close(){ bar.classList.add('hidden'); matches=[]; idx=-1; inp.blur(); }
+  function jump(){
+    if(!matches.length) return;
+    const q=inp.value, p=matches[idx];
+    out.focus(); out.setSelectionRange(p, p + q.length);
+    const line = out.value.slice(0, p).split('\n').length;
+    count.textContent = (idx+1) + '/' + matches.length + ' · L' + line;
+  }
+  function search(q){
+    matches=[]; idx=-1;
+    const text=out.value || ''; const needle=q.toLowerCase();
+    if(!needle){ count.textContent='0/0'; return; }
+    ensureRaw();
+    const hay=text.toLowerCase(); let pos=0;
+    while(true){ const p=hay.indexOf(needle, pos); if(p<0) break; matches.push(p); pos=p+Math.max(1,needle.length); if(matches.length>2000) break; }
+    if(matches.length){ idx=0; jump(); } else { count.textContent='0/0'; }
+  }
+  function next(dir){ if(!matches.length){ search(inp.value); return; } idx=(idx+dir+matches.length)%matches.length; jump(); }
+  btn.onclick=open;
+  $('findClose').onclick=close;
+  $('findNext').onclick=()=>next(1);
+  $('findPrev').onclick=()=>next(-1);
+  inp.addEventListener('input', ()=>search(inp.value));
+  inp.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); next(e.shiftKey?-1:1); } else if(e.key==='Escape'){ close(); } });
+})();
+(function initFaq(){
+  const page=$('page-help'); if(!page) return;
+  const items=[...page.querySelectorAll('.faq details')];
+  const search=$('faqSearch'), empty=$('faqEmpty');
+  const setAll = open => items.forEach(d=>{ d.open=open; });
+  const a=$('faqAll'), n=$('faqNone');
+  if(a) a.onclick=()=>setAll(true);
+  if(n) n.onclick=()=>setAll(false);
+  if(search){
+    search.addEventListener('input', ()=>{
+      const q=search.value.trim().toLowerCase(); let shown=0;
+      items.forEach(d=>{
+        const hit = !q || d.textContent.toLowerCase().includes(q);
+        d.classList.toggle('hidden', !hit);
+        if(hit){ shown++; if(q) d.open=true; }
+      });
+      if(empty) empty.classList.toggle('hidden', shown>0);
+    });
+  }
+})();
+(function initShare(){
+  const b=$('btnShare'); if(!b) return;
+  b.onclick=async()=>{
+    const url=location.href;
+    try{
+      if(navigator.share){ await navigator.share({ title:'Oblivion — Lua & Luau Deobfuscator', url }); return; }
+      await navigator.clipboard.writeText(url); toast('Page link copied','ok');
+    }catch(err){
+      if(err && err.name === 'AbortError') return;
+      try{ await navigator.clipboard.writeText(url); toast('Page link copied','ok'); }catch(_){ toast('Clipboard blocked','err'); }
+    }
+  };
+})();
+(function initPower(){
+  const ann=$('annBar');
+  if(ann){
+    let dismissed=false;
+    try{ dismissed = localStorage.getItem('oblivion_ann_v1') === '1'; }catch(_){}
+    if(!dismissed) ann.classList.remove('hidden');
+    const ac=$('annClose');
+    if(ac) ac.onclick=()=>{ ann.classList.add('hidden'); try{ localStorage.setItem('oblivion_ann_v1','1'); }catch(_){} };
+  }
+  const glow=$('cursorGlow');
+  const fine=window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(glow && fine && !reduce){
+    let gx=-999, gy=-999, raf=0;
+    window.addEventListener('pointermove', e=>{
+      gx=e.clientX; gy=e.clientY; glow.classList.add('on');
+      if(!raf) raf=requestAnimationFrame(()=>{ raf=0; glow.style.transform='translate('+gx+'px,'+gy+'px)'; });
+    }, {passive:true});
+    document.addEventListener('pointerleave', ()=>glow.classList.remove('on'));
+  }
+  document.addEventListener('pointerdown', e=>{
+    const b = e.target && e.target.closest ? e.target.closest('.btn') : null; if(!b) return;
+    const r=b.getBoundingClientRect(), size=Math.max(r.width, r.height) * 1.1;
+    const sp=document.createElement('span'); sp.className='ripple';
+    sp.style.width=sp.style.height=size+'px';
+    sp.style.left=(e.clientX - r.left - size/2)+'px';
+    sp.style.top=(e.clientY - r.top - size/2)+'px';
+    b.appendChild(sp); setTimeout(()=>sp.remove(), 600);
+  }, {passive:true});
+  document.querySelectorAll('[data-close]').forEach(el=>{ el.addEventListener('click', ()=>closeModal(el.getAttribute('data-close'))); });
+  [['btnShortcuts','shortcutsModal'],['drawerShortcuts','shortcutsModal'],['btnWhatsNew','whatsNew'],['drawerWhatsNew','whatsNew']].forEach(([bid,mid])=>{
+    const b=$(bid); if(b) b.addEventListener('click', e=>{ e.preventDefault(); $('drawer').classList.remove('open'); openModal(mid); });
+  });
+  const tabs=['home','deob','freeluraph','obfuscators','docs','help','guide'];
+  document.addEventListener('keydown', e=>{
+    const t=e.target;
+    const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+    if(e.key === 'Escape'){
+      if(anyModalOpen()){ document.querySelectorAll('.modal.open').forEach(m=>closeModal(m.id)); return; }
+      if($('drawer').classList.contains('open')){ $('drawer').classList.remove('open'); return; }
+      return;
+    }
+    if(e.altKey && !e.ctrlKey && !e.metaKey && /^[1-7]$/.test(e.key)){ e.preventDefault(); showTab(tabs[Number(e.key)-1]); return; }
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && $('page-deob').classList.contains('active') && !$('deobResultWrap').classList.contains('hidden')){
+      e.preventDefault();
+      if($('findBar').classList.contains('hidden')) $('btnFind').click();
+      setTimeout(()=>$('findInput').focus(), 30);
+      return;
+    }
+    if(typing) return;
+    if(e.key === '?'){ e.preventDefault(); openModal('shortcutsModal'); return; }
+    if(e.key === '/'){
+      if($('page-deob').classList.contains('active') && $('engFilter') && !$('engineWrap').classList.contains('hidden')){ e.preventDefault(); $('engFilter').focus(); }
+      else if($('page-obfuscators').classList.contains('active') && $('obfFilter')){ e.preventDefault(); $('obfFilter').focus(); }
+    }
+  });
 })();
 try{ api('/api/stats/visit',{method:'POST',body:{}}); }catch(_){}
 $('docBase').textContent = API_BASE || location.origin;
