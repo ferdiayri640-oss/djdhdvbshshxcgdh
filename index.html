@@ -1890,6 +1890,7 @@ async function loadEngines(){
   try{
     const r = await fetch(apiUrl('/api/engines'));
     const j = await r.json();
+    if(!r.ok || !Array.isArray(j.engines) || !j.engines.length) throw new Error('offline');
     engines = (j.engines||[]).filter(e=>e.id!=='auto');
     freeLuraph = !!j.freeLuraph;
   }catch(_){
