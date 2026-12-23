@@ -434,6 +434,69 @@ footer a:hover{color:var(--text)}
   .btn::after{display:none}
 }
 
+/* ---------- live UI polish ---------- */
+.grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.status.live{background:linear-gradient(90deg,#0d0e14 20%,#17233f 50%,#0d0e14 80%);background-size:220% 100%;animation:loadSweep 1.5s linear infinite}
+@keyframes loadSweep{to{background-position:-220% 0}}
+#deobResultWrap,#lphResultWrap{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
+.result-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.result-head .lbl{margin:0}
+.result-meta{margin-left:auto;font:500 .7rem var(--mono);color:var(--muted2);white-space:nowrap}
+.eng.detected{animation:detPulse 2.2s ease-in-out infinite}
+@keyframes detPulse{0%,100%{box-shadow:0 0 0 2px rgba(109,155,255,.35),0 8px 20px -10px rgba(245,240,232,.7)}50%{box-shadow:0 0 0 4px rgba(109,155,255,.18),0 8px 26px -8px rgba(109,155,255,.9)}}
+.kbd-btn{padding:8px 11px;gap:7px;font-size:.78rem}
+.kbd-btn kbd{font:600 .64rem var(--mono);padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted)}
+.kbd-btn svg{width:14px;height:14px;flex:none}
+@media(max-width:860px){.kbd-btn{display:none}}
+.drawer.open .drawer-panel .navi,.drawer.open .drawer-panel .drawer-title,.drawer.open .drawer-panel .drawer-foot{animation:drawerItem .32s cubic-bezier(.2,.7,.2,1) both}
+.drawer.open .drawer-panel .navi:nth-of-type(1){animation-delay:.03s}
+.drawer.open .drawer-panel .navi:nth-of-type(2){animation-delay:.06s}
+.drawer.open .drawer-panel .navi:nth-of-type(3){animation-delay:.09s}
+.drawer.open .drawer-panel .navi:nth-of-type(4){animation-delay:.12s}
+.drawer.open .drawer-panel .navi:nth-of-type(5){animation-delay:.15s}
+.drawer.open .drawer-panel .navi:nth-of-type(6){animation-delay:.18s}
+@keyframes drawerItem{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.panel.drop-active{border-color:rgba(109,155,255,.65);box-shadow:0 0 0 3px rgba(109,155,255,.16),0 24px 50px -34px rgba(0,0,0,.9)}
+.toasts{position:fixed;right:18px;bottom:18px;z-index:200;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;font:600 .8rem var(--font);
+  color:var(--text);background:rgba(16,18,26,.94);border:1px solid var(--border-strong);
+  backdrop-filter:blur(12px);box-shadow:0 20px 40px -20px rgba(0,0,0,.95);
+  animation:toastIn .28s cubic-bezier(.2,.7,.2,1) both;
+}
+.toast.ok{border-color:rgba(52,211,153,.45);color:#a7f3d0}
+.toast.err{border-color:rgba(251,113,133,.45);color:#fecdd3}
+.toast.out{animation:toastOut .25s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+.swap{display:inline-block;animation:chipSwap .35s ease both}
+@keyframes chipSwap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.palette{position:fixed;inset:0;z-index:150;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.palette.open{display:flex}
+.palette-bg{position:absolute;inset:0;background:rgba(4,5,9,.72);backdrop-filter:blur(6px)}
+.palette-box{
+  position:relative;width:min(560px,100%);border-radius:18px;overflow:hidden;
+  background:rgba(15,17,25,.97);border:1px solid var(--border-strong);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,1),0 0 0 1px rgba(109,155,255,.12) inset;
+  animation:paletteIn .22s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes paletteIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+.palette-top{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.palette-top svg{width:16px;height:16px;color:var(--muted2);flex:none}
+.palette-top input{flex:1;background:transparent;border:0;outline:none;color:var(--text);font:500 .95rem var(--font)}
+.palette-top input::placeholder{color:#565b6b}
+.palette-top kbd{font:600 .64rem var(--mono);padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted2)}
+.palette-list{max-height:46vh;overflow:auto;padding:8px}
+.palette-item{
+  display:flex;align-items:center;gap:11px;width:100%;padding:9px 11px;border:0;border-radius:11px;
+  background:transparent;color:var(--text);font:500 .88rem var(--font);cursor:pointer;text-align:left;
+}
+.palette-item:hover,.palette-item.sel{background:linear-gradient(90deg,rgba(109,155,255,.18),rgba(167,139,250,.08))}
+.palette-item .hint{margin-left:auto;font:500 .68rem var(--mono);color:var(--muted2);letter-spacing:.04em;text-transform:uppercase}
+.palette-item .p-ico{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.05);border:1px solid var(--border);font-size:.8rem;color:var(--muted)}
+.palette-empty{padding:22px;text-align:center;color:var(--muted2);font-size:.84rem}
+@media(prefers-reduced-motion:reduce){.status.live,.eng.detected,.toast,.palette-box{animation:none!important}}
+
 /* ---------- responsive ---------- */
 @media(max-width:980px){
   .hero{grid-template-columns:1fr;gap:34px}
@@ -459,6 +522,7 @@ footer a:hover{color:var(--text)}
 </head>
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
 <div class="drawer" id="drawer">
   <div class="drawer-bg" id="drawerBg"></div>
   <div class="drawer-panel">
@@ -475,6 +539,18 @@ footer a:hover{color:var(--text)}
     <div class="drawer-foot">Oblivion · Lua &amp; Luau deobfuscator<br/><a href="https://discord.gg/obliviondbf">Join our Discord</a></div>
   </div>
 </div>
+<div class="palette" id="palette" aria-hidden="true">
+  <div class="palette-bg" id="paletteBg"></div>
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Quick search">
+    <div class="palette-top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="paletteInput" type="text" placeholder="Jump to a page or engine…" autocomplete="off"/>
+      <kbd>Esc</kbd>
+    </div>
+    <div class="palette-list" id="paletteList"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
 
 <div class="shell">
   <header class="top">
@@ -491,6 +567,7 @@ footer a:hover{color:var(--text)}
       <button type="button" class="navi hidden" data-tab="owner" id="navOwnerTop">Owner</button>
     </nav>
     <div class="top-right">
+      <button type="button" class="btn kbd-btn" id="btnPalette" aria-label="Quick search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd>Ctrl K</kbd></button>
       <span class="api-dot" id="apiStatus"><i></i> <span>API</span></span>
       <span class="user-chip hidden" id="userChip"></span>
       <button type="button" class="btn btn-solid" id="btnLogin">Login with Discord</button>
@@ -510,9 +587,9 @@ footer a:hover{color:var(--text)}
           <button type="button" class="btn btn-lg" data-tab="docs">Read API docs</button>
         </div>
         <div class="hero-meta">
-          <div><b>Auto-detect</b>Protector recognition</div>
-          <div><b>Multi-engine</b>Pick the best match</div>
-          <div><b>Web + API</b>Use the site or your bot</div>
+          <div><b id="metaEngines">—</b>Engines live</div>
+          <div><b id="metaLuraph">—</b>Luraph versions</div>
+          <div><b id="metaApi">—</b>API status</div>
         </div>
       </div>
       <div class="hero-visual" id="heroVisual">
@@ -532,7 +609,7 @@ footer a:hover{color:var(--text)}
 task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
 <span class="c-fn">give</span>(<span class="c-num">100</span>)</code></pre>
         </div>
-        <div class="float-chip a"><em>●</em> Detected: Luraph 15.2</div>
+        <div class="float-chip a"><em>●</em> <span id="detectCycle" class="swap">Detected: Luraph 15.2</span></div>
         <div class="float-chip b">✓ Source recovered</div>
       </div>
     </div>
@@ -636,7 +713,7 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
     <h2>Deobfuscator</h2>
     <p class="sub">Loadstring or file — press Detect to identify the protector, then pick the glowing engine to recover the source.</p>
     <div class="tool-grid">
-      <div class="panel">
+      <div class="panel" id="deobPanel">
         <label class="lbl">Input</label>
         <textarea id="deobInput" placeholder="Paste a loadstring, raw Lua/Luau, a script URL, or HttpGet(...) — or upload a file below."></textarea>
         <div class="row">
@@ -651,7 +728,10 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
         </div>
         <div class="status" id="deobStatus">Ready.</div>
         <div id="deobResultWrap" class="hidden" style="margin-top:16px">
-          <label class="lbl" id="deobResultTitle">Output</label>
+          <div class="result-head">
+            <label class="lbl" id="deobResultTitle">Output</label>
+            <span class="result-meta" id="deobResultMeta"></span>
+          </div>
           <textarea id="deobOutput" readonly></textarea>
           <div class="row">
             <button type="button" class="btn btn-solid" id="btnDeobCopy">Copy</button>
@@ -702,7 +782,10 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
       </div>
       <div class="status" id="lphStatus">Pick a version to run.</div>
       <div id="lphResultWrap" class="hidden" style="margin-top:14px">
-        <label class="lbl">Output</label>
+        <div class="result-head">
+          <label class="lbl">Output</label>
+          <span class="result-meta" id="lphResultMeta"></span>
+        </div>
         <textarea id="lphOutput" readonly></textarea>
         <div class="row">
           <button type="button" class="btn btn-solid" id="btnLphCopy">Copy</button>
@@ -947,6 +1030,27 @@ function setStatus(el,msg,kind){
   el.textContent = msg||'';
   el.className = 'status'+(kind?' '+kind:'');
 }
+function toast(msg, kind){
+  const box = $('toasts'); if(!box) return;
+  const el = document.createElement('div'); el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.textContent = msg; box.appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 260); }, 2400);
+}
+function outputMeta(text){
+  const t = String(text || '');
+  const lines = t ? t.split('\n').length : 0;
+  return lines + ' lines · ' + t.length.toLocaleString('en-US') + ' chars';
+}
+function countUp(el, to){
+  if(!el) return;
+  const target = Number(to) || 0; const start = performance.now(); const dur = 650;
+  function step(now){
+    const p = Math.min(1, (now - start) / dur);
+    el.textContent = String(Math.round(target * (1 - Math.pow(1 - p, 3))));
+    if(p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
 
 /* drawer */
 $('burger').onclick = () => $('drawer').classList.add('open');
@@ -1109,6 +1213,8 @@ async function loadEngines(){
     freeLuraph = !!j.freeLuraph;
   }catch(_){ engines = [{id:'luraphv147',label:'Luraph 14.7'}]; }
   renderEngines(); renderGrid(); renderHomeProtectors(); updateLphGate();
+  countUp($('metaEngines'), engines.length);
+  countUp($('metaLuraph'), engines.filter(e=>String(e.id).toLowerCase().startsWith('luraphv')).length);
   const sel = $('ownEngine'); if(sel){ sel.innerHTML = engines.map(e=>'<option value="'+e.id+'">'+esc(e.label||e.id)+'</option>').join(''); }
 }
 let engineFilter = '';
@@ -1167,6 +1273,86 @@ function initMotion(){
     });
     heroVisual.addEventListener('pointerleave', ()=>{ heroCard.style.transform = ''; });
   }
+  const cycle = $('detectCycle');
+  if(cycle){
+    const names = ['Luraph 15.2','Luraph 15.1','MoonSec','IronBrew 2','Prometheus','LuaObfuscator','MoonVeil','PSU','Luast'];
+    let ci = 0;
+    setInterval(()=>{
+      ci = (ci + 1) % names.length;
+      cycle.textContent = 'Detected: ' + names[ci];
+      cycle.classList.remove('swap'); void cycle.offsetWidth; cycle.classList.add('swap');
+    }, 2800);
+  }
+}
+
+/* drag & drop files onto the tool panels */
+function initDrop(){
+  const panels = [[$('deobPanel'), $('deobInput'), $('deobStatus')], [$('lphPanel'), $('lphInput'), $('lphStatus')]];
+  panels.forEach(([panel, input, status])=>{
+    if(!panel || !input) return;
+    ['dragenter','dragover'].forEach(ev=>panel.addEventListener(ev, e=>{ e.preventDefault(); panel.classList.add('drop-active'); }));
+    panel.addEventListener('dragleave', e=>{ if(!panel.contains(e.relatedTarget)) panel.classList.remove('drop-active'); });
+    panel.addEventListener('drop', async e=>{
+      e.preventDefault(); panel.classList.remove('drop-active');
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(!f) return;
+      input.value = await f.text();
+      setStatus(status, 'Loaded ' + f.name, 'ok');
+      toast('File loaded: ' + f.name, 'ok');
+    });
+  });
+}
+
+/* command palette: Ctrl+K / Cmd+K */
+function initPalette(){
+  const pal = $('palette'), input = $('paletteInput'), list = $('paletteList');
+  if(!pal || !input || !list) return;
+  const TABS = [
+    ['home','Home','Page','⌂'],
+    ['deob','Deobfuscator','Page','⚙'],
+    ['freeluraph','Free Luraph','Page','✦'],
+    ['obfuscators','Obfuscators','Page','◈'],
+    ['docs','API Docs','Page','⌘'],
+    ['help','Help','Page','?']
+  ];
+  let sel = 0, current = [];
+  function items(){
+    const out = TABS.map(([id,label,hint,ico])=>({ type:'tab', id, label, hint, html:'<span class="p-ico">' + ico + '</span>' }));
+    HOME_PROTECTORS.forEach(([key,label,eng])=>{
+      if(engines.some(e=>e.id===eng || familyKey(e.id)===key)) out.push({ type:'engine', id:eng, label, hint:'Engine', html:logoHTML(key,label,'sm') });
+    });
+    return out;
+  }
+  function render(){
+    const q = input.value.trim().toLowerCase();
+    current = items().filter(it=>!q || it.label.toLowerCase().includes(q) || it.id.toLowerCase().includes(q));
+    if(sel >= current.length) sel = 0;
+    list.innerHTML = current.length
+      ? current.map((it,i)=>'<button type="button" class="palette-item' + (i===sel ? ' sel' : '') + '" data-idx="' + i + '">' + it.html + '<span>' + esc(it.label) + '</span><span class="hint">' + it.hint + '</span></button>').join('')
+      : '<div class="palette-empty">Nothing matches.</div>';
+  }
+  function open(){ pal.classList.add('open'); pal.setAttribute('aria-hidden','false'); input.value=''; sel=0; render(); setTimeout(()=>input.focus(),30); }
+  function close(){ pal.classList.remove('open'); pal.setAttribute('aria-hidden','true'); }
+  function choose(i){
+    const it = current[i]; if(!it) return; close();
+    if(it.type === 'tab') showTab(it.id); else openEngine(it.id);
+  }
+  const btn = $('btnPalette'); if(btn) btn.onclick = open;
+  const bg = $('paletteBg'); if(bg) bg.onclick = close;
+  input.addEventListener('input', ()=>{ sel = 0; render(); });
+  list.addEventListener('click', e=>{ const b = e.target.closest('.palette-item'); if(b) choose(Number(b.getAttribute('data-idx'))); });
+  document.addEventListener('keydown', e=>{
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault();
+      if(pal.classList.contains('open')) close(); else open();
+      return;
+    }
+    if(!pal.classList.contains('open')) return;
+    if(e.key === 'Escape'){ close(); }
+    else if(e.key === 'ArrowDown'){ e.preventDefault(); sel = (sel + 1) % Math.max(1, current.length); render(); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); sel = (sel - 1 + current.length) % Math.max(1, current.length); render(); }
+    else if(e.key === 'Enter'){ e.preventDefault(); choose(sel); }
+  });
 }
 
 async function resolveInput(raw, st){
@@ -1214,6 +1400,7 @@ async function runDeob(id){
     if(!j.ok) throw new Error(j.error||'Failed');
     $('deobOutput').value = j.output||'';
     $('deobResultTitle').textContent = (j.engine||id)+' Deobfuscated!';
+    $('deobResultMeta').textContent = outputMeta($('deobOutput').value);
     $('deobResultWrap').classList.remove('hidden');
     setStatus(st,'Done — '+(j.engine||id),'ok');
   }catch(e){ setStatus(st,String(e.message||e),'err'); }
@@ -1223,8 +1410,8 @@ async function runDeob(id){
 $('btnDeobFile').onclick=()=>$('deobFile').click();
 $('deobFile').onchange=async()=>{ const f=$('deobFile').files[0]; if(!f)return; $('deobInput').value=await f.text(); setStatus($('deobStatus'),'Loaded '+f.name,'ok'); };
 $('btnDeobClear').onclick=()=>{ $('deobInput').value=''; $('deobOutput').value=''; $('deobResultWrap').classList.add('hidden'); $('engineWrap').classList.add('hidden'); setStatus($('deobStatus'),'Cleared.',''); };
-$('btnDeobCopy').onclick=async()=>{ await navigator.clipboard.writeText($('deobOutput').value); setStatus($('deobStatus'),'Copied.','ok'); };
-$('btnDeobDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('deobOutput').value],{type:'text/plain'})); a.download='deobfuscated.lua'; a.click(); };
+$('btnDeobCopy').onclick=async()=>{ await navigator.clipboard.writeText($('deobOutput').value); setStatus($('deobStatus'),'Copied.','ok'); toast('Output copied','ok'); };
+$('btnDeobDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('deobOutput').value],{type:'text/plain'})); a.download='deobfuscated.lua'; a.click(); toast('Download started','ok'); };
 
 /* free luraph */
 $('lphDrop').onclick=()=>$('lphFile').click();
@@ -1238,13 +1425,15 @@ document.querySelectorAll('#lphVersions .eng').forEach(btn=>{
     try{
       const j=await api('/api/deobfuscate',{body:{script:$('lphInput').value,engine:btn.dataset.ver,freeLuraph:true}});
       if(!j.ok) throw new Error(j.error||'Failed');
-      $('lphOutput').value=j.output||''; $('lphResultWrap').classList.remove('hidden');
+      $('lphOutput').value=j.output||'';
+      $('lphResultMeta').textContent=outputMeta($('lphOutput').value);
+      $('lphResultWrap').classList.remove('hidden');
       setStatus($('lphStatus'),'Done','ok');
     }catch(e){ setStatus($('lphStatus'),String(e.message||e),'err'); }
   };
 });
-$('btnLphCopy').onclick=async()=>navigator.clipboard.writeText($('lphOutput').value);
-$('btnLphDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('lphOutput').value],{type:'text/plain'})); a.download='output.lua'; a.click(); };
+$('btnLphCopy').onclick=async()=>{ await navigator.clipboard.writeText($('lphOutput').value); setStatus($('lphStatus'),'Copied.','ok'); toast('Output copied','ok'); };
+$('btnLphDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('lphOutput').value],{type:'text/plain'})); a.download='output.lua'; a.click(); toast('Download started','ok'); };
 
 /* admin */
 $('btnBan').onclick=async()=>{
@@ -1293,10 +1482,11 @@ async function refreshOwner(){
 /* boot */
 fetch(apiUrl('/health')).then(r=>{
   $('apiStatus').innerHTML = r.ok ? '<i></i> <span>API online</span>' : '<i style="background:#fb7185"></i> <span>API offline</span>';
-}).catch(()=>{$('apiStatus').innerHTML='<i style="background:#fb7185"></i> <span>API offline</span>';});
+  const m = $('metaApi'); if(m) m.textContent = r.ok ? 'online' : 'offline';
+}).catch(()=>{$('apiStatus').innerHTML='<i style="background:#fb7185"></i> <span>API offline</span>'; const m=$('metaApi'); if(m) m.textContent='offline';});
 try{ api('/api/stats/visit',{method:'POST',body:{}}); }catch(_){}
 $('docBase').textContent = API_BASE || location.origin;
-fillStaticLogos(); renderHomeProtectors(); initMotion();
+fillStaticLogos(); renderHomeProtectors(); initMotion(); initDrop(); initPalette();
 bootAuth().then(loadEngines);
 </script>
 </body>
