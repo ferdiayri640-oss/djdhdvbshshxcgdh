@@ -371,6 +371,69 @@ footer a:hover{color:var(--text)}
 .count-pill b{color:var(--text)}
 .empty-note{grid-column:1/-1;padding:26px;text-align:center;color:var(--muted2);border:1px dashed var(--border);border-radius:14px;font-size:.86rem}
 
+/* ---------- motion & polish ---------- */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aurora i{position:absolute;display:block;width:46vw;height:46vw;border-radius:50%;filter:blur(100px);opacity:.42;mix-blend-mode:screen}
+.aurora i:nth-child(1){left:-12vw;top:-14vw;background:#3558c9;animation:drift1 22s ease-in-out infinite alternate}
+.aurora i:nth-child(2){right:-10vw;top:4vw;background:#7c3aed;animation:drift2 26s ease-in-out infinite alternate}
+.aurora i:nth-child(3){left:30vw;bottom:-24vw;background:#0e7490;animation:drift3 30s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(10vw,8vw) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-8vw,10vw) scale(1.08)}}
+@keyframes drift3{to{transform:translate(6vw,-8vw) scale(1.15)}}
+.grad{background:linear-gradient(100deg,#fff 10%,#9db9ff 35%,#c4b5fd 55%,#7dd3fc 75%,#fff 95%);background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 7s linear infinite}
+@keyframes shimmer{to{background-position:220% center}}
+.btn{position:relative;overflow:hidden;isolation:isolate}
+.btn::after{content:"";position:absolute;top:-20%;left:-70%;width:45%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);transition:left .55s ease;pointer-events:none}
+.btn:hover::after{left:130%}
+.btn-solid::after{background:linear-gradient(100deg,transparent,rgba(109,155,255,.28),transparent)}
+.topnav .navi.active{color:#fff;background:linear-gradient(135deg,rgba(109,155,255,.30),rgba(167,139,250,.20));box-shadow:inset 0 0 0 1px rgba(109,155,255,.35),0 10px 24px -14px rgba(109,155,255,.9)}
+.drawer button.navi.active{background:linear-gradient(90deg,rgba(109,155,255,.26),rgba(167,139,250,.10));box-shadow:inset 2px 0 0 #7aa6ff}
+.top{box-shadow:0 14px 40px -22px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset,0 -1px 0 rgba(109,155,255,.12) inset}
+.logo i{animation:logoGlow 4.5s ease-in-out infinite}
+@keyframes logoGlow{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 6px 18px -6px rgba(109,155,255,.8)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 8px 26px -4px rgba(167,139,250,.95)}}
+.hero-visual .ring{position:absolute;width:min(430px,86%);aspect-ratio:1;border-radius:50%;border:1px dashed rgba(109,155,255,.22);pointer-events:none}
+.hero-visual .ring.r2{width:min(330px,66%);border-style:solid;border-color:rgba(167,139,250,.14);animation:spin 36s linear infinite}
+.hero-visual .ring.r1{animation:spin 60s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.code-card{transition:transform .25s ease,box-shadow .25s ease}
+.code-card:hover{box-shadow:0 46px 90px -42px rgba(0,0,0,1),0 0 0 1px rgba(109,155,255,.25),0 0 60px -20px rgba(109,155,255,.45)}
+.hero-visual::after{content:"";position:absolute;inset:-10% -6%;background:conic-gradient(from 0deg,transparent,rgba(109,155,255,.10),transparent 30%,rgba(167,139,250,.10),transparent 65%);animation:spin 24s linear infinite;z-index:0;pointer-events:none;border-radius:50%;filter:blur(10px)}
+.marquee{position:relative;margin-top:22px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marquee-track{display:flex;gap:10px;width:max-content;animation:marquee 38s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.marquee-item{display:flex;align-items:center;gap:8px;padding:7px 13px 7px 7px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.035);font:600 .78rem var(--font);color:var(--muted);white-space:nowrap}
+.marquee-item .logo-tile{width:24px;height:24px;border-radius:8px;padding:2px;box-shadow:none}
+.page.active > .hero,.page.active > .strip,.page.active > .marquee,.page.active > .section,.page.active > .cta-band,.page.active > .panel,.page.active > .tool-grid,.page.active > .faq,.page.active > .discord-card,.page.active > .eyebrow,.page.active > h2,.page.active > .sub{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.page.active > :nth-child(2){animation-delay:.04s}
+.page.active > :nth-child(3){animation-delay:.08s}
+.page.active > :nth-child(4){animation-delay:.12s}
+.page.active > :nth-child(5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card::before,.chip::before,.protector::before,.step::before,.side-card::before,.endpoint::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(140,175,255,.16),transparent 65%);z-index:0;
+}
+.card:hover::before,.chip:hover::before,.protector:hover::before,.step:hover::before,.side-card:hover::before,.endpoint:hover::before{opacity:1}
+.chip,.protector,.side-card,.endpoint{position:relative;overflow:hidden}
+.card > *,.chip > *,.protector > *,.step > *,.side-card > *,.endpoint > *{position:relative;z-index:1}
+.endpoint pre,.endpoint-head{position:relative;z-index:1}
+.cta-band{position:relative;overflow:hidden}
+.cta-band::before{content:"";position:absolute;inset:0;background:radial-gradient(600px circle at 15% 20%,rgba(109,155,255,.22),transparent 60%),radial-gradient(500px circle at 85% 80%,rgba(167,139,250,.18),transparent 60%);pointer-events:none}
+.cta-band > *{position:relative;z-index:1}
+.card{transition:.22s cubic-bezier(.2,.7,.2,1)}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 40px -26px rgba(109,155,255,.45)}
+.ico{transition:.25s}
+.card:hover .ico,.discord-card:hover .ico{transform:scale(1.08) rotate(-4deg)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:#0a0a10}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#33406b,#4c3d7a);border-radius:999px;border:2px solid #0a0a10}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#4a5c98,#6b56a8)}
+@media(prefers-reduced-motion:reduce){
+  .aurora i,.grad,.logo i,.hero-visual .ring,.hero-visual::after,.marquee-track,.page.active > *{animation:none!important}
+  .btn::after{display:none}
+}
+
 /* ---------- responsive ---------- */
 @media(max-width:980px){
   .hero{grid-template-columns:1fr;gap:34px}
@@ -395,6 +458,7 @@ footer a:hover{color:var(--text)}
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="drawer" id="drawer">
   <div class="drawer-bg" id="drawerBg"></div>
   <div class="drawer-panel">
@@ -451,9 +515,11 @@ footer a:hover{color:var(--text)}
           <div><b>Web + API</b>Use the site or your bot</div>
         </div>
       </div>
-      <div class="hero-visual">
+      <div class="hero-visual" id="heroVisual">
         <div class="glow"></div>
-        <div class="code-card">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="code-card" id="heroCard">
           <div class="code-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="code-name">script.lua — deobfuscated</span></div>
           <pre><code><span class="c-com">-- recovered source</span>
 <span class="c-kw">local</span> Players = game:<span class="c-fn">GetService</span>(<span class="c-str">"Players"</span>)
@@ -479,6 +545,7 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
       <span><b>Auth:</b> X-API-Key</span>
       <span><b>Output:</b> copy or download</span>
     </div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="logoTrack"></div></div>
 
     <div class="section">
       <div class="section-head">
@@ -1026,6 +1093,11 @@ function renderHomeProtectors(){
     return '<button type="button" class="protector" data-open-engine="' + eng + '">' + logoHTML(key, label, 'xs') + '<span>' + esc(label) + '</span>' + (has ? '<span class="arrow">→</span>' : '') + '</button>';
   }).join('');
   w.querySelectorAll('[data-open-engine]').forEach(b=>{ b.onclick = () => openEngine(b.getAttribute('data-open-engine')); });
+  const track = $('logoTrack');
+  if (track) {
+    const items = HOME_PROTECTORS.map(([key, label])=>'<span class="marquee-item">' + logoHTML(key, label, '') + '<span>' + esc(label) + '</span></span>').join('');
+    track.innerHTML = items + items;
+  }
 }
 
 /* engines */
@@ -1074,6 +1146,28 @@ function renderGrid(){
 }
 const filterInput = $('obfFilter');
 if(filterInput) filterInput.addEventListener('input', ()=>{ engineFilter = filterInput.value; renderGrid(); });
+
+/* motion: spotlight cards + hero tilt */
+function initMotion(){
+  const fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  document.addEventListener('pointermove', e=>{
+    const t = e.target && e.target.closest ? e.target.closest('.card,.chip,.protector,.step,.side-card,.endpoint') : null;
+    if(!t) return;
+    const r = t.getBoundingClientRect();
+    t.style.setProperty('--mx', Math.round(e.clientX - r.left) + 'px');
+    t.style.setProperty('--my', Math.round(e.clientY - r.top) + 'px');
+  }, {passive:true});
+  const heroCard = $('heroCard'), heroVisual = $('heroVisual');
+  if(fine && heroCard && heroVisual){
+    heroVisual.addEventListener('pointermove', e=>{
+      const r = heroVisual.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5;
+      const y = (e.clientY - r.top) / r.height - .5;
+      heroCard.style.transform = 'rotate(-1.2deg) perspective(900px) rotateY(' + (x*9).toFixed(2) + 'deg) rotateX(' + (-y*7).toFixed(2) + 'deg) translateY(-4px)';
+    });
+    heroVisual.addEventListener('pointerleave', ()=>{ heroCard.style.transform = ''; });
+  }
+}
 
 async function resolveInput(raw, st){
   let text=(raw||'').trim();
@@ -1202,7 +1296,7 @@ fetch(apiUrl('/health')).then(r=>{
 }).catch(()=>{$('apiStatus').innerHTML='<i style="background:#fb7185"></i> <span>API offline</span>';});
 try{ api('/api/stats/visit',{method:'POST',body:{}}); }catch(_){}
 $('docBase').textContent = API_BASE || location.origin;
-fillStaticLogos(); renderHomeProtectors();
+fillStaticLogos(); renderHomeProtectors(); initMotion();
 bootAuth().then(loadEngines);
 </script>
 </body>
