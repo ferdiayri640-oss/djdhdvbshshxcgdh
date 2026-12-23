@@ -447,7 +447,11 @@ footer a:hover{color:var(--text)}
 .kbd-btn{padding:8px 11px;gap:7px;font-size:.78rem}
 .kbd-btn kbd{font:600 .64rem var(--mono);padding:3px 6px;border-radius:6px;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted)}
 .kbd-btn svg{width:14px;height:14px;flex:none}
+.top{flex-wrap:nowrap}
+.top-right{flex-wrap:nowrap;gap:6px}
+@media(max-width:1180px){.kbd-btn kbd{display:none}.kbd-btn{padding:9px 10px}}
 @media(max-width:860px){.kbd-btn{display:none}}
+@media(max-width:420px){#btnLogin{padding:8px 11px;font-size:.78rem}.logo{font-size:1rem}.top{gap:8px}}
 .drawer.open .drawer-panel .navi,.drawer.open .drawer-panel .drawer-title,.drawer.open .drawer-panel .drawer-foot{animation:drawerItem .32s cubic-bezier(.2,.7,.2,1) both}
 .drawer.open .drawer-panel .navi:nth-of-type(1){animation-delay:.03s}
 .drawer.open .drawer-panel .navi:nth-of-type(2){animation-delay:.06s}
