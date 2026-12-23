@@ -74,8 +74,8 @@ module.exports = async function handler(req, res) {
       headers,
       body,
       // The Discord login answers with a redirect that the browser has to follow.
+      // No timeout here: long deobfuscations run until the bot answers.
       redirect: 'manual',
-      signal: AbortSignal.timeout(55_000),
     })
 
     res.statusCode = upstream.status
@@ -93,14 +93,13 @@ module.exports = async function handler(req, res) {
     }
     res.end(buffer)
   } catch (error) {
-    const timedOut = error instanceof Error && error.name === 'TimeoutError'
     console.error('Bot request failed', path, error)
-    res.statusCode = timedOut ? 504 : 502
+    res.statusCode = 502
     res.setHeader('content-type', 'application/json')
     res.setHeader('cache-control', 'no-store')
     res.end(JSON.stringify({
       ok: false,
-      error: timedOut ? 'The API took too long to answer (over 55 seconds).' : 'The bot server is not reachable.',
+      error: 'The bot server is not reachable.',
     }))
   }
 }
