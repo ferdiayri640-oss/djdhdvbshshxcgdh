@@ -3,164 +3,595 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Oblivion</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<title>Oblivion — Lua &amp; Luau Deobfuscator</title>
+<meta name="description" content="Oblivion deobfuscates Lua and Luau scripts. Auto-detect the protector, run the right engine, recover readable source — in the browser or through the REST API."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
-:root{--bg:#0a0a0b;--panel:#141416;--panel2:#1a1a1e;--border:rgba(255,255,255,.08);--text:#f4f4f5;--muted:#a1a1aa;--muted2:#71717a;--cream:#f5f0e8;--ink:#1a1a1a;--ok:#22c55e;--err:#f43f5e;--accent:#5b8cff;--font:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",monospace}
-*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
-.shell{max-width:1100px;margin:0 auto;padding:16px 18px 64px}
-.top{display:flex;align-items:center;gap:12px;margin-bottom:24px;position:relative}
-.burger{width:42px;height:42px;border-radius:10px;border:1px solid var(--border);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--text)}
-.burger span{display:block;width:18px;height:2px;background:currentColor;margin:3px 0;border-radius:1px}
-.logo{font-weight:700;font-size:1.05rem;text-decoration:none;color:var(--text);display:flex;align-items:center;gap:8px}
-.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,#2a4a9a,#5b8cff);display:grid;place-items:center;font-size:.8rem;font-style:normal;font-weight:800}
-.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
-.api-dot{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
-.api-dot i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px rgba(34,197,94,.5)}
-.user-chip{font-size:.8rem;color:var(--muted);padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel)}
-.user-chip b{color:var(--text)}
-.btn{appearance:none;border:1px solid var(--border);background:var(--panel2);color:var(--text);font:600 .85rem var(--font);padding:9px 14px;border-radius:999px;cursor:pointer}
-.btn:hover{background:#222}.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-solid{background:var(--cream);color:var(--ink);border-color:transparent}
+:root{
+  --bg:#07070a;--bg2:#0b0c12;--panel:rgba(19,20,27,.72);--panel-solid:#13141b;--panel2:#1a1c25;
+  --border:rgba(255,255,255,.08);--border-strong:rgba(255,255,255,.14);
+  --text:#f4f4f5;--muted:#a1a1aa;--muted2:#7c7c88;
+  --cream:#f5f0e8;--ink:#141416;
+  --ok:#34d399;--err:#fb7185;--accent:#6d9bff;--accent2:#a78bfa;
+  --font:Inter,system-ui,-apple-system,sans-serif;
+  --display:"Space Grotesk",Inter,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:var(--font);color:var(--text);min-height:100vh;line-height:1.55;
+  background:
+    radial-gradient(1000px 620px at 12% -12%,rgba(109,155,255,.20),transparent 60%),
+    radial-gradient(900px 560px at 95% -5%,rgba(167,139,250,.14),transparent 55%),
+    radial-gradient(700px 500px at 50% 110%,rgba(56,189,248,.08),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 35%,transparent 85%);
+  -webkit-mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 35%,transparent 85%);
+}
+::selection{background:rgba(109,155,255,.35);color:#fff}
+a{color:inherit}
+.shell{max-width:1120px;margin:0 auto;padding:18px 20px 72px;position:relative;z-index:1}
+
+/* ---------- header ---------- */
+.top{
+  position:sticky;top:12px;z-index:50;display:flex;align-items:center;gap:14px;
+  padding:10px 12px;margin-bottom:34px;border-radius:18px;
+  background:rgba(10,11,16,.72);border:1px solid var(--border);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 10px 34px -18px rgba(0,0,0,.8);
+}
+.burger{width:40px;height:40px;border-radius:11px;border:1px solid var(--border);background:var(--panel2);display:grid;place-items:center;cursor:pointer;color:var(--text);padding:0;flex:none}
+.burger:hover{border-color:var(--border-strong)}
+.burger span{display:block;width:16px;height:2px;background:currentColor;margin:2.5px 0;border-radius:2px}
+.logo{font-family:var(--display);font-weight:700;font-size:1.08rem;letter-spacing:-.01em;text-decoration:none;color:var(--text);display:flex;align-items:center;gap:9px;flex:none}
+.logo i{
+  width:32px;height:32px;border-radius:10px;font-style:normal;font-weight:800;font-size:.82rem;
+  display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,#3558c9,#7aa6ff 55%,#a78bfa);
+  box-shadow:0 0 0 1px rgba(255,255,255,.14) inset,0 6px 18px -6px rgba(109,155,255,.8);
+}
+.topnav{display:flex;align-items:center;gap:2px;margin-left:8px}
+.topnav .navi{
+  appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;
+  font:500 .84rem var(--font);padding:8px 11px;border-radius:9px;white-space:nowrap;transition:.15s;
+}
+.topnav .navi:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.topnav .navi.active{color:var(--text);background:rgba(255,255,255,.08)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.api-dot{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.02)}
+.api-dot i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px rgba(52,211,153,.8);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.user-chip{font-size:.8rem;color:var(--muted);padding:7px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel2)}
+.user-chip b{color:var(--text);font-weight:600}
+.btn{
+  appearance:none;border:1px solid var(--border);background:var(--panel2);color:var(--text);
+  font:600 .84rem var(--font);padding:10px 16px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.16s;white-space:nowrap;
+}
+.btn:hover{background:#232633;border-color:var(--border-strong);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-solid{
+  background:linear-gradient(180deg,#fffdf8,var(--cream));color:var(--ink);border-color:transparent;
+  box-shadow:0 8px 24px -12px rgba(245,240,232,.65);
+}
+.btn-solid:hover{background:#fff;box-shadow:0 10px 28px -10px rgba(245,240,232,.8)}
+.btn-accent{
+  background:linear-gradient(135deg,#5b86f5,#8b6df5 65%,#a78bfa);color:#fff;border-color:transparent;
+  box-shadow:0 10px 26px -12px rgba(120,120,255,.85);
+}
+.btn-accent:hover{filter:brightness(1.08);background:linear-gradient(135deg,#5b86f5,#8b6df5 65%,#a78bfa)}
+.btn-lg{padding:13px 22px;font-size:.92rem}
+.btn-sm{padding:7px 12px;font-size:.78rem}
+
+/* ---------- drawer ---------- */
 .drawer{position:fixed;inset:0;z-index:100;pointer-events:none;opacity:0;transition:.2s}
 .drawer.open{pointer-events:auto;opacity:1}
-.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
-.drawer-panel{position:absolute;left:0;top:0;bottom:0;width:min(300px,86vw);background:#0e0e10;border-right:1px solid var(--border);padding:20px 14px;transform:translateX(-100%);transition:.22s}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+.drawer-panel{
+  position:absolute;left:0;top:0;bottom:0;width:min(310px,86vw);padding:22px 14px;
+  background:linear-gradient(180deg,#0d0e15,#0a0a10);border-right:1px solid var(--border);
+  transform:translateX(-100%);transition:transform .24s cubic-bezier(.2,.7,.2,1);overflow:auto;
+}
 .drawer.open .drawer-panel{transform:none}
-.drawer a,.drawer button.navi{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--muted);font:500 .95rem var(--font);padding:12px 12px;border-radius:10px;cursor:pointer;text-decoration:none}
-.drawer a:hover,.drawer button.navi:hover,.drawer button.navi.active{background:rgba(255,255,255,.05);color:var(--text)}
-.page{display:none}.page.active{display:block;animation:in .2s ease}
-@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-h1{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.03em;margin:0 0 12px;font-weight:700}
-h2{font-size:1.35rem;margin:0 0 6px;letter-spacing:-.02em}
-.sub{color:var(--muted2);margin:0 0 18px}
-.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
-label.lbl{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:8px}
-textarea{width:100%;min-height:180px;resize:vertical;background:#111;border:1px solid var(--border);border-radius:12px;color:var(--text);padding:12px;font:0.82rem/1.5 var(--mono);outline:none}
-textarea:focus{border-color:rgba(91,140,255,.4)}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.status{margin-top:12px;padding:10px 12px;border-radius:10px;background:#111;border:1px solid var(--border);font-family:var(--mono);font-size:.78rem;color:var(--muted);min-height:40px;white-space:pre-wrap;word-break:break-word}
-.status.ok{color:var(--ok)}.status.err{color:var(--err)}.status.live{color:#93c5fd}
+.drawer-title{font-family:var(--display);font-weight:700;margin:0 10px 16px;font-size:.95rem;letter-spacing:.02em;color:var(--muted);text-transform:uppercase;font-size:.72rem}
+.drawer-group{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);margin:18px 12px 8px;font-weight:600}
+.drawer a,.drawer button.navi{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;
+  color:var(--muted);font:500 .93rem var(--font);padding:11px 12px;border-radius:11px;cursor:pointer;text-decoration:none;transition:.14s;
+}
+.drawer a:hover,.drawer button.navi:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.drawer button.navi.active{background:linear-gradient(90deg,rgba(109,155,255,.18),rgba(167,139,250,.08));color:#fff}
+.drawer .drawer-foot{margin:22px 10px 0;padding-top:16px;border-top:1px solid var(--border);font-size:.78rem;color:var(--muted2)}
+.drawer .drawer-foot a{display:inline;color:var(--accent);padding:0}
+
+/* ---------- pages ---------- */
+.page{display:none}
+.page.active{display:block;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-family:var(--display);font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.04;letter-spacing:-.035em;margin:0 0 18px;font-weight:700}
+h2{font-family:var(--display);font-size:clamp(1.5rem,3vw,2rem);margin:0 0 8px;letter-spacing:-.025em;font-weight:700}
+h3{font-family:var(--display);font-size:1.05rem;letter-spacing:-.01em;margin:0 0 6px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 22px;max-width:62ch}
+.grad{background:linear-gradient(100deg,#ffffff 15%,#9db9ff 55%,#c4b5fd 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:.74rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:#b9c8ff;padding:6px 12px;border-radius:999px;border:1px solid rgba(109,155,255,.3);
+  background:rgba(109,155,255,.09);margin-bottom:18px;
+}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.panel{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 24px 50px -34px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.04) inset;
+}
+.panel-soft{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:14px;padding:16px}
+.section{margin:58px 0 0}
+.section-head{margin-bottom:22px}
+.section-head p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-top:14px}
+.hero .sub{font-size:1.04rem;line-height:1.65;max-width:46ch}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:26px;padding-top:20px;border-top:1px solid var(--border);font-size:.8rem;color:var(--muted2)}
+.hero-meta b{display:block;color:var(--text);font-family:var(--display);font-size:1rem;letter-spacing:-.01em}
+.hero-visual{position:relative;min-height:330px;display:flex;align-items:center;justify-content:center}
+.hero-visual .glow{position:absolute;inset:8% 4%;background:radial-gradient(circle at 45% 45%,rgba(109,155,255,.28),rgba(167,139,250,.12) 45%,transparent 70%);filter:blur(24px);z-index:0}
+.code-card{
+  position:relative;z-index:1;width:100%;max-width:470px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(22,24,34,.95),rgba(13,14,20,.96));
+  border:1px solid var(--border-strong);
+  box-shadow:0 40px 80px -40px rgba(0,0,0,1),0 0 0 1px rgba(255,255,255,.03) inset;
+  transform:rotate(-1.2deg);
+}
+.code-top{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+.code-top .dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ff6b6b}.dot.y{background:#ffd166}.dot.g{background:#4ade80}
+.code-name{margin-left:8px;font:500 .74rem var(--mono);color:var(--muted2)}
+.code-card pre{margin:0;padding:18px 18px 22px;font:12.5px/1.8 var(--mono);overflow:auto;color:#cbd5e1}
+.c-kw{color:#c4a8ff}.c-fn{color:#8fb8ff}.c-str{color:#7ee0b8}.c-num{color:#f8c98a}.c-com{color:#5f6880;font-style:italic}
+.float-chip{
+  position:absolute;z-index:2;display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:12px;
+  font:600 .74rem var(--font);color:var(--text);background:rgba(16,18,26,.9);border:1px solid var(--border-strong);
+  backdrop-filter:blur(10px);box-shadow:0 18px 40px -18px rgba(0,0,0,.9);animation:float 5.5s ease-in-out infinite;
+}
+.float-chip em{font-style:normal;color:var(--ok)}
+.float-chip.a{top:4%;right:-2%}
+.float-chip.b{bottom:6%;left:-4%;animation-delay:-2.6s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* ---------- strips, cards ---------- */
+.strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.strip span{font-size:.77rem;color:var(--muted);padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.025)}
+.strip span b{color:var(--text);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{
+  position:relative;padding:20px;border-radius:14px;border:1px solid var(--border);
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));
+  transition:.18s;overflow:hidden;
+}
+.card:hover{border-color:rgba(109,155,255,.32);transform:translateY(-2px)}
+.card .ico{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:14px;
+  background:linear-gradient(145deg,rgba(109,155,255,.2),rgba(167,139,250,.12));border:1px solid rgba(109,155,255,.25);
+  color:#bfd0ff;font-size:1rem;
+}
+.card p{margin:0;color:var(--muted);font-size:.87rem;line-height:1.6}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:step}
+.step{position:relative;padding:20px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.02)}
+.step .num{
+  font-family:var(--display);font-weight:700;font-size:.75rem;letter-spacing:.08em;color:#b9c8ff;
+  width:28px;height:28px;border-radius:8px;display:grid;place-items:center;margin-bottom:12px;
+  background:rgba(109,155,255,.14);border:1px solid rgba(109,155,255,.28);
+}
+.step p{margin:0;color:var(--muted);font-size:.86rem}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:.8rem;font-weight:500;color:var(--text);padding:9px 14px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.03)}
+.tag small{color:var(--muted2);font-weight:400;margin-left:6px;font-size:.72rem}
+.cta-band{
+  margin-top:58px;padding:34px 30px;border-radius:20px;display:flex;align-items:center;gap:24px;flex-wrap:wrap;
+  background:linear-gradient(120deg,rgba(109,155,255,.16),rgba(167,139,250,.10) 55%,rgba(255,255,255,.02));
+  border:1px solid rgba(109,155,255,.25);
+}
+.cta-band h2{font-size:clamp(1.3rem,2.6vw,1.75rem);margin:0 0 6px}
+.cta-band p{margin:0;color:var(--muted);font-size:.9rem}
+.cta-band .btn{margin-left:auto}
+@media(max-width:800px){.cta-band .btn{margin-left:0}}
+
+/* ---------- forms & tools ---------- */
+label.lbl{display:block;font-size:.72rem;font-weight:600;color:var(--muted);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase}
+textarea{
+  width:100%;min-height:200px;resize:vertical;background:#0d0e14;border:1px solid var(--border);border-radius:12px;
+  color:var(--text);padding:14px;font:0.83rem/1.65 var(--mono);outline:none;transition:.15s;
+}
+textarea:focus{border-color:rgba(109,155,255,.5);box-shadow:0 0 0 3px rgba(109,155,255,.12)}
+textarea::placeholder{color:#565b6b}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tool-grid{display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:start}
+@media(max-width:900px){.tool-grid{grid-template-columns:1fr}}
+.side-stack{display:flex;flex-direction:column;gap:14px}
+.side-card{padding:16px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.025)}
+.side-card h3{font-size:.86rem;margin-bottom:8px}
+.side-card p,.side-card li{color:var(--muted);font-size:.8rem;line-height:1.55;margin:0}
+.side-card ul{margin:0;padding-left:16px;display:grid;gap:5px}
+.status{
+  margin-top:14px;padding:11px 13px;border-radius:11px;background:#0d0e14;border:1px solid var(--border);
+  font-family:var(--mono);font-size:.77rem;color:var(--muted);min-height:42px;white-space:pre-wrap;word-break:break-word;
+}
+.status.ok{color:var(--ok);border-color:rgba(52,211,153,.25)}
+.status.err{color:var(--err);border-color:rgba(251,113,133,.25)}
+.status.live{color:#93c5fd;border-color:rgba(147,197,253,.25)}
 .engines{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.eng{appearance:none;border:1px solid var(--border);background:#111;color:var(--muted);font:500 .75rem var(--font);padding:7px 11px;border-radius:999px;cursor:pointer}
-.eng.detected{background:var(--cream);color:var(--ink);border-color:transparent;font-weight:600}
+.eng{
+  appearance:none;border:1px solid var(--border);background:#0f1017;color:var(--muted);font:500 .77rem var(--font);
+  padding:8px 13px;border-radius:999px;cursor:pointer;transition:.15s;
+}
+.eng:hover{color:var(--text);border-color:var(--border-strong);background:#171923}
+.eng.detected{
+  background:linear-gradient(180deg,#fffdf8,var(--cream));color:var(--ink);border-color:transparent;font-weight:600;
+  box-shadow:0 0 0 2px rgba(109,155,255,.35),0 8px 20px -10px rgba(245,240,232,.7);
+}
 .eng.active{outline:2px solid var(--accent);outline-offset:2px}
-.eng:disabled{opacity:.4}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.chip{padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--panel);font-size:.85rem;font-weight:500;cursor:pointer;text-align:left;color:var(--text)}
-.chip:hover{background:var(--panel2)}
-.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;margin-bottom:28px}
-@media(max-width:800px){.hero-grid{grid-template-columns:1fr}}
-.sphere{height:280px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(91,140,255,.12),transparent 55%);border:1px solid var(--border);overflow:hidden;position:relative}
-.sphere pre{position:absolute;inset:8%;font:9px/1.4 var(--mono);color:#7a9ad0;opacity:.85;margin:0;mask-image:radial-gradient(circle,black 35%,transparent 75%)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
-.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
-.stat strong{display:block;font-size:1.4rem}
-.stat span{color:var(--muted2);font-size:.8rem}
-.drop{border:1.5px dashed var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--muted2);cursor:pointer;background:#111}
-.drop:hover{border-color:var(--accent);color:var(--text)}
-.docs pre{background:#111;border:1px solid var(--border);border-radius:10px;padding:12px;overflow:auto;font:0.78rem var(--mono);color:#c4d0e8}
-.docs h3{margin:18px 0 8px;font-size:1rem}
-.field{margin-bottom:12px}
-.field input,.field select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#111;color:var(--text);font:0.9rem var(--font)}
+.eng:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.chip{
+  padding:15px 14px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  font-size:.86rem;font-weight:600;cursor:pointer;text-align:left;color:var(--text);transition:.16s;font-family:var(--font);
+}
+.chip:hover{background:rgba(109,155,255,.10);border-color:rgba(109,155,255,.32);transform:translateY(-2px)}
+.drop{
+  border:1.5px dashed rgba(255,255,255,.16);border-radius:14px;padding:30px 20px;text-align:center;color:var(--muted);
+  cursor:pointer;background:rgba(109,155,255,.04);transition:.16s;
+}
+.drop:hover{border-color:rgba(109,155,255,.55);color:var(--text);background:rgba(109,155,255,.08)}
+.drop strong{display:block;font-size:.95rem;color:var(--text);margin-bottom:4px}
+.drop span{font-size:.78rem;color:var(--muted2)}
+.gate-note{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;margin-bottom:16px;
+  border:1px solid rgba(109,155,255,.22);background:rgba(109,155,255,.07);font-size:.82rem;color:#c6d4ff;
+}
+.gate-note i{font-style:normal;flex:none}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.stat{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:16px}
+.stat strong{display:block;font-family:var(--display);font-size:1.45rem;letter-spacing:-.02em;margin-bottom:2px}
+.stat span{color:var(--muted2);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+.field{margin-bottom:16px}
+.field input,.field select{
+  width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--border);background:#0d0e14;color:var(--text);
+  font:0.9rem var(--font);outline:none;transition:.15s;
+}
+.field input:focus,.field select:focus{border-color:rgba(109,155,255,.5);box-shadow:0 0 0 3px rgba(109,155,255,.12)}
 .hidden{display:none!important}
-.tog{display:flex;align-items:center;gap:10px}
-.tog input{width:18px;height:18px}
-footer{margin-top:40px;text-align:center;color:var(--muted2);font-size:.8rem}
-footer a{color:var(--muted)}
+.tog{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:.9rem;color:var(--text)}
+.tog input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.admin-grid{grid-template-columns:1fr}}
+
+/* ---------- docs ---------- */
+.endpoint{border:1px solid var(--border);border-radius:13px;margin-bottom:12px;overflow:hidden;background:rgba(255,255,255,.02)}
+.endpoint-head{display:flex;align-items:center;gap:10px;padding:13px 15px;flex-wrap:wrap}
+.method{font:700 .68rem var(--mono);padding:4px 8px;border-radius:6px;letter-spacing:.04em}
+.method.get{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.3)}
+.method.post{background:rgba(109,155,255,.14);color:#a5c1ff;border:1px solid rgba(109,155,255,.3)}
+.endpoint-head code{font:600 .82rem var(--mono);color:var(--text)}
+.endpoint-head span{margin-left:auto;font-size:.78rem;color:var(--muted2)}
+.endpoint pre{
+  margin:0;padding:14px 16px;background:#0b0c12;border-top:1px solid var(--border);
+  overflow:auto;font:0.78rem/1.65 var(--mono);color:#c4d0e8;
+}
+.docs p{color:var(--muted);font-size:.88rem;line-height:1.65}
+.docs p code,.endpoint code{color:#dbe4ff}
+.docs p code{background:rgba(109,155,255,.10);padding:2px 6px;border-radius:5px;font:0.8rem var(--mono)}
+
+/* ---------- faq ---------- */
+.faq{display:grid;gap:10px;margin-top:8px}
+.faq details{
+  border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.022);padding:0 18px;transition:.15s;
+}
+.faq details[open]{border-color:rgba(109,155,255,.3);background:rgba(109,155,255,.05)}
+.faq summary{cursor:pointer;padding:15px 0;font-weight:600;font-size:.92rem;list-style:none;display:flex;align-items:center;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"+";color:var(--accent);font-family:var(--mono);font-weight:500}
+.faq details[open] summary::before{content:"–"}
+.faq details p{margin:0 0 16px;color:var(--muted);font-size:.87rem;line-height:1.65}
+.discord-card{
+  display:flex;align-items:center;gap:16px;padding:22px;border-radius:16px;margin-top:22px;flex-wrap:wrap;
+  border:1px solid rgba(88,101,242,.35);background:linear-gradient(120deg,rgba(88,101,242,.16),rgba(109,155,255,.06));
+}
+.discord-card .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#5865f2;color:#fff;font-weight:700;font-size:1.1rem;flex:none}
+.discord-card p{margin:2px 0 0;color:var(--muted);font-size:.85rem}
+.discord-card .btn{margin-left:auto}
+
+/* ---------- footer ---------- */
+footer{
+  margin-top:64px;padding-top:24px;border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted2);font-size:.8rem;
+}
+footer .foot-links{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text)}
+
+/* ---------- responsive ---------- */
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;gap:34px}
+  .hero-visual{min-height:280px}
+  .cards,.steps{grid-template-columns:1fr 1fr}
+  .topnav{display:none}
+  .burger{display:grid}
+}
+@media(max-width:980px){.topnav{display:none}.burger{display:grid}}
+@media(min-width:981px){.burger{display:none}.topnav{display:flex}}
+@media(max-width:680px){
+  .shell{padding:12px 14px 56px}
+  .cards,.steps{grid-template-columns:1fr}
+  .top{top:8px;gap:8px;padding:8px 10px;margin-bottom:24px}
+  .api-dot span{display:none}
+  .btn{padding:9px 14px}
+  .float-chip.a{right:0;top:-8px}
+  .float-chip.b{left:0;bottom:-8px}
+  .hero-meta{gap:14px}
+  .code-card pre{font-size:11px;padding:14px}
+}
 </style>
 </head>
 <body>
 <div class="drawer" id="drawer">
   <div class="drawer-bg" id="drawerBg"></div>
   <div class="drawer-panel">
-    <div style="font-weight:700;margin:0 8px 14px">Menu</div>
+    <div class="drawer-title">Oblivion Menu</div>
     <button type="button" class="navi active" data-tab="home">Home</button>
     <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
     <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
     <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
     <button type="button" class="navi" data-tab="docs">API Docs</button>
     <button type="button" class="navi" data-tab="help">Help</button>
+    <div class="drawer-group hidden" id="drawerAdminGroup">Staff</div>
     <button type="button" class="navi hidden" data-tab="admin" id="navAdmin">Admin</button>
     <button type="button" class="navi hidden" data-tab="owner" id="navOwner">Owner</button>
+    <div class="drawer-foot">Oblivion · Lua &amp; Luau deobfuscator<br/><a href="https://discord.gg/obliviondbf">Join our Discord</a></div>
   </div>
 </div>
+
 <div class="shell">
   <header class="top">
     <button type="button" class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a class="logo" href="#home" data-tab="home"><i>O</i> Oblivion</a>
+    <nav class="topnav" aria-label="Main">
+      <button type="button" class="navi active" data-tab="home">Home</button>
+      <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
+      <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
+      <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
+      <button type="button" class="navi" data-tab="docs">API</button>
+      <button type="button" class="navi" data-tab="help">Help</button>
+      <button type="button" class="navi hidden" data-tab="admin" id="navAdminTop">Admin</button>
+      <button type="button" class="navi hidden" data-tab="owner" id="navOwnerTop">Owner</button>
+    </nav>
     <div class="top-right">
-      <span class="api-dot" id="apiStatus"><i></i> API</span>
+      <span class="api-dot" id="apiStatus"><i></i> <span>API</span></span>
       <span class="user-chip hidden" id="userChip"></span>
       <button type="button" class="btn btn-solid" id="btnLogin">Login with Discord</button>
       <button type="button" class="btn hidden" id="btnLogout">Logout</button>
     </div>
   </header>
 
+  <!-- ============ HOME ============ -->
   <section class="page active" id="page-home">
-    <div class="hero-grid">
+    <div class="hero">
       <div>
-        <h1>Bring hidden Lua<br/>back into the light</h1>
-        <p class="sub" style="max-width:36ch;font-size:1.02rem;line-height:1.6">Oblivion deobfuscates Lua &amp; Luau. Detect the protector, run the engine, recover source — web or API.</p>
-        <div class="row">
-          <button type="button" class="btn btn-solid" data-tab="deob">Open deobfuscator</button>
-          <button type="button" class="btn" data-tab="docs">API docs</button>
+        <span class="eyebrow"><i></i> Lua &amp; Luau deobfuscator</span>
+        <h1>Bring hidden Lua<br/><span class="grad">back into the light.</span></h1>
+        <p class="sub">Oblivion detects the protector, runs the right engine and gives you readable source back. Paste a loadstring, drop a file, or call the REST API — all in one place.</p>
+        <div class="hero-cta">
+          <button type="button" class="btn btn-solid btn-lg" data-tab="deob">Open deobfuscator →</button>
+          <button type="button" class="btn btn-lg" data-tab="docs">Read API docs</button>
+        </div>
+        <div class="hero-meta">
+          <div><b>Auto-detect</b>Protector recognition</div>
+          <div><b>Multi-engine</b>Pick the best match</div>
+          <div><b>Web + API</b>Use the site or your bot</div>
         </div>
       </div>
-      <div class="sphere"><pre>local Players = game:GetService("Players")
-local lp = Players.LocalPlayer
-function give(n)
-  lp.Coins.Value += n or 50
-end
-task.wait(0.1)
-give(100)</pre></div>
-    </div>
-  </section>
+      <div class="hero-visual">
+        <div class="glow"></div>
+        <div class="code-card">
+          <div class="code-top"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="code-name">script.lua — deobfuscated</span></div>
+          <pre><code><span class="c-com">-- recovered source</span>
+<span class="c-kw">local</span> Players = game:<span class="c-fn">GetService</span>(<span class="c-str">"Players"</span>)
+<span class="c-kw">local</span> lp = Players.LocalPlayer
 
-  <section class="page" id="page-deob">
-    <h2>Deobfuscator</h2>
-    <p class="sub">Loadstring or file — Detect, then pick the glowing engine.</p>
-    <div class="panel">
-      <label class="lbl">Input</label>
-      <textarea id="deobInput" placeholder="Loadstring or file!"></textarea>
+<span class="c-kw">function</span> <span class="c-fn">give</span>(n)
+  lp.Coins.Value += n <span class="c-kw">or</span> <span class="c-num">50</span>
+<span class="c-kw">end</span>
+
+task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
+<span class="c-fn">give</span>(<span class="c-num">100</span>)</code></pre>
+        </div>
+        <div class="float-chip a"><em>●</em> Detected: Luraph 15.2</div>
+        <div class="float-chip b">✓ Source recovered</div>
+      </div>
+    </div>
+
+    <div class="strip">
+      <span><b>Input:</b> loadstring</span>
+      <span><b>Input:</b> .lua / .txt / .luau file</span>
+      <span><b>Input:</b> URL or HttpGet</span>
+      <span><b>Auth:</b> Discord login</span>
+      <span><b>Auth:</b> X-API-Key</span>
+      <span><b>Output:</b> copy or download</span>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Everything you need to unwrap a script</h2>
+        <p>One workspace for detection, deobfuscation and source recovery — built for scripts, not busywork.</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ico">◎</div>
+          <h3>Automatic detection</h3>
+          <p>Oblivion inspects your input and names the protector it recognises. The matching engine is highlighted so you can run it with one click.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⚙</div>
+          <h3>Multiple engines</h3>
+          <p>Different protectors need different tools. Choose from the available engines or let the detected match lead the way.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⌘</div>
+          <h3>REST API</h3>
+          <p>Send a script from your own bot or tool. JSON in, JSON out — with an API key or a Discord session token.</p>
+        </div>
+        <div class="card">
+          <div class="ico">✦</div>
+          <h3>Free Luraph</h3>
+          <p>Dedicated Luraph page with version buttons. Open to premium users, or to everyone while the owner toggle is on.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⤓</div>
+          <h3>Flexible input</h3>
+          <p>Paste raw code, upload a file, or hand over a URL / HttpGet loadstring. Oblivion fetches the payload for you.</p>
+        </div>
+        <div class="card">
+          <div class="ico">✧</div>
+          <h3>Discord linked</h3>
+          <p>Log in with Discord once. Your premium status and role carry over to the website automatically.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>Three steps from protected script to readable code.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="num">01</div>
+          <h3>Drop your script</h3>
+          <p>Paste the loadstring, upload the file, or let Oblivion fetch a linked script.</p>
+        </div>
+        <div class="step">
+          <div class="num">02</div>
+          <h3>Detect the engine</h3>
+          <p>Run Detect to identify the protector. The matching engine lights up in the list.</p>
+        </div>
+        <div class="step">
+          <div class="num">03</div>
+          <h3>Recover the source</h3>
+          <p>Run the engine, then copy the output or download it as a .lua file.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Supported protectors</h2>
+        <p>A quick overview. Open the Obfuscators page to see the live engine list loaded from the API.</p>
+      </div>
+      <div class="tag-cloud">
+        <span class="tag">Luraph <small>14.7 – 15.2</small></span>
+        <span class="tag">Luraph <small>Free mode</small></span>
+        <span class="tag">More engines <small>live list</small></span>
+      </div>
       <div class="row">
-        <button type="button" class="btn btn-solid" id="btnDetect">Detect</button>
-        <button type="button" class="btn" id="btnDeobFile">Upload file</button>
-        <input type="file" id="deobFile" accept=".lua,.txt,.luau" class="hidden"/>
-        <button type="button" class="btn" id="btnDeobClear">Clear</button>
+        <button type="button" class="btn" data-tab="obfuscators">See all engines →</button>
       </div>
-      <div id="engineWrap" class="hidden">
-        <label class="lbl" style="margin-top:14px">Engines</label>
-        <div class="engines" id="engineButtons"></div>
+    </div>
+
+    <div class="cta-band">
+      <div>
+        <h2>Ready to see what's inside?</h2>
+        <p>No setup needed. Open the tool, paste your script and hit Detect.</p>
       </div>
-      <div class="status" id="deobStatus">Ready.</div>
-      <div id="deobResultWrap" class="hidden" style="margin-top:14px">
-        <label class="lbl" id="deobResultTitle">Output</label>
-        <textarea id="deobOutput" readonly></textarea>
-        <div class="row">
-          <button type="button" class="btn btn-solid" id="btnDeobCopy">Copy</button>
-          <button type="button" class="btn" id="btnDeobDl">Download</button>
-        </div>
-      </div>
+      <button type="button" class="btn btn-solid btn-lg" data-tab="deob">Start deobfuscating</button>
     </div>
   </section>
 
+  <!-- ============ DEOBFUSCATOR ============ -->
+  <section class="page" id="page-deob">
+    <span class="eyebrow"><i></i> Tool</span>
+    <h2>Deobfuscator</h2>
+    <p class="sub">Loadstring or file — press Detect to identify the protector, then pick the glowing engine to recover the source.</p>
+    <div class="tool-grid">
+      <div class="panel">
+        <label class="lbl">Input</label>
+        <textarea id="deobInput" placeholder="Paste a loadstring, raw Lua/Luau, a script URL, or HttpGet(...) — or upload a file below."></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-solid" id="btnDetect">Detect</button>
+          <button type="button" class="btn" id="btnDeobFile">Upload file</button>
+          <input type="file" id="deobFile" accept=".lua,.txt,.luau" class="hidden"/>
+          <button type="button" class="btn" id="btnDeobClear">Clear</button>
+        </div>
+        <div id="engineWrap" class="hidden">
+          <label class="lbl" style="margin-top:18px">Engines</label>
+          <div class="engines" id="engineButtons"></div>
+        </div>
+        <div class="status" id="deobStatus">Ready.</div>
+        <div id="deobResultWrap" class="hidden" style="margin-top:16px">
+          <label class="lbl" id="deobResultTitle">Output</label>
+          <textarea id="deobOutput" readonly></textarea>
+          <div class="row">
+            <button type="button" class="btn btn-solid" id="btnDeobCopy">Copy</button>
+            <button type="button" class="btn" id="btnDeobDl">Download</button>
+          </div>
+        </div>
+      </div>
+      <aside class="side-stack">
+        <div class="side-card">
+          <h3>Workflow</h3>
+          <ul>
+            <li>Paste code, URL or loadstring.</li>
+            <li>Press Detect to spot the engine.</li>
+            <li>Click the highlighted engine.</li>
+            <li>Copy or download the result.</li>
+          </ul>
+        </div>
+        <div class="side-card">
+          <h3>Good to know</h3>
+          <p>Supported file types: .lua, .txt and .luau. Files are read in your browser and sent to the API only when you run an action.</p>
+        </div>
+        <div class="side-card">
+          <h3>Using a bot?</h3>
+          <p>Send scripts through <code>/api/deobfuscate</code>. Check the API Docs tab for examples.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ FREE LURAPH ============ -->
   <section class="page" id="page-freeluraph">
+    <span class="eyebrow"><i></i> Luraph</span>
     <h2>Free Luraph</h2>
     <p class="sub" id="lphGateText">Premium or free-toggle required.</p>
     <div class="panel" id="lphPanel">
-      <div class="drop" id="lphDrop"><strong>Press to Upload File!</strong></div>
+      <div class="gate-note"><i>✦</i><span>Free Luraph is available to premium members at all times. When the owner turns on the global toggle, every logged-in visitor can use it too.</span></div>
+      <div class="drop" id="lphDrop"><strong>Press to Upload File!</strong><span>Drag the script in the file picker · .lua, .txt, .luau</span></div>
       <input type="file" id="lphFile" class="hidden" accept=".lua,.txt,.luau"/>
-      <textarea id="lphInput" style="margin-top:12px;min-height:110px" placeholder="Or paste…"></textarea>
-      <div class="engines" id="lphVersions" style="margin-top:12px">
-        <button type="button" class="eng" data-ver="luraphv147">Luraph 14,7</button>
-        <button type="button" class="eng" data-ver="luraphv148">Luraph 14,8</button>
-        <button type="button" class="eng" data-ver="luraphv15">Luraph 15,0</button>
-        <button type="button" class="eng" data-ver="luraphv151">Luraph 15,1</button>
-        <button type="button" class="eng" data-ver="luraphv152">Luraph 15,2</button>
+      <label class="lbl" style="margin-top:16px">Or paste code</label>
+      <textarea id="lphInput" style="min-height:120px" placeholder="Paste your Luraph script here…"></textarea>
+      <label class="lbl" style="margin-top:16px">Luraph version</label>
+      <div class="engines" id="lphVersions" style="margin-top:0">
+        <button type="button" class="eng" data-ver="luraphv147">Luraph 14.7</button>
+        <button type="button" class="eng" data-ver="luraphv148">Luraph 14.8</button>
+        <button type="button" class="eng" data-ver="luraphv15">Luraph 15.0</button>
+        <button type="button" class="eng" data-ver="luraphv151">Luraph 15.1</button>
+        <button type="button" class="eng" data-ver="luraphv152">Luraph 15.2</button>
       </div>
-      <div class="status" id="lphStatus"></div>
-      <div id="lphResultWrap" class="hidden" style="margin-top:12px">
+      <div class="status" id="lphStatus">Pick a version to run.</div>
+      <div id="lphResultWrap" class="hidden" style="margin-top:14px">
+        <label class="lbl">Output</label>
         <textarea id="lphOutput" readonly></textarea>
         <div class="row">
           <button type="button" class="btn btn-solid" id="btnLphCopy">Copy</button>
@@ -170,86 +601,184 @@ give(100)</pre></div>
     </div>
   </section>
 
+  <!-- ============ OBFUSCATORS ============ -->
   <section class="page" id="page-obfuscators">
+    <span class="eyebrow"><i></i> Engines</span>
     <h2>Obfuscators</h2>
-    <p class="sub">Supported engines</p>
-    <div class="grid" id="obfGrid"></div>
+    <p class="sub">Supported engines, loaded live from the API. Click an engine to jump to the deobfuscator with it pre-selected.</p>
+    <div class="panel">
+      <div class="grid" id="obfGrid"></div>
+      <p class="sub" style="margin:18px 0 0;font-size:.82rem">The list is fetched from <code>/api/engines</code>. If the API is offline, a fallback entry is shown.</p>
+    </div>
   </section>
 
+  <!-- ============ API DOCS ============ -->
   <section class="page" id="page-docs">
+    <span class="eyebrow"><i></i> Developer</span>
     <h2>API Docs</h2>
-    <p class="sub">REST JSON · header <code>X-API-Key</code> or Discord session</p>
+    <p class="sub">REST JSON · send <code>X-API-Key</code> for bot access or a Discord session token for website access.</p>
     <div class="panel docs">
-      <p><b>Base URL</b> — <code id="docBase">https://your-domain</code></p>
-      <h3>GET /health</h3>
-      <pre>curl BASE/health</pre>
-      <h3>GET /api/engines</h3>
-      <pre>curl BASE/api/engines</pre>
-      <h3>POST /api/detect</h3>
-      <pre>curl -X POST BASE/api/detect \
+      <p style="margin-top:0"><b>Base URL</b> — <code id="docBase">https://your-domain</code></p>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><code>/health</code><span>Service check</span></div>
+        <pre>curl BASE/health</pre>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method get">GET</span><code>/api/engines</code><span>Engine list + Free Luraph flag</span></div>
+        <pre>curl BASE/api/engines</pre>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><code>/api/detect</code><span>Identify the protector</span></div>
+        <pre>curl -X POST BASE/api/detect \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_KEY" \
   -d '{"script":"-- lua here"}'</pre>
-      <h3>POST /api/deobfuscate</h3>
-      <pre>curl -X POST BASE/api/deobfuscate \
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><code>/api/deobfuscate</code><span>Run an engine</span></div>
+        <pre>curl -X POST BASE/api/deobfuscate \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_KEY" \
-  -d '{"script":"-- lua","engine":"auto"}'</pre>
-      <p>Response: <code>{"ok":true,"engine":"…","output":"…"}</code></p>
-      <h3>POST /api/fetch</h3>
-      <pre>{"url":"https://…"} or loadstring with HttpGet</pre>
-      <h3>Auth</h3>
-      <p>Website: Login with Discord → session token.<br/>Bots: <code>X-API-Key</code> from owner <code>.apikey add</code>.</p>
-      <h3>Disabled engines</h3>
-      <p>Owner can disable engines for external API keys. The website key always keeps full access.</p>
+  -d '{"script":"-- lua","engine":"auto"}'
+
+# response
+{"ok":true,"engine":"…","output":"…"}</pre>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><code>/api/fetch</code><span>Load a script from a URL</span></div>
+        <pre>{"url":"https://…"}
+
+# or send a loadstring with HttpGet:
+{"script":"loadstring(game:HttpGet(\"https://…\"))()"}</pre>
+      </div>
+
+      <h3 style="margin-top:26px">Authentication</h3>
+      <p><b>Website:</b> log in with Discord. The site stores a session token and sends it as <code>X-Session-Token</code>.<br/>
+      <b>Bots:</b> create a key with the owner command <code>.apikey add</code> and send it as <code>X-API-Key</code>.</p>
+
+      <h3 style="margin-top:22px">Disabled engines</h3>
+      <p>The owner can disable engines for external API keys. The website key always keeps full access.</p>
     </div>
   </section>
 
+  <!-- ============ HELP ============ -->
   <section class="page" id="page-help">
-    <h2>Help</h2>
-    <div class="panel">
-      <p>Discord: <a href="https://discord.gg/obliviondbf" style="color:#fff">gg/obliviondbf</a></p>
-      <p class="sub">Premium on Discord = Premium on the website. Login required for Free Luraph when the global toggle is off.</p>
+    <span class="eyebrow"><i></i> Support</span>
+    <h2>Help &amp; FAQ</h2>
+    <p class="sub">Short answers to the most common questions. Need more? Join the Discord.</p>
+
+    <div class="faq">
+      <details open>
+        <summary>Do I need to log in?</summary>
+        <p>The deobfuscator works without an account. Log in with Discord to unlock premium features, the Free Luraph page (when the global toggle is off) and to link your Discord role to the website.</p>
+      </details>
+      <details>
+        <summary>What is Free Luraph?</summary>
+        <p>A dedicated page for Luraph scripts with buttons for each supported version (14.7 up to 15.2). Premium members can always use it. If the owner enables the global Free Luraph toggle, every logged-in visitor gets access.</p>
+      </details>
+      <details>
+        <summary>Which input types are supported?</summary>
+        <p>You can paste raw Lua/Luau, a loadstring, a direct URL to a script, or an <code>HttpGet(...)</code> call. Files can be uploaded as .lua, .txt or .luau.</p>
+      </details>
+      <details>
+        <summary>How do I use the API from my bot?</summary>
+        <p>Create an API key with the owner command <code>.apikey add</code>, then send it as the <code>X-API-Key</code> header. The endpoint list and curl examples are on the API Docs page.</p>
+      </details>
+      <details>
+        <summary>Why is an engine missing or disabled?</summary>
+        <p>The owner can disable individual engines for external API keys. Disabled engines are hidden or rejected for API keys, while the website key keeps full access.</p>
+      </details>
+      <details>
+        <summary>How do I get premium?</summary>
+        <p>Premium is handled through our Discord server. Once your Discord account has premium, logging in on the website automatically carries it over.</p>
+      </details>
+    </div>
+
+    <div class="discord-card">
+      <div class="ico">D</div>
+      <div>
+        <h3 style="margin:0">Still stuck? Ask in Discord</h3>
+        <p>Community support, premium info and updates.</p>
+      </div>
+      <a class="btn btn-accent" href="https://discord.gg/obliviondbf" target="_blank" rel="noopener">Join gg/obliviondbf</a>
     </div>
   </section>
 
+  <!-- ============ ADMIN ============ -->
   <section class="page" id="page-admin">
+    <span class="eyebrow"><i></i> Staff</span>
     <h2>Admin</h2>
+    <p class="sub">Moderation tools for staff accounts.</p>
     <div class="panel">
-      <div class="field"><label class="lbl">Ban user (Discord ID)</label>
-        <input id="banId" placeholder="User id"/><div class="row">
-          <button type="button" class="btn btn-solid" id="btnBan">Ban from website</button>
-          <button type="button" class="btn" id="btnUnban">Unban</button>
+      <div class="admin-grid">
+        <div class="panel-soft">
+          <div class="field" style="margin-bottom:0">
+            <label class="lbl">Ban user (Discord ID)</label>
+            <input id="banId" placeholder="User id"/>
+            <div class="row">
+              <button type="button" class="btn btn-solid" id="btnBan">Ban from website</button>
+              <button type="button" class="btn" id="btnUnban">Unban</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-soft">
+          <div class="field" style="margin-bottom:0">
+            <label class="lbl">Give premium (Discord ID)</label>
+            <input id="premId" placeholder="User id"/>
+            <div class="row"><button type="button" class="btn btn-solid" id="btnPrem">Give premium + role</button></div>
+          </div>
         </div>
       </div>
-      <div class="field"><label class="lbl">Give premium (Discord ID)</label>
-        <input id="premId" placeholder="User id"/>
-        <div class="row"><button type="button" class="btn btn-solid" id="btnPrem">Give premium + role</button></div>
-      </div>
-      <div class="status" id="adminStatus"></div>
+      <div class="status" id="adminStatus">Ready.</div>
     </div>
   </section>
 
+  <!-- ============ OWNER ============ -->
   <section class="page" id="page-owner">
+    <span class="eyebrow"><i></i> Owner</span>
     <h2>Owner</h2>
+    <p class="sub">Control engines, Free Luraph access and watch live usage.</p>
     <div class="panel">
-      <div class="field"><label class="lbl">Deactivate API engine</label>
-        <select id="ownEngine"></select>
-        <div class="row">
-          <button type="button" class="btn btn-solid" id="btnEngOff">Disable for API keys</button>
-          <button type="button" class="btn" id="btnEngOn">Enable</button>
+      <div class="admin-grid">
+        <div class="panel-soft">
+          <div class="field" style="margin-bottom:0">
+            <label class="lbl">Deactivate API engine</label>
+            <select id="ownEngine"></select>
+            <div class="row">
+              <button type="button" class="btn btn-solid" id="btnEngOff">Disable for API keys</button>
+              <button type="button" class="btn" id="btnEngOn">Enable</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-soft">
+          <label class="lbl">Free Luraph</label>
+          <div class="tog"><input type="checkbox" id="togFreeLph"/><label for="togFreeLph">Open Free Luraph for everyone</label></div>
+          <p style="margin:10px 0 0;color:var(--muted2);font-size:.8rem">When off, only premium members and the owner can use the Free Luraph page.</p>
+          <div class="row"><button type="button" class="btn" id="btnSaveFree">Save Free Luraph</button></div>
         </div>
       </div>
-      <div class="tog"><input type="checkbox" id="togFreeLph"/><label for="togFreeLph">Free Luraph (everyone)</label></div>
-      <div class="row" style="margin-top:10px"><button type="button" class="btn" id="btnSaveFree">Save Free Luraph</button></div>
-      <h3 style="margin-top:22px">Live board</h3>
-      <div class="stats" id="ownerStats"></div>
-      <div class="status" id="ownerStatus"></div>
+      <h3 style="margin-top:26px">Live board</h3>
+      <div class="stat-grid" id="ownerStats"></div>
+      <div class="status" id="ownerStatus">Ready.</div>
     </div>
   </section>
 
-  <footer>Oblivion · <a href="https://discord.gg/obliviondbf">gg/obliviondbf</a></footer>
+  <footer>
+    <span>Oblivion — Lua &amp; Luau deobfuscator</span>
+    <div class="foot-links">
+      <a href="#deob" data-tab="deob">Deobfuscator</a>
+      <a href="#docs" data-tab="docs">API Docs</a>
+      <a href="#help" data-tab="help">Help</a>
+      <a href="https://discord.gg/obliviondbf" target="_blank" rel="noopener">gg/obliviondbf</a>
+    </div>
+  </footer>
 </div>
+
 <script>
 /* CONFIG — empty = same domain: the bot serves this page and the API itself.
    Never put an http:// address here: browsers block it on an https:// page. */
@@ -299,6 +828,7 @@ function showTab(name){
   document.querySelectorAll('.navi[data-tab="'+name+'"]').forEach(n=>n.classList.add('active'));
   $('drawer').classList.remove('open');
   history.replaceState(null,'','#'+name);
+  window.scrollTo({top:0,behavior:'smooth'});
   if(name==='owner') refreshOwner();
 }
 document.querySelectorAll('[data-tab]').forEach(el=>{
@@ -320,14 +850,14 @@ function applyUser(){
     $('userChip').innerHTML = '<b>'+esc(user.username)+'</b>'+(user.premium?' · premium':'')+(owner?' · owner':'')+(admin?' · admin':'');
     $('btnLogin').classList.add('hidden');
     $('btnLogout').classList.remove('hidden');
-    $('navAdmin').classList.toggle('hidden', !admin);
-    $('navOwner').classList.toggle('hidden', !owner);
+    ['navAdmin','navAdminTop'].forEach(id=>{ const el=$(id); if(el) el.classList.toggle('hidden', !admin); });
+    ['navOwner','navOwnerTop'].forEach(id=>{ const el=$(id); if(el) el.classList.toggle('hidden', !owner); });
+    const grp=$('drawerAdminGroup'); if(grp) grp.classList.toggle('hidden', !(admin||owner));
   } else {
     $('userChip').classList.add('hidden');
     $('btnLogin').classList.remove('hidden');
     $('btnLogout').classList.add('hidden');
-    $('navAdmin').classList.add('hidden');
-    $('navOwner').classList.add('hidden');
+    ['navAdmin','navAdminTop','navOwner','navOwnerTop','drawerAdminGroup'].forEach(id=>{ const el=$(id); if(el) el.classList.add('hidden'); });
   }
   updateLphGate();
 }
@@ -471,6 +1001,8 @@ $('lphFile').onchange=async()=>{ const f=$('lphFile').files[0]; if(f)$('lphInput
 document.querySelectorAll('#lphVersions .eng').forEach(btn=>{
   btn.onclick=async()=>{
     if(!(freeLuraph||(user&&(user.premium||user.owner||hasOwnerId())))){ setStatus($('lphStatus'),'Premium required.','err'); return; }
+    document.querySelectorAll('#lphVersions .eng').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
     setStatus($('lphStatus'),'Running '+btn.textContent+'…','live');
     try{
       const j=await api('/api/deobfuscate',{body:{script:$('lphInput').value,engine:btn.dataset.ver,freeLuraph:true}});
@@ -529,8 +1061,8 @@ async function refreshOwner(){
 
 /* boot */
 fetch(apiUrl('/health')).then(r=>{
-  $('apiStatus').innerHTML = r.ok ? '<i></i> API online' : '<i style="background:#f43f5e"></i> offline';
-}).catch(()=>{$('apiStatus').innerHTML='<i style="background:#f43f5e"></i> offline';});
+  $('apiStatus').innerHTML = r.ok ? '<i></i> <span>API online</span>' : '<i style="background:#fb7185"></i> <span>API offline</span>';
+}).catch(()=>{$('apiStatus').innerHTML='<i style="background:#fb7185"></i> <span>API offline</span>';});
 try{ api('/api/stats/visit',{method:'POST',body:{}}); }catch(_){}
 $('docBase').textContent = API_BASE || location.origin;
 bootAuth().then(loadEngines);
