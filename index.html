@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=c60ea8e6-941a-4fba-b234-95ad575f9b22
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Oblivion</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#0a0a0b;--panel:#141416;--panel2:#1a1a1e;--border:rgba(255,255,255,.08);--text:#f4f4f5;--muted:#a1a1aa;--muted2:#71717a;--cream:#f5f0e8;--ink:#1a1a1a;--ok:#22c55e;--err:#f43f5e;--accent:#5b8cff;--font:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box}body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+.shell{max-width:1100px;margin:0 auto;padding:16px 18px 64px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:24px;position:relative}
+.burger{width:42px;height:42px;border-radius:10px;border:1px solid var(--border);background:var(--panel);display:grid;place-items:center;cursor:pointer;color:var(--text)}
+.burger span{display:block;width:18px;height:2px;background:currentColor;margin:3px 0;border-radius:1px}
+.logo{font-weight:700;font-size:1.05rem;text-decoration:none;color:var(--text);display:flex;align-items:center;gap:8px}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,#2a4a9a,#5b8cff);display:grid;place-items:center;font-size:.8rem;font-style:normal;font-weight:800}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.api-dot{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.api-dot i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px rgba(34,197,94,.5)}
+.user-chip{font-size:.8rem;color:var(--muted);padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel)}
+.user-chip b{color:var(--text)}
+.btn{appearance:none;border:1px solid var(--border);background:var(--panel2);color:var(--text);font:600 .85rem var(--font);padding:9px 14px;border-radius:999px;cursor:pointer}
+.btn:hover{background:#222}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-solid{background:var(--cream);color:var(--ink);border-color:transparent}
+.drawer{position:fixed;inset:0;z-index:100;pointer-events:none;opacity:0;transition:.2s}
+.drawer.open{pointer-events:auto;opacity:1}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.drawer-panel{position:absolute;left:0;top:0;bottom:0;width:min(300px,86vw);background:#0e0e10;border-right:1px solid var(--border);padding:20px 14px;transform:translateX(-100%);transition:.22s}
+.drawer.open .drawer-panel{transform:none}
+.drawer a,.drawer button.navi{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--muted);font:500 .95rem var(--font);padding:12px 12px;border-radius:10px;cursor:pointer;text-decoration:none}
+.drawer a:hover,.drawer button.navi:hover,.drawer button.navi.active{background:rgba(255,255,255,.05);color:var(--text)}
+.page{display:none}.page.active{display:block;animation:in .2s ease}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.03em;margin:0 0 12px;font-weight:700}
+h2{font-size:1.35rem;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted2);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px}
+label.lbl{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+textarea{width:100%;min-height:180px;resize:vertical;background:#111;border:1px solid var(--border);border-radius:12px;color:var(--text);padding:12px;font:0.82rem/1.5 var(--mono);outline:none}
+textarea:focus{border-color:rgba(91,140,255,.4)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.status{margin-top:12px;padding:10px 12px;border-radius:10px;background:#111;border:1px solid var(--border);font-family:var(--mono);font-size:.78rem;color:var(--muted);min-height:40px;white-space:pre-wrap;word-break:break-word}
+.status.ok{color:var(--ok)}.status.err{color:var(--err)}.status.live{color:#93c5fd}
+.engines{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.eng{appearance:none;border:1px solid var(--border);background:#111;color:var(--muted);font:500 .75rem var(--font);padding:7px 11px;border-radius:999px;cursor:pointer}
+.eng.detected{background:var(--cream);color:var(--ink);border-color:transparent;font-weight:600}
+.eng.active{outline:2px solid var(--accent);outline-offset:2px}
+.eng:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.chip{padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--panel);font-size:.85rem;font-weight:500;cursor:pointer;text-align:left;color:var(--text)}
+.chip:hover{background:var(--panel2)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:center;margin-bottom:28px}
+@media(max-width:800px){.hero-grid{grid-template-columns:1fr}}
+.sphere{height:280px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(91,140,255,.12),transparent 55%);border:1px solid var(--border);overflow:hidden;position:relative}
+.sphere pre{position:absolute;inset:8%;font:9px/1.4 var(--mono);color:#7a9ad0;opacity:.85;margin:0;mask-image:radial-gradient(circle,black 35%,transparent 75%)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px}
+.stat strong{display:block;font-size:1.4rem}
+.stat span{color:var(--muted2);font-size:.8rem}
+.drop{border:1.5px dashed var(--border);border-radius:12px;padding:24px;text-align:center;color:var(--muted2);cursor:pointer;background:#111}
+.drop:hover{border-color:var(--accent);color:var(--text)}
+.docs pre{background:#111;border:1px solid var(--border);border-radius:10px;padding:12px;overflow:auto;font:0.78rem var(--mono);color:#c4d0e8}
+.docs h3{margin:18px 0 8px;font-size:1rem}
+.field{margin-bottom:12px}
+.field input,.field select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#111;color:var(--text);font:0.9rem var(--font)}
+.hidden{display:none!important}
+.tog{display:flex;align-items:center;gap:10px}
+.tog input{width:18px;height:18px}
+footer{margin-top:40px;text-align:center;color:var(--muted2);font-size:.8rem}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="drawer" id="drawer">
+  <div class="drawer-bg" id="drawerBg"></div>
+  <div class="drawer-panel">
+    <div style="font-weight:700;margin:0 8px 14px">Menu</div>
+    <button type="button" class="navi active" data-tab="home">Home</button>
+    <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
+    <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
+    <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
+    <button type="button" class="navi" data-tab="docs">API Docs</button>
+    <button type="button" class="navi" data-tab="help">Help</button>
+    <button type="button" class="navi hidden" data-tab="admin" id="navAdmin">Admin</button>
+    <button type="button" class="navi hidden" data-tab="owner" id="navOwner">Owner</button>
+  </div>
+</div>
+<div class="shell">
+  <header class="top">
+    <button type="button" class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a class="logo" href="#home" data-tab="home"><i>O</i> Oblivion</a>
+    <div class="top-right">
+      <span class="api-dot" id="apiStatus"><i></i> API</span>
+      <span class="user-chip hidden" id="userChip"></span>
+      <button type="button" class="btn btn-solid" id="btnLogin">Login with Discord</button>
+      <button type="button" class="btn hidden" id="btnLogout">Logout</button>
+    </div>
+  </header>
+
+  <section class="page active" id="page-home">
+    <div class="hero-grid">
+      <div>
+        <h1>Bring hidden Lua<br/>back into the light</h1>
+        <p class="sub" style="max-width:36ch;font-size:1.02rem;line-height:1.6">Oblivion deobfuscates Lua &amp; Luau. Detect the protector, run the engine, recover source — web or API.</p>
+        <div class="row">
+          <button type="button" class="btn btn-solid" data-tab="deob">Open deobfuscator</button>
+          <button type="button" class="btn" data-tab="docs">API docs</button>
+        </div>
+      </div>
+      <div class="sphere"><pre>local Players = game:GetService("Players")
+local lp = Players.LocalPlayer
+function give(n)
+  lp.Coins.Value += n or 50
+end
+task.wait(0.1)
+give(100)</pre></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-deob">
+    <h2>Deobfuscator</h2>
+    <p class="sub">Loadstring or file — Detect, then pick the glowing engine.</p>
+    <div class="panel">
+      <label class="lbl">Input</label>
+      <textarea id="deobInput" placeholder="Loadstring or file!"></textarea>
+      <div class="row">
+        <button type="button" class="btn btn-solid" id="btnDetect">Detect</button>
+        <button type="button" class="btn" id="btnDeobFile">Upload file</button>
+        <input type="file" id="deobFile" accept=".lua,.txt,.luau" class="hidden"/>
+        <button type="button" class="btn" id="btnDeobClear">Clear</button>
+      </div>
+      <div id="engineWrap" class="hidden">
+        <label class="lbl" style="margin-top:14px">Engines</label>
+        <div class="engines" id="engineButtons"></div>
+      </div>
+      <div class="status" id="deobStatus">Ready.</div>
+      <div id="deobResultWrap" class="hidden" style="margin-top:14px">
+        <label class="lbl" id="deobResultTitle">Output</label>
+        <textarea id="deobOutput" readonly></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-solid" id="btnDeobCopy">Copy</button>
+          <button type="button" class="btn" id="btnDeobDl">Download</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-freeluraph">
+    <h2>Free Luraph</h2>
+    <p class="sub" id="lphGateText">Premium or free-toggle required.</p>
+    <div class="panel" id="lphPanel">
+      <div class="drop" id="lphDrop"><strong>Press to Upload File!</strong></div>
+      <input type="file" id="lphFile" class="hidden" accept=".lua,.txt,.luau"/>
+      <textarea id="lphInput" style="margin-top:12px;min-height:110px" placeholder="Or paste…"></textarea>
+      <div class="engines" id="lphVersions" style="margin-top:12px">
+        <button type="button" class="eng" data-ver="luraphv147">Luraph 14,7</button>
+        <button type="button" class="eng" data-ver="luraphv148">Luraph 14,8</button>
+        <button type="button" class="eng" data-ver="luraphv15">Luraph 15,0</button>
+        <button type="button" class="eng" data-ver="luraphv151">Luraph 15,1</button>
+        <button type="button" class="eng" data-ver="luraphv152">Luraph 15,2</button>
+      </div>
+      <div class="status" id="lphStatus"></div>
+      <div id="lphResultWrap" class="hidden" style="margin-top:12px">
+        <textarea id="lphOutput" readonly></textarea>
+        <div class="row">
+          <button type="button" class="btn btn-solid" id="btnLphCopy">Copy</button>
+          <button type="button" class="btn" id="btnLphDl">Download</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="page-obfuscators">
+    <h2>Obfuscators</h2>
+    <p class="sub">Supported engines</p>
+    <div class="grid" id="obfGrid"></div>
+  </section>
+
+  <section class="page" id="page-docs">
+    <h2>API Docs</h2>
+    <p class="sub">REST JSON · header <code>X-API-Key</code> or Discord session</p>
+    <div class="panel docs">
+      <p><b>Base URL</b> — <code id="docBase">https://oblivion-deobfuscator.netlify.app</code></p>
+      <h3>GET /health</h3>
+      <pre>curl BASE/health</pre>
+      <h3>GET /api/engines</h3>
+      <pre>curl BASE/api/engines</pre>
+      <h3>POST /api/detect</h3>
+      <pre>curl -X POST BASE/api/detect \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_KEY" \
+  -d '{"script":"-- lua here"}'</pre>
+      <h3>POST /api/deobfuscate</h3>
+      <pre>curl -X POST BASE/api/deobfuscate \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_KEY" \
+  -d '{"script":"-- lua","engine":"auto"}'</pre>
+      <p>Response: <code>{"ok":true,"engine":"…","output":"…"}</code></p>
+      <h3>POST /api/fetch</h3>
+      <pre>{"url":"https://…"} or loadstring with HttpGet</pre>
+      <h3>Auth</h3>
+      <p>Website: Login with Discord → session token.<br/>Bots: <code>X-API-Key</code> from owner <code>.apikey add</code>.</p>
+      <h3>Disabled engines</h3>
+      <p>Owner can disable engines for external API keys. The website key always keeps full access.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-help">
+    <h2>Help</h2>
+    <div class="panel">
+      <p>Discord: <a href="https://discord.gg/obliviondbf" style="color:#fff">gg/obliviondbf</a></p>
+      <p class="sub">Premium on Discord = Premium on the website. Login required for Free Luraph when the global toggle is off.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-admin">
+    <h2>Admin</h2>
+    <div class="panel">
+      <div class="field"><label class="lbl">Ban user (Discord ID)</label>
+        <input id="banId" placeholder="User id"/><div class="row">
+          <button type="button" class="btn btn-solid" id="btnBan">Ban from website</button>
+          <button type="button" class="btn" id="btnUnban">Unban</button>
+        </div>
+      </div>
+      <div class="field"><label class="lbl">Give premium (Discord ID)</label>
+        <input id="premId" placeholder="User id"/>
+        <div class="row"><button type="button" class="btn btn-solid" id="btnPrem">Give premium + role</button></div>
+      </div>
+      <div class="status" id="adminStatus"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-owner">
+    <h2>Owner</h2>
+    <div class="panel">
+      <div class="field"><label class="lbl">Deactivate API engine</label>
+        <select id="ownEngine"></select>
+        <div class="row">
+          <button type="button" class="btn btn-solid" id="btnEngOff">Disable for API keys</button>
+          <button type="button" class="btn" id="btnEngOn">Enable</button>
+        </div>
+      </div>
+      <div class="tog"><input type="checkbox" id="togFreeLph"/><label for="togFreeLph">Free Luraph (everyone)</label></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn" id="btnSaveFree">Save Free Luraph</button></div>
+      <h3 style="margin-top:22px">Live board</h3>
+      <div class="stats" id="ownerStats"></div>
+      <div class="status" id="ownerStatus"></div>
+    </div>
+  </section>
+
+  <footer>Oblivion · <a href="https://discord.gg/obliviondbf">gg/obliviondbf</a></footer>
+</div>
+<script>
+/* CONFIG — empty = same domain. netlify/functions/bot-proxy.mts forwards to the bot; change the bot host/port there.
+   Never put an http:// address here: browsers block it on an https:// page. */
+const API_BASE = '';
+const WEBSITE_KEY = 'oblv_657ce76f053a722cc62288b0f48c2824';
+// Owner Discord ID: this account always sees the Owner and Admin areas.
+const OWNER_ID = '1521702458202525736';
+let session = localStorage.getItem('oblivion_session') || '';
+let user = null;
+let freeLuraph = false;
+let engines = [];
+let detectedEngine = null;
+
+const $ = id => document.getElementById(id);
+function apiUrl(path){ return (API_BASE || '') + path; }
+
+async function api(path, opts={}){
+  const headers = Object.assign({'Content-Type':'application/json','X-API-Key': WEBSITE_KEY}, opts.headers||{});
+  if(session) headers['X-Session-Token'] = session;
+  const r = await fetch(apiUrl(path), {
+    method: opts.method || (opts.body ? 'POST' : 'GET'),
+    headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  const ct = r.headers.get('content-type')||'';
+  if(!ct.includes('application/json') && !ct.includes('text/plain')){
+    const t = await r.text();
+    throw new Error('Non-JSON response (HTTP '+r.status+') — is API_BASE correct?');
+  }
+  let j; try{ j = await r.json(); }catch(e){ throw new Error('Bad JSON from API'); }
+  if(!r.ok && j && !j.error) j.error = 'HTTP '+r.status;
+  return j;
+}
+
+function setStatus(el,msg,kind){
+  el.textContent = msg||'';
+  el.className = 'status'+(kind?' '+kind:'');
+}
+
+/* drawer */
+$('burger').onclick = () => $('drawer').classList.add('open');
+$('drawerBg').onclick = () => $('drawer').classList.remove('open');
+function showTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.navi').forEach(n=>n.classList.remove('active'));
+  const page = $('page-'+name); if(page) page.classList.add('active');
+  document.querySelectorAll('.navi[data-tab="'+name+'"]').forEach(n=>n.classList.add('active'));
+  $('drawer').classList.remove('open');
+  history.replaceState(null,'','#'+name);
+  if(name==='owner') refreshOwner();
+}
+document.querySelectorAll('[data-tab]').forEach(el=>{
+  el.addEventListener('click', e=>{ const t=el.getAttribute('data-tab'); if(t){ e.preventDefault(); showTab(t);} });
+});
+if(location.hash) showTab(location.hash.slice(1));
+
+/* auth */
+function hasOwnerId(){
+  if(!user) return false;
+  return String(user.id || user.userId || user.discordId || '') === OWNER_ID;
+}
+function applyUser(){
+  if(user){
+    const owner = !!(user.owner || hasOwnerId());
+    const admin = !!(user.admin || owner);
+    $('userChip').classList.remove('hidden');
+    $('userChip').innerHTML = '<b>'+esc(user.username)+'</b>'+(user.premium?' · premium':'')+(owner?' · owner':'')+(admin?' · admin':'');
+    $('btnLogin').classList.add('hidden');
+    $('btnLogout').classList.remove('hidden');
+    $('navAdmin').classList.toggle('hidden', !admin);
+    $('navOwner').classList.toggle('hidden', !owner);
+  } else {
+    $('userChip').classList.add('hidden');
+    $('btnLogin').classList.remove('hidden');
+    $('btnLogout').classList.add('hidden');
+    $('navAdmin').classList.add('hidden');
+    $('navOwner').classList.add('hidden');
+  }
+  updateLphGate();
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+$('btnLogin').onclick = ()=>{
+  const redirect = encodeURIComponent(location.href.split('?')[0].split('#')[0]);
+  location.href = apiUrl('/api/auth/discord?redirect='+redirect);
+};
+$('btnLogout').onclick = async ()=>{
+  try{ await api('/api/auth/logout',{method:'POST',body:{}}); }catch(_){}
+  session=''; localStorage.removeItem('oblivion_session'); user=null; applyUser();
+};
+
+async function bootAuth(){
+  const params = new URLSearchParams(location.search);
+  if(params.get('session')){
+    session = params.get('session');
+    localStorage.setItem('oblivion_session', session);
+    history.replaceState(null,'', location.pathname + location.hash);
+  }
+  try{
+    if(session){
+      const j = await api('/api/auth/me');
+      if(j.ok){ user=j.user; freeLuraph=!!j.freeLuraph; }
+      else { session=''; localStorage.removeItem('oblivion_session'); }
+    }
+  }catch(_){ session=''; }
+  applyUser();
+}
+
+function updateLphGate(){
+  const ok = freeLuraph || (user && (user.premium || user.owner || hasOwnerId()));
+  $('lphGateText').textContent = ok ? 'Choose a Luraph version.' : 'Login with Discord Premium — or wait until Free Luraph is enabled by owner.';
+  $('lphPanel').style.opacity = ok ? '1' : '.55';
+  $('lphPanel').style.pointerEvents = ok ? 'auto' : 'none';
+}
+
+/* engines */
+async function loadEngines(){
+  try{
+    const r = await fetch(apiUrl('/api/engines'));
+    const j = await r.json();
+    engines = (j.engines||[]).filter(e=>e.id!=='auto');
+    freeLuraph = !!j.freeLuraph;
+  }catch(_){ engines = [{id:'luraphv147',label:'Luraph 14.7'}]; }
+  renderEngines(); renderGrid(); updateLphGate();
+  const sel = $('ownEngine'); if(sel){ sel.innerHTML = engines.map(e=>'<option value="'+e.id+'">'+esc(e.label||e.id)+'</option>').join(''); }
+}
+function renderEngines(){
+  const w=$('engineButtons'); w.innerHTML='';
+  engines.forEach(e=>{
+    const b=document.createElement('button'); b.type='button'; b.className='eng';
+    b.textContent=e.label||e.id;
+    if(detectedEngine && (e.id===detectedEngine || e.id.includes(String(detectedEngine)) || String(detectedEngine).includes(e.id))) b.classList.add('detected');
+    b.onclick=()=>runDeob(e.id);
+    w.appendChild(b);
+  });
+}
+function renderGrid(){
+  const g=$('obfGrid'); g.innerHTML='';
+  engines.forEach(e=>{
+    const b=document.createElement('button'); b.type='button'; b.className='chip';
+    b.textContent=e.label||e.id;
+    b.onclick=()=>{ showTab('deob'); detectedEngine=e.id; $('engineWrap').classList.remove('hidden'); renderEngines(); };
+    g.appendChild(b);
+  });
+}
+
+async function resolveInput(raw, st){
+  let text=(raw||'').trim();
+  if(!text) throw new Error('Empty input');
+  const url = /^https?:\/\/\S+$/i.test(text) ? text
+    : ((text.match(/HttpGet\s*\(\s*['"](https?:\/\/[^'"]+)['"]/i)||[])[1]);
+  if(url){
+    setStatus(st,'Fetching…','live');
+    const j = await api('/api/fetch',{body:{url,script:text}});
+    if(!j.ok) throw new Error(j.error||'Fetch failed');
+    return j.script;
+  }
+  return text;
+}
+
+$('btnDetect').onclick = async ()=>{
+  const st=$('deobStatus'); $('btnDetect').disabled=true;
+  $('deobResultWrap').classList.add('hidden');
+  try{
+    setStatus(st,'Preparing…','live');
+    const script = await resolveInput($('deobInput').value, st);
+    // keep in textarea only (never write to document / never navigate)
+    if(typeof script==='string' && script.length < 2e6) $('deobInput').value = script;
+    setStatus(st,'Detecting…','live');
+    const j = await api('/api/detect',{body:{script}});
+    if(!j.ok) throw new Error(j.error||'Detect failed');
+    const d=j.detection||{};
+    detectedEngine = d.type||d.id||d.name||null;
+    $('engineWrap').classList.remove('hidden');
+    renderEngines();
+    setStatus(st, detectedEngine?('Detected: '+detectedEngine):'No match — pick engine', detectedEngine?'ok':'err');
+  }catch(e){ setStatus(st, String(e.message||e),'err'); }
+  finally{ $('btnDetect').disabled=false; }
+};
+
+async function runDeob(id){
+  const st=$('deobStatus');
+  document.querySelectorAll('#engineButtons .eng').forEach(b=>b.disabled=true);
+  $('deobResultWrap').classList.add('hidden');
+  setStatus(st,'Devirtualizing ['+id+']…','live');
+  try{
+    const script = await resolveInput($('deobInput').value, st);
+    const j = await api('/api/deobfuscate',{body:{script,engine:id}});
+    if(!j.ok) throw new Error(j.error||'Failed');
+    $('deobOutput').value = j.output||'';
+    $('deobResultTitle').textContent = (j.engine||id)+' Deobfuscated!';
+    $('deobResultWrap').classList.remove('hidden');
+    setStatus(st,'Done — '+(j.engine||id),'ok');
+  }catch(e){ setStatus(st,String(e.message||e),'err'); }
+  finally{ document.querySelectorAll('#engineButtons .eng').forEach(b=>b.disabled=false); }
+}
+
+$('btnDeobFile').onclick=()=>$('deobFile').click();
+$('deobFile').onchange=async()=>{ const f=$('deobFile').files[0]; if(!f)return; $('deobInput').value=await f.text(); setStatus($('deobStatus'),'Loaded '+f.name,'ok'); };
+$('btnDeobClear').onclick=()=>{ $('deobInput').value=''; $('deobOutput').value=''; $('deobResultWrap').classList.add('hidden'); $('engineWrap').classList.add('hidden'); setStatus($('deobStatus'),'Cleared.',''); };
+$('btnDeobCopy').onclick=async()=>{ await navigator.clipboard.writeText($('deobOutput').value); setStatus($('deobStatus'),'Copied.','ok'); };
+$('btnDeobDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('deobOutput').value],{type:'text/plain'})); a.download='deobfuscated.lua'; a.click(); };
+
+/* free luraph */
+$('lphDrop').onclick=()=>$('lphFile').click();
+$('lphFile').onchange=async()=>{ const f=$('lphFile').files[0]; if(f)$('lphInput').value=await f.text(); };
+document.querySelectorAll('#lphVersions .eng').forEach(btn=>{
+  btn.onclick=async()=>{
+    if(!(freeLuraph||(user&&(user.premium||user.owner||hasOwnerId())))){ setStatus($('lphStatus'),'Premium required.','err'); return; }
+    setStatus($('lphStatus'),'Running '+btn.textContent+'…','live');
+    try{
+      const j=await api('/api/deobfuscate',{body:{script:$('lphInput').value,engine:btn.dataset.ver,freeLuraph:true}});
+      if(!j.ok) throw new Error(j.error||'Failed');
+      $('lphOutput').value=j.output||''; $('lphResultWrap').classList.remove('hidden');
+      setStatus($('lphStatus'),'Done','ok');
+    }catch(e){ setStatus($('lphStatus'),String(e.message||e),'err'); }
+  };
+});
+$('btnLphCopy').onclick=async()=>navigator.clipboard.writeText($('lphOutput').value);
+$('btnLphDl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('lphOutput').value],{type:'text/plain'})); a.download='output.lua'; a.click(); };
+
+/* admin */
+$('btnBan').onclick=async()=>{
+  try{ const j=await api('/api/admin/ban',{body:{userId:$('banId').value}}); setStatus($('adminStatus'),j.ok?'Banned '+j.banned:(j.error||'Fail'),j.ok?'ok':'err'); }
+  catch(e){ setStatus($('adminStatus'),e.message,'err'); }
+};
+$('btnUnban').onclick=async()=>{
+  try{ const j=await api('/api/admin/unban',{body:{userId:$('banId').value}}); setStatus($('adminStatus'),j.ok?'Unbanned':'Fail',j.ok?'ok':'err'); }
+  catch(e){ setStatus($('adminStatus'),e.message,'err'); }
+};
+$('btnPrem').onclick=async()=>{
+  try{ const j=await api('/api/admin/premium',{body:{userId:$('premId').value}}); setStatus($('adminStatus'),j.ok?'Premium granted '+j.premium:(j.error||'Fail'),j.ok?'ok':'err'); }
+  catch(e){ setStatus($('adminStatus'),e.message,'err'); }
+};
+
+/* owner */
+$('btnEngOff').onclick=async()=>{
+  try{ const j=await api('/api/owner/engines',{body:{engine:$('ownEngine').value,disable:true}}); setStatus($('ownerStatus'),j.ok?'Disabled: '+(j.disabled||[]).join(', '):j.error,j.ok?'ok':'err'); }
+  catch(e){ setStatus($('ownerStatus'),e.message,'err'); }
+};
+$('btnEngOn').onclick=async()=>{
+  try{ const j=await api('/api/owner/engines',{body:{engine:$('ownEngine').value,enable:true}}); setStatus($('ownerStatus'),j.ok?'Enabled':'Fail',j.ok?'ok':'err'); }
+  catch(e){ setStatus($('ownerStatus'),e.message,'err'); }
+};
+$('btnSaveFree').onclick=async()=>{
+  try{ const j=await api('/api/owner/freeluraph',{body:{enabled:$('togFreeLph').checked}}); freeLuraph=!!j.freeLuraph; updateLphGate(); setStatus($('ownerStatus'),'Free Luraph = '+freeLuraph,j.ok?'ok':'err'); }
+  catch(e){ setStatus($('ownerStatus'),e.message,'err'); }
+};
+async function refreshOwner(){
+  try{
+    const j=await api('/api/owner/stats');
+    if(!j.ok) return;
+    const s=j.stats||{};
+    $('togFreeLph').checked=!!s.freeLuraph;
+    freeLuraph=!!s.freeLuraph; updateLphGate();
+    $('ownerStats').innerHTML =
+      '<div class="stat"><strong>'+s.visits+'</strong><span>Visits</span></div>'+
+      '<div class="stat"><strong>'+s.logins+'</strong><span>Logins</span></div>'+
+      '<div class="stat"><strong>'+s.deobOk+'</strong><span>Deob OK</span></div>'+
+      '<div class="stat"><strong>'+s.deobErr+'</strong><span>Errors</span></div>'+
+      '<div class="stat"><strong>'+esc(s.topEngine||'—')+'</strong><span>Top engine</span></div>'+
+      '<div class="stat"><strong>'+(s.bans||0)+'</strong><span>Bans</span></div>';
+  }catch(_){}
+}
+
+/* boot */
+fetch(apiUrl('/health')).then(r=>{
+  $('apiStatus').innerHTML = r.ok ? '<i></i> API online' : '<i style="background:#f43f5e"></i> offline';
+}).catch(()=>{$('apiStatus').innerHTML='<i style="background:#f43f5e"></i> offline';});
+try{ api('/api/stats/visit',{method:'POST',body:{}}); }catch(_){}
+$('docBase').textContent = API_BASE || location.origin;
+bootAuth().then(loadEngines);
+</script>
+</body>
+</html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="c60ea8e6-941a-4fba-b234-95ad575f9b22" data-app-host="app.netlify.com" data-account-tier="free"></script>
