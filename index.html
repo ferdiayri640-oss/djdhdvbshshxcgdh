@@ -625,13 +625,14 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .cmp-before{background:radial-gradient(600px circle at 20% 10%,rgba(251,113,133,.08),transparent 60%),#090a10}
 .cmp-before pre{color:#8d96ad}
 .cmp-after{background:radial-gradient(600px circle at 80% 10%,rgba(109,155,255,.10),transparent 60%),#0b0c13;clip-path:inset(0 0 0 var(--pos))}
+.cmp-after pre{margin-left:58%}
 .cmp-handle{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;margin-left:-1px;background:linear-gradient(180deg,transparent,#7aa6ff 15%,#a78bfa 85%,transparent);z-index:4;pointer-events:none;box-shadow:0 0 18px rgba(109,155,255,.8)}
 .cmp-handle::after{content:"⇄";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:rgba(15,17,25,.95);border:1px solid rgba(109,155,255,.55);color:#dfe7ff;font-size:.95rem;box-shadow:0 10px 26px -12px rgba(0,0,0,.95),0 0 20px -6px rgba(109,155,255,.8)}
 .cmp-tag{position:absolute;top:13px;z-index:5;font:600 .66rem var(--font);letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:rgba(12,13,20,.8);backdrop-filter:blur(8px);pointer-events:none}
 .cmp-tag.before{left:14px;color:#fecdd3;border-color:rgba(251,113,133,.35)}
 .cmp-tag.after{right:14px;color:#c7d6ff;border-color:rgba(109,155,255,.4)}
 #cmpRange{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;z-index:6}
-@media(max-width:680px){.compare{height:260px}.cmp-pane{padding:46px 14px 14px}.cmp-pane pre{font-size:.7rem;line-height:1.65}}
+@media(max-width:680px){.compare{height:260px}.cmp-pane{padding:46px 14px 14px}.cmp-pane pre{font-size:.7rem;line-height:1.65}.cmp-after pre{margin-left:0}}
 
 /* ---------- responsive ---------- */
 @media(max-width:980px){
