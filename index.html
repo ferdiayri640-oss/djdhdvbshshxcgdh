@@ -2,9 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=c60ea8e6-941a-4fba-b234-95ad575f9b22
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Oblivion</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
@@ -183,7 +180,7 @@ give(100)</pre></div>
     <h2>API Docs</h2>
     <p class="sub">REST JSON · header <code>X-API-Key</code> or Discord session</p>
     <div class="panel docs">
-      <p><b>Base URL</b> — <code id="docBase">https://oblivion-deobfuscator.netlify.app</code></p>
+      <p><b>Base URL</b> — <code id="docBase">https://your-domain</code></p>
       <h3>GET /health</h3>
       <pre>curl BASE/health</pre>
       <h3>GET /api/engines</h3>
@@ -254,7 +251,7 @@ give(100)</pre></div>
   <footer>Oblivion · <a href="https://discord.gg/obliviondbf">gg/obliviondbf</a></footer>
 </div>
 <script>
-/* CONFIG — empty = same domain. netlify/functions/bot-proxy.mts forwards to the bot; change the bot host/port there.
+/* CONFIG — empty = same domain: the bot serves this page and the API itself.
    Never put an http:// address here: browsers block it on an https:// page. */
 const API_BASE = '';
 const WEBSITE_KEY = 'oblv_657ce76f053a722cc62288b0f48c2824';
@@ -527,4 +524,4 @@ $('docBase').textContent = API_BASE || location.origin;
 bootAuth().then(loadEngines);
 </script>
 </body>
-</html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="c60ea8e6-941a-4fba-b234-95ad575f9b22" data-app-host="app.netlify.com" data-account-tier="free"></script>
+</html>
