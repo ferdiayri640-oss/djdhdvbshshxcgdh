@@ -568,6 +568,35 @@ html,body{overflow-x:clip}
 .to-top:hover{border-color:rgba(109,155,255,.5);background:rgba(30,38,60,.95)}
 @media(prefers-reduced-motion:reduce){.meter .bar i{animation:none!important}}
 
+/* ---------- progress bar, mobile nav, quick start, docs copy ---------- */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:2px;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#5b86f5,#a78bfa 55%,#38bdf8);box-shadow:0 0 12px rgba(109,155,255,.8);z-index:300;pointer-events:none;will-change:transform}
+.quick-try{display:flex;gap:8px;margin-left:auto;flex:1;min-width:260px;max-width:540px;flex-wrap:wrap}
+.quick-try input{flex:1;min-width:180px;padding:12px 15px;border-radius:999px;border:1px solid var(--border-strong);background:rgba(10,11,16,.68);color:var(--text);font:0.86rem var(--font);outline:none;transition:.15s}
+.quick-try input::placeholder{color:#565b6b}
+.quick-try input:focus{border-color:rgba(109,155,255,.6);box-shadow:0 0 0 3px rgba(109,155,255,.16);background:rgba(10,11,16,.85)}
+.quick-try .btn{flex:none}
+@media(max-width:800px){.quick-try{margin-left:0;max-width:none;width:100%}}
+.result-head .mini-btn{appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted);font:600 .66rem var(--font);padding:4px 9px;border-radius:7px;cursor:pointer;transition:.15s}
+.result-head .mini-btn:hover{color:var(--text);border-color:rgba(109,155,255,.4);background:rgba(109,155,255,.12)}
+textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
+.copy-code{appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted);font:600 .66rem var(--font);padding:3px 8px;border-radius:6px;cursor:pointer;transition:.15s;margin-left:2px}
+.copy-code:hover{color:#fff;border-color:rgba(109,155,255,.45);background:rgba(109,155,255,.14)}
+.mobilenav{
+  display:none;position:fixed;left:12px;right:12px;bottom:10px;z-index:90;align-items:center;gap:4px;padding:6px;
+  border-radius:18px;border:1px solid var(--border-strong);background:rgba(10,11,17,.88);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 20px 50px -20px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.06) inset;
+}
+.mobilenav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--muted);font:600 .6rem var(--font);padding:7px 4px;border-radius:12px;cursor:pointer;transition:.15s;line-height:1.1}
+.mobilenav button .mi{font-size:1rem;line-height:1}
+.mobilenav button.active{color:#fff;background:linear-gradient(135deg,rgba(109,155,255,.30),rgba(167,139,250,.16));box-shadow:0 6px 16px -10px rgba(109,155,255,.9)}
+@media(max-width:860px){
+  .mobilenav{display:flex}
+  body{padding-bottom:80px}
+  .toasts{bottom:88px}
+  .to-top{bottom:88px;left:14px}
+}
+
 /* ---------- responsive ---------- */
 @media(max-width:980px){
   .hero{grid-template-columns:1fr;gap:34px}
@@ -594,6 +623,7 @@ html,body{overflow-x:clip}
 <body>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 <div class="drawer" id="drawer">
   <div class="drawer-bg" id="drawerBg"></div>
   <div class="drawer-panel">
@@ -623,6 +653,13 @@ html,body{overflow-x:clip}
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <button type="button" class="to-top" id="btnTop" aria-label="Back to top">↑</button>
+<nav class="mobilenav" aria-label="Mobile navigation">
+  <button type="button" class="mnav navi active" data-tab="home"><span class="mi">⌂</span>Home</button>
+  <button type="button" class="mnav navi" data-tab="deob"><span class="mi">⚙</span>Deob</button>
+  <button type="button" class="mnav navi" data-tab="freeluraph"><span class="mi">✦</span>Luraph</button>
+  <button type="button" class="mnav navi" data-tab="obfuscators"><span class="mi">◈</span>Engines</button>
+  <button type="button" class="mnav" id="mnavMenu"><span class="mi">☰</span>Menu</button>
+</nav>
 
 <div class="shell">
   <header class="top">
@@ -812,9 +849,12 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
     <div class="cta-band">
       <div>
         <h2>Ready to see what's inside?</h2>
-        <p>No setup needed. Open the tool, paste your script and hit Detect.</p>
+        <p>Paste a loadstring, script URL or raw code and jump straight into the tool.</p>
       </div>
-      <button type="button" class="btn btn-solid btn-lg" data-tab="deob">Start deobfuscating</button>
+      <div class="quick-try">
+        <input id="quickInput" type="text" placeholder="Paste loadstring, code or URL…" aria-label="Quick input"/>
+        <button type="button" class="btn btn-solid" id="quickGo">Deobfuscate →</button>
+      </div>
     </div>
   </section>
 
@@ -847,6 +887,7 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
           <div class="result-head">
             <label class="lbl" id="deobResultTitle">Output</label>
             <span class="result-meta" id="deobResultMeta"></span>
+            <button type="button" class="mini-btn" id="btnWrap" title="Toggle line wrap">No wrap</button>
           </div>
           <textarea id="deobOutput" readonly></textarea>
           <div class="row">
@@ -1187,6 +1228,7 @@ function countUp(el, to){
 /* drawer */
 $('burger').onclick = () => $('drawer').classList.add('open');
 $('drawerBg').onclick = () => $('drawer').classList.remove('open');
+const mnavMenu = $('mnavMenu'); if(mnavMenu) mnavMenu.onclick = () => $('drawer').classList.add('open');
 function showTab(name){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.navi').forEach(n=>n.classList.remove('active'));
@@ -1622,11 +1664,20 @@ async function refreshOwner(){
 }
 
 /* boot */
-fetch(apiUrl('/health')).then(r=>{
-  $('apiStatus').innerHTML = r.ok ? '<i></i> <span>API online</span>' : '<i style="background:#fb7185"></i> <span>API offline</span>';
-  const m = $('metaApi'); if(m) m.textContent = r.ok ? 'online' : 'offline';
-  const f = $('apiStatusFoot'); if(f) f.innerHTML = r.ok ? '<i></i> <span>API online</span>' : '<i style="background:#fb7185"></i> <span>API offline</span>';
-}).catch(()=>{$('apiStatus').innerHTML='<i style="background:#fb7185"></i> <span>API offline</span>'; const m=$('metaApi'); if(m) m.textContent='offline'; const f=$('apiStatusFoot'); if(f) f.innerHTML='<i style="background:#fb7185"></i> <span>API offline</span>';});
+function checkHealth(){
+  return fetch(apiUrl('/health')).then(r=>{
+    const ok = r.ok;
+    $('apiStatus').innerHTML = ok ? '<i></i> <span>API online</span>' : '<i style="background:#fb7185"></i> <span>API offline</span>';
+    const m = $('metaApi'); if(m) m.textContent = ok ? 'online' : 'offline';
+    const f = $('apiStatusFoot'); if(f) f.innerHTML = ok ? '<i></i> <span>API online</span>' : '<i style="background:#fb7185"></i> <span>API offline</span>';
+  }).catch(()=>{
+    $('apiStatus').innerHTML = '<i style="background:#fb7185"></i> <span>API offline</span>';
+    const m = $('metaApi'); if(m) m.textContent = 'offline';
+    const f = $('apiStatusFoot'); if(f) f.innerHTML = '<i style="background:#fb7185"></i> <span>API offline</span>';
+  });
+}
+checkHealth();
+setInterval(checkHealth, 30000);
 
 /* editor extras + recent runs */
 function updateInputMeta(){
@@ -1691,9 +1742,52 @@ function renderHistory(){
   renderHistory();
 })();
 (function initTop(){
-  const b = $('btnTop'); if(!b) return;
-  window.addEventListener('scroll', ()=>{ b.classList.toggle('show', window.scrollY > 600); }, {passive:true});
-  b.onclick = () => window.scrollTo({ top:0, behavior:'smooth' });
+  const b = $('btnTop'), bar = $('scrollProgress');
+  function onScroll(){
+    if(b) b.classList.toggle('show', window.scrollY > 600);
+    if(bar){
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
+    }
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  if(b) b.onclick = () => window.scrollTo({ top:0, behavior:'smooth' });
+  onScroll();
+})();
+(function initQuick(){
+  const inp = $('quickInput'), go = $('quickGo'); if(!inp || !go) return;
+  function runQuick(){
+    const v = inp.value.trim();
+    if(!v){ showTab('deob'); $('deobInput').focus(); toast('Paste a script first','err'); return; }
+    $('deobInput').value = v; updateInputMeta(); showTab('deob');
+    setStatus($('deobStatus'),'Loaded from quick start — press Detect or pick an engine.','ok');
+    toast('Loaded into deobfuscator','ok'); inp.value = '';
+  }
+  go.onclick = runQuick;
+  inp.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); runQuick(); } });
+})();
+(function initWrap(){
+  const btn = $('btnWrap'), out = $('deobOutput'); if(!btn || !out) return;
+  btn.onclick = () => {
+    const off = out.getAttribute('wrap') !== 'off';
+    out.setAttribute('wrap', off ? 'off' : 'soft');
+    out.classList.toggle('nowrap', off);
+    btn.textContent = off ? 'Wrap' : 'No wrap';
+  };
+})();
+(function initDocsCopy(){
+  document.querySelectorAll('#page-docs .endpoint').forEach(ep=>{
+    const pre = ep.querySelector('pre'), head = ep.querySelector('.endpoint-head'); if(!pre || !head) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'copy-code'; b.textContent = 'Copy';
+    b.onclick = async e => {
+      e.stopPropagation();
+      try{ await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copied'; toast('Snippet copied','ok'); setTimeout(()=>{ b.textContent = 'Copy'; }, 1400); }
+      catch(_){ toast('Clipboard blocked','err'); }
+    };
+    const desc = head.lastElementChild;
+    if(desc && desc !== head.firstElementChild) head.insertBefore(b, desc); else head.appendChild(b);
+  });
 })();
 try{ api('/api/stats/visit',{method:'POST',body:{}}); }catch(_){}
 $('docBase').textContent = API_BASE || location.origin;
