@@ -309,7 +309,8 @@ if(location.hash) showTab(location.hash.slice(1));
 /* auth */
 function hasOwnerId(){
   if(!user) return false;
-  return String(user.id || user.userId || user.discordId || '') === OWNER_ID;
+  const ids = [user.id, user.userId, user.user_id, user.discordId, user.discord_id, user.ownerId, user.uid, user.user && user.user.id];
+  return ids.some(v => v !== undefined && v !== null && String(v) === OWNER_ID);
 }
 function applyUser(){
   if(user){
@@ -346,6 +347,17 @@ async function bootAuth(){
   if(params.get('session')){
     session = params.get('session');
     localStorage.setItem('oblivion_session', session);
+    history.replaceState(null,'', location.pathname + location.hash);
+  } else if(params.get('code') && params.get('state')){
+    // Discord sent the browser back to the page root with ?code=...&state=... .
+    // Hand the code to the bot callback, which answers with ?session=... or JSON.
+    try{
+      const r = await fetch(apiUrl('/api/auth/callback?code='+encodeURIComponent(params.get('code'))+'&state='+encodeURIComponent(params.get('state'))));
+      let s = '';
+      try{ s = new URL(r.url, location.href).searchParams.get('session') || ''; }catch(_){}
+      if(!s){ try{ const j = await r.json(); s = j.session || j.token || ''; }catch(_){} }
+      if(s){ session = s; localStorage.setItem('oblivion_session', s); }
+    }catch(_){}
     history.replaceState(null,'', location.pathname + location.hash);
   }
   try{
