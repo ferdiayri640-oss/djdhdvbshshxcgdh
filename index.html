@@ -1892,7 +1892,17 @@ async function loadEngines(){
     const j = await r.json();
     engines = (j.engines||[]).filter(e=>e.id!=='auto');
     freeLuraph = !!j.freeLuraph;
-  }catch(_){ engines = [{id:'luraphv147',label:'Luraph 14.7'}]; }
+  }catch(_){
+    engines = [
+      {id:'luraphv147',label:'Luraph 14.7'},{id:'luraphv148',label:'Luraph 14.8'},{id:'luraphv149',label:'Luraph 14.9'},{id:'luraphv146',label:'Luraph 14.6'},
+      {id:'luraphv143',label:'Luraph 14.3'},{id:'luraphv15',label:'Luraph 15.0'},{id:'luraphv151',label:'Luraph 15.1'},{id:'luraphv152',label:'Luraph 15.2'},
+      {id:'ironbrew2',label:'IronBrew 2'},{id:'moonsec',label:'MoonSec'},{id:'hercules',label:'Hercules'},{id:'prometheus',label:'Prometheus'},
+      {id:'luaobfuscator',label:'LuaObfuscator'},{id:'77fuscator',label:'77fuscator'},{id:'psu',label:'PSU'},{id:'clyde',label:'Clyde'},
+      {id:'ironveil',label:'IronVeil'},{id:'goofyscator',label:"Goofy'scator"},{id:'moonveil',label:'MoonVeil'},{id:'xhider',label:'XHider'},
+      {id:'eatfuscator',label:'Eatfuscator'},{id:'exfuscator',label:'Exfuscator'},{id:'luast',label:'Luast'},{id:'wearedevs',label:'WeAreDevs'},
+      {id:'azt',label:'AZT'},{id:'ms25',label:'MS25'},{id:'fulcrum',label:'Fulcrum'},{id:'luraphdumper',label:'Luraph Dumper'}
+    ];
+  }
   renderEngines(); renderGrid(); renderHomeProtectors(); renderGuideEngines(); updateLphGate();
   countUp($('metaEngines'), engines.length);
   countUp($('metaLuraph'), engines.filter(e=>String(e.id).toLowerCase().startsWith('luraphv')).length);
