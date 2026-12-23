@@ -1,10 +1,50 @@
 // Forwards /health and /api/* to the Oblivion bot from Vercel's servers.
 // The browser only talks HTTPS to Vercel; Vercel calls the bot over plain HTTP.
+// Deobfuscator responses are cleaned here so only Oblivion branding remains.
 
 const BOT_URL = process.env.BOT_URL || 'http://fr2.plugged.host:30194'
 
 const FORWARDED_HEADERS = ['accept', 'authorization', 'content-type', 'x-api-key', 'x-session-token']
 const DROPPED_RESPONSE_HEADERS = ['connection', 'content-encoding', 'content-length', 'keep-alive', 'transfer-encoding']
+
+const BRAND_LINE = '-- Deobfuscated by gg/obliviondbf'
+// Words that mark a comment as a third-party credit / promo (sL, luamin, tool authors, links).
+const CREDIT_RE = /credit|deobfusc|obfuscated by|luamin|generated (?:using|with|by)|made by|powered by|\bsL\b|@sL|sL#\d{3,}|github\.com|gitlab\.com|discord\.gg|discord\.com\/invite|t\.me\//i
+
+function cleanDeobfuscatedOutput(text) {
+  if (typeof text !== 'string' || !text) return text
+  let out = text.replace(/\r\n/g, '\n')
+
+  // Drop existing brand lines (any spelling) and re-add exactly one at the end.
+  out = out.replace(/^[ \t]*--[ \t]*deobfuscated by[^\n]*$/gim, '')
+
+  // Remove Lua block comments (--[[ ... ]], --[=[ ... ]=], ...) that carry credits.
+  out = out.replace(/--\[(=*)\[[\s\S]*?\]\1\]\n?/g, (block) => (CREDIT_RE.test(block) ? '' : block))
+
+  // Remove single-line comments that carry credits.
+  out = out.replace(/^[ \t]*--[^\n]*$/gm, (line) => (CREDIT_RE.test(line) ? '' : line))
+
+  // Remove trailing inline comments inside otherwise single-line (minified) code.
+  out = out.replace(/([^\n])([ \t]*--[^\n]*)/g, (m, before, comment) => (CREDIT_RE.test(comment) ? before : m))
+
+  out = out.replace(/^\s+/, '').replace(/\s+$/, '')
+  if (!out) return BRAND_LINE + '\n'
+  return BRAND_LINE + '\n\n' + out + '\n'
+}
+
+function isDeobfuscatePath(path) {
+  return /^\/api\/(?:deobfuscate|deobfuscators?|minify|minified)\/?$/i.test(path || '')
+}
+
+function cleanJsonResponse(path, bodyText) {
+  if (!isDeobfuscatePath(path)) return bodyText
+  let data
+  try { data = JSON.parse(bodyText) } catch (_) { return bodyText }
+  if (!data || typeof data !== 'object') return bodyText
+  if (typeof data.output === 'string' && data.output) data.output = cleanDeobfuscatedOutput(data.output)
+  if (data.ok) data.brand = 'Deobfuscated by gg/obliviondbf'
+  return JSON.stringify(data)
+}
 
 module.exports = async function handler(req, res) {
   const url = new URL(req.url || '/', 'http://localhost')
@@ -43,7 +83,15 @@ module.exports = async function handler(req, res) {
       if (!DROPPED_RESPONSE_HEADERS.includes(name.toLowerCase())) res.setHeader(name, value)
     })
     res.setHeader('cache-control', 'no-store')
-    res.end(Buffer.from(await upstream.arrayBuffer()))
+
+    const buffer = Buffer.from(await upstream.arrayBuffer())
+    const contentType = String(upstream.headers.get('content-type') || '').toLowerCase()
+    if (contentType.includes('application/json') && isDeobfuscatePath(path)) {
+      res.setHeader('content-type', 'application/json; charset=utf-8')
+      res.end(cleanJsonResponse(path, buffer.toString('utf8')))
+      return
+    }
+    res.end(buffer)
   } catch (error) {
     const timedOut = error instanceof Error && error.name === 'TimeoutError'
     console.error('Bot request failed', path, error)
@@ -56,3 +104,5 @@ module.exports = async function handler(req, res) {
     }))
   }
 }
+
+module.exports.cleanDeobfuscatedOutput = cleanDeobfuscatedOutput
