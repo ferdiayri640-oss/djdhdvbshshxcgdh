@@ -2,6 +2,7 @@
   "routes": [
     { "handle": "filesystem" },
     { "src": "^/health$", "dest": "/api/proxy?__path=/health" },
+    { "src": "^/(engines|detect|fetch|deobfuscate|deobfuscators?|rename|renamer|envlogger|env-logger|obfuscate)/?$", "dest": "/api/proxy?__path=/$1" },
     { "src": "^/api/(.*)$", "dest": "/api/proxy?__path=/api/$1" }
   ],
   "functions": {
