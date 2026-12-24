@@ -854,6 +854,12 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .ai-tips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .ai-tip{border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);border-radius:999px;padding:6px 12px;font:500 .78rem var(--font);cursor:pointer;transition:.14s}
 .ai-tip:hover{border-color:var(--border-strong);color:var(--text)}
+.ai-files{display:none;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ai-files.show{display:flex}
+.ai-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:rgba(255,255,255,.04);border-radius:999px;padding:4px 6px 4px 12px;font-size:.78rem;color:var(--text);max-width:100%}
+.ai-chip small{color:var(--muted2);font-size:.7rem}
+.ai-chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;padding:2px 6px;border-radius:50%}
+.ai-chip button:hover{color:#fb7185}
 </style>
 </head>
 <body>
@@ -910,7 +916,7 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
   <div class="modal-bg" data-close="whatsNew"></div>
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="What's new">
     <div class="modal-head"><h3>What's new</h3><button type="button" class="modal-x" data-close="whatsNew" aria-label="Close">×</button></div>
-    <div class="clog"><span class="clog-ver">v1.6</span><b>Oblivion AI</b><p>New AI tab: ask questions about Lua, Luau and obfuscation and get answers right on the site.</p></div>
+    <div class="clog"><span class="clog-ver">v1.6</span><b>Oblivion AI</b><p>New AI tab: ask questions about Lua, Luau and obfuscation and get answers right on the site. You can also attach text files.</p></div>
     <div class="clog"><span class="clog-ver">v1.5</span><b>Profile, feedback &amp; logos</b><p>New Profile tab, public Feedback page in the menu with 1–5 star ratings, and logos for the remaining engines.</p></div>
     <div class="clog"><span class="clog-ver">v1.4</span><b>Power update</b><p>Output find bar, engine search, engine details, sample loader, smart downloads, FAQ filters, playground history, headers, downloads and auth status, guide progress, announcement bar, cursor glow, ripples, modals, shortcuts and page history.</p></div>
     <div class="clog"><span class="clog-ver">v1.3</span><b>Playground &amp; guide</b><p>Live API playground on the docs page and a full guide with table of contents, engine tiles and troubleshooting.</p></div>
@@ -1675,13 +1681,16 @@ local v1 = string.byte</pre></div>
       <div class="ai-chat" id="aiChat">
         <div class="ai-empty" id="aiEmpty">Start a conversation. Type your question below.</div>
       </div>
+      <div class="ai-files" id="aiFiles"></div>
       <div class="ai-bar">
         <textarea id="aiInput" rows="2" maxlength="4000" placeholder="Ask Oblivion AI…"></textarea>
         <button type="button" class="btn btn-solid" id="aiSend">Send</button>
       </div>
       <div class="row" style="margin-top:10px">
+        <button type="button" class="btn" id="aiAttach">Attach file</button>
+        <input type="file" id="aiFile" multiple hidden accept=".lua,.luau,.txt,.md,.json,.js,.ts,.py,.html,.css,.xml,.yml,.yaml,.ini,.cfg,.csv,.log,.toml,.sh,.bat,text/*"/>
         <button type="button" class="btn" id="aiClear">Clear chat</button>
-        <span class="fb-note">Enter to send · Shift+Enter for a new line</span>
+        <span class="fb-note">Enter to send · Shift+Enter for a new line · text files up to 8000 characters</span>
       </div>
       <div class="status" id="aiStatus">Ready.</div>
       <div class="ai-tips">
@@ -2071,38 +2080,74 @@ function setFbRating(n){
 /* AI chat: talks to /api/ai on this site. The API key stays on the server. */
 (function initAi(){
   const chat = $('aiChat'), input = $('aiInput'), send = $('aiSend'), clear = $('aiClear'), st = $('aiStatus');
+  const fileBtn = $('aiAttach'), fileInput = $('aiFile'), filesBox = $('aiFiles');
   if(!chat || !input || !send) return;
-  let history = [], busy = false;
+  let history = [], attached = [], busy = false;
+  const MAX_FILES = 3, MAX_FILE_CHARS = 8000, MAX_HISTORY_CHARS = 30000;
+  const TEXT_EXT = /\.(lua|luau|txt|md|markdown|json|js|mjs|cjs|ts|tsx|jsx|py|html?|css|xml|yaml?|ini|cfg|conf|csv|log|toml|sh|bat|cmd|env|sql)$/i;
   function addMsg(role, text){
     const empty = $('aiEmpty'); if(empty) empty.remove();
     const row = document.createElement('div');
     row.className = 'ai-msg ' + (role === 'user' ? 'user' : 'ai');
     const bub = document.createElement('div'); bub.className = 'ai-bub';
-    if(role !== 'user'){
-      const who = document.createElement('span'); who.className = 'ai-who'; who.textContent = 'Oblivion AI'; bub.appendChild(who);
-    }
-    const body = document.createElement('div'); body.textContent = text; bub.appendChild(body);
-    if(role === 'user'){
-      const who = document.createElement('span'); who.className = 'ai-who'; who.textContent = 'You'; bub.insertBefore(who, body);
-    }
+    const who = document.createElement('span'); who.className = 'ai-who'; who.textContent = role === 'user' ? 'You' : 'Oblivion AI';
+    const body = document.createElement('div'); body.textContent = text;
+    bub.appendChild(who); bub.appendChild(body);
     row.appendChild(bub); chat.appendChild(row); chat.scrollTop = chat.scrollHeight;
     return { row, bub, body };
   }
+  function renderFiles(){
+    if(!filesBox) return;
+    filesBox.innerHTML = attached.map((f, i) =>
+      '<span class="ai-chip">' + esc(f.name) + ' <small>' + f.text.length.toLocaleString('en-US') + ' chars</small><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(f.name) + '">×</button></span>'
+    ).join('');
+    filesBox.classList.toggle('show', attached.length > 0);
+  }
+  function trimHistory(){
+    const total = () => history.reduce((n, m) => n + m.content.length, 0);
+    while(history.length > 1 && (history.length > 16 || total() > MAX_HISTORY_CHARS)) history.shift();
+  }
   function resetChat(){
-    history = [];
+    history = []; attached = []; renderFiles();
     chat.innerHTML = '<div class="ai-empty" id="aiEmpty">Start a conversation. Type your question below.</div>';
     if(st) setStatus(st, 'Ready.', '');
   }
+  async function addFiles(fileList){
+    let added = 0;
+    for(const f of Array.from(fileList)){
+      if(attached.length >= MAX_FILES){ if(st) setStatus(st, 'You can attach up to ' + MAX_FILES + ' files.', 'err'); break; }
+      const name = String(f.name || 'file');
+      const typeOk = TEXT_EXT.test(name) || (f.type && f.type.startsWith('text/'));
+      if(!typeOk){ if(st) setStatus(st, 'Only text files are supported (for example .lua, .luau, .txt, .json, .js).', 'err'); continue; }
+      if(f.size > MAX_FILE_CHARS * 4){ if(st) setStatus(st, name + ' is too large. Max ' + MAX_FILE_CHARS + ' characters per file.', 'err'); continue; }
+      let text = '';
+      try{ text = await f.text(); }catch(_){ if(st) setStatus(st, 'Could not read ' + name + '.', 'err'); continue; }
+      if(text.includes('\u0000')){ if(st) setStatus(st, name + ' is not a text file.', 'err'); continue; }
+      if(!text.trim()){ if(st) setStatus(st, name + ' is empty.', 'err'); continue; }
+      if(text.length > MAX_FILE_CHARS){ if(st) setStatus(st, name + ' is too large (' + text.length.toLocaleString('en-US') + ' characters). Max ' + MAX_FILE_CHARS + ' characters per file.', 'err'); continue; }
+      attached.push({ name, text }); added++;
+    }
+    renderFiles();
+    if(st && added) setStatus(st, added + (added === 1 ? ' file attached.' : ' files attached.') + ' Add a question or press Send.', 'ok');
+    filenameFocus();
+  }
+  function filenameFocus(){ try{ input.focus(); }catch(_){} }
   async function ask(text){
     if(busy) return;
-    const q = String(text || '').trim();
-    if(!q) return;
+    let q = String(text || '').trim();
+    const files = attached.slice();
+    if(!q && !files.length) return;
     if(q.length > 4000){ if(st) setStatus(st, 'Message is too long (max 4000 characters).', 'err'); return; }
-    const empty = $('aiEmpty'); if(empty) empty.remove();
+    if(!q && files.length) q = 'Look at the attached file and explain it.';
+    const fileBlocks = files.map(f => '[Attached file: ' + f.name + ']\n' + f.text).join('\n\n');
+    const content = fileBlocks ? fileBlocks + '\n\n' + q : q;
+    if(content.length > MAX_HISTORY_CHARS){ if(st) setStatus(st, 'The attached files and your message are too long together. Remove a file or shorten the message.', 'err'); return; }
+    const shown = q + (files.length ? '\n\nAttached: ' + files.map(f => f.name).join(', ') : '');
     busy = true; send.disabled = true;
-    addMsg('user', q);
-    history.push({ role: 'user', content: q });
-    input.value = '';
+    addMsg('user', shown);
+    history.push({ role: 'user', content });
+    trimHistory();
+    input.value = ''; attached = []; renderFiles();
     const pending = addMsg('assistant', 'Thinking…');
     pending.bub.classList.add('typing');
     if(st) setStatus(st, 'Oblivion AI is thinking…', 'live');
@@ -2119,7 +2164,7 @@ function setFbRating(n){
       pending.bub.classList.remove('typing');
       pending.body.textContent = reply;
       history.push({ role: 'assistant', content: reply });
-      if(history.length > 16) history = history.slice(-16);
+      trimHistory();
       if(st) setStatus(st, 'Answer ready.', 'ok');
       chat.scrollTop = chat.scrollHeight;
     }catch(e){
@@ -2135,6 +2180,19 @@ function setFbRating(n){
   if(clear) clear.onclick = resetChat;
   input.addEventListener('keydown', e => {
     if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); ask(input.value); }
+  });
+  if(fileBtn && fileInput){
+    fileBtn.onclick = () => fileInput.click();
+    fileInput.addEventListener('change', async () => {
+      if(fileInput.files && fileInput.files.length) await addFiles(fileInput.files);
+      fileInput.value = '';
+      input.focus();
+    });
+  }
+  if(filesBox) filesBox.addEventListener('click', e => {
+    const b = e.target.closest('button[data-rm]'); if(!b) return;
+    const i = Number(b.getAttribute('data-rm'));
+    if(i >= 0 && i < attached.length){ attached.splice(i, 1); renderFiles(); if(st) setStatus(st, attached.length ? attached.length + ' file(s) attached.' : 'Ready.', ''); }
   });
   document.querySelectorAll('.ai-tip').forEach(b => {
     b.addEventListener('click', () => {
