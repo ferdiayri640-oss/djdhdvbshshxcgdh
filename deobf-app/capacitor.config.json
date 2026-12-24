@@ -1,0 +1,11 @@
+{
+  "appId": "gg.obliviondbf.deobf",
+  "appName": "Oblivion Deobfuscator",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
