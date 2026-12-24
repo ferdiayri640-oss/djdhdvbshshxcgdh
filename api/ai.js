@@ -1,34 +1,41 @@
 // Oblivion AI chat proxy (Vercel Edge runtime).
 // Edge is used because TurboRouter's Cloudflare filter blocks plain server requests.
-// The TurboRouter key stays on the server (FABLE_API env var) and is never sent to the browser.
+// All keys stay on the server (Vercel environment variables) and are never sent to the browser.
+
+import { EXTERNAL_MODELS, isExternalModel, isExternalModelConfigured, askExternal } from '../ai-providers.js';
 
 export const config = { runtime: 'edge' }
 
 const UPSTREAM = process.env.AI_UPSTREAM_URL || 'https://turborouter.net/v1/chat/completions'
 const MODEL = process.env.AI_MODEL || 'claude-haiku-4-5'
-// Server-side models. GPT-6.3 Astra runs in the browser (astra-local.js) and does not use this endpoint.
+// Cloud models. GPT-6.3 Astra runs in the browser (astra-local.js) and does not use this endpoint.
+// The free models come from ai-providers.js; each one goes to its own provider.
 const MODELS = [
-  { id: 'claude-haiku-4.5', label: 'Claude Haiku 4.5', upstream: MODEL },
+  { id: 'claude-haiku-4.5', label: 'Claude Haiku 4.5', upstream: MODEL, kind: 'turbo' },
+  ...Object.entries(EXTERNAL_MODELS).map(([id, m]) => ({ id, label: m.label, upstream: id, kind: 'external' })),
 ]
 const DEFAULT_MODEL = MODELS[0]
 function pickModel(raw) {
   const key = String(raw || '').trim().toLowerCase()
   if (!key) return DEFAULT_MODEL
-  return MODELS.find(m => m.id.toLowerCase() === key || m.label.toLowerCase() === key) || DEFAULT_MODEL
+  return MODELS.find(m => m.id.toLowerCase() === key || m.label.toLowerCase() === key) || null
 }
 const MAX_MESSAGES = 20
 const MAX_CHARS = 30000
 const MAX_TOTAL_CHARS = 36000
 const MAX_TOKENS = 900
+const EXTERNAL_MAX_TOKENS = 2048
 const RATE_LIMIT = 40
 const RATE_WINDOW_MS = 10 * 60 * 1000
 const UPSTREAM_TIMEOUT_MS = 25000
+const EXTERNAL_TIMEOUT_MS = 24000
 const BOT_URL = process.env.BOT_URL || 'http://fr2.plugged.host:30194'
 const OWNER_ID = '1521702458202525736'
 const MAX_FILES = 5
 const MEMBER_MAX_FILE_BYTES = 512000 // 500 KB
 const PREMIUM_MAX_FILE_BYTES = 1048576 // 1 MB
 const MODEL_CHAR_BUDGET = 300000
+const EXTERNAL_CHAR_BUDGET = 90000
 
 const SYSTEM_PROMPT = [
   'You are Oblivion AI, the assistant on the Oblivion website (a Lua and Luau deobfuscator).',
@@ -46,6 +53,10 @@ function json(data, status = 200) {
 
 function getKey() {
   return (process.env.FABLE_API || process.env.TURBOROUTER_API_KEY || process.env.AI_API_KEY || '').trim()
+}
+
+function modelReady(model) {
+  return model.kind === 'external' ? isExternalModelConfigured(model.id) : !!getKey()
 }
 
 function rateLimited(req) {
@@ -130,14 +141,14 @@ function parseFiles(raw, maxBytes) {
 }
 
 // Put the attached files in front of the last user message. Long text is cut so the model fits.
-function attachFiles(messages, files) {
+function attachFiles(messages, files, budgetChars = MODEL_CHAR_BUDGET) {
   if (!files.length) return messages
   const out = messages.map(m => ({ role: m.role, content: m.content }))
   let last = -1
   for (let i = out.length - 1; i >= 0; i--) if (out[i].role === 'user') { last = i; break }
   if (last < 0) return messages
   const question = out[last].content
-  let budget = Math.max(0, MODEL_CHAR_BUDGET - question.length)
+  let budget = Math.max(0, budgetChars - question.length)
   const blocks = []
   for (const f of files) {
     const header = '[Attached file: ' + f.name + ']\n'
@@ -194,19 +205,26 @@ export default async function handler(req) {
   if (req.method === 'GET') {
     return json({
       ok: true,
-      configured: !!getKey(),
+      configured: MODELS.some(modelReady),
       model: MODEL,
-      models: MODELS.map(m => ({ id: m.id, label: m.label })),
+      models: MODELS.map(m => ({ id: m.id, label: m.label, ready: modelReady(m) })),
     })
   }
 
   if (req.method !== 'POST') return json({ ok: false, error: 'Method not allowed.' }, 405)
 
-  const key = getKey()
-  if (!key) return json({ ok: false, error: 'AI is not set up on the server yet.' }, 500)
-
   if (rateLimited(req)) {
     return json({ ok: false, error: 'Too many messages. Wait a few minutes and try again.' }, 429)
+  }
+
+  let body = null
+  try { body = await req.json() } catch (_) { body = null }
+
+  // Each model card sends its own model id; route it to that model's provider.
+  const model = pickModel(body && body.model)
+  if (!model) return json({ ok: false, error: 'Unknown model.' }, 400)
+  if (!modelReady(model)) {
+    return json({ ok: false, error: model.label + ' is not set up on the server yet.' }, 503)
   }
 
   // Login is optional: guests use the member limit. A valid session can raise the file limit.
@@ -216,14 +234,33 @@ export default async function handler(req) {
     ? roleInfo(user)
     : { role: 'member', unlimited: false, maxBytes: MEMBER_MAX_FILE_BYTES }
 
-  let body = null
-  try { body = await req.json() } catch (_) { body = null }
-  const model = pickModel(body && body.model)
   const parsedFiles = parseFiles(body && body.files, role.maxBytes)
   if (parsedFiles.error) return json({ ok: false, error: parsedFiles.error }, 413)
   let messages = cleanMessages(body && body.messages)
   if (!messages) return json({ ok: false, error: 'Send a message with up to 30000 characters.' }, 400)
-  messages = attachFiles(messages, parsedFiles.files)
+  messages = attachFiles(messages, parsedFiles.files, model.kind === 'external' ? EXTERNAL_CHAR_BUDGET : MODEL_CHAR_BUDGET)
+
+  if (model.kind === 'external' || isExternalModel(model.id)) {
+    try {
+      const out = await askExternal({
+        model: model.upstream,
+        messages,
+        maxTokens: EXTERNAL_MAX_TOKENS,
+        timeoutMs: EXTERNAL_TIMEOUT_MS,
+      })
+      return json({ ok: true, reply: out.reply, model: model.label, modelId: model.id, upstreamModel: out.upstreamModel })
+    } catch (error) {
+      const status = (error && error.status) || 502
+      console.error('AI external request failed', model.id, error && error.message)
+      return json({
+        ok: false,
+        error: (error && error.message) || 'The AI service did not answer. Try again in a moment.',
+      }, status)
+    }
+  }
+
+  const key = getKey()
+  if (!key) return json({ ok: false, error: 'AI is not set up on the server yet.' }, 500)
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS)
