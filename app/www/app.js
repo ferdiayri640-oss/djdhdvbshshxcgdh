@@ -1,21 +1,14 @@
-/* Oblivion AI — Android app (Capacitor). Chat runs directly against TurboRouter with Claude Haiku 4.5. */
+/* Oblivion AI — Android app (Capacitor). Chat runs fully offline with the bundled open-source model SmolLM2 360M (Apache 2.0). */
 (function(){
   'use strict';
 
   const CFG = window.OBLIVION_AI_CONFIG || {};
   const STORE_KEY = 'oblivion_app_chats_v1';
   const ACTIVE_KEY = 'oblivion_app_active_v1';
-  const MODEL_LABEL = CFG.modelLabel || 'Claude Haiku 4.5';
-  const SYSTEM_PROMPT = [
-    'You are Oblivion AI, the assistant in the Oblivion AI app. Oblivion is a Lua and Luau deobfuscator.',
-    'Help with Lua, Luau, obfuscation, deobfuscation, scripting and how to use the Oblivion site and API.',
-    'Give clear, practical answers. Use short code examples when they help.',
-    'Refuse requests that ask for malware, phishing, account theft or other clearly harmful code.',
-  ].join(' ');
-  const MODEL_CHAR_BUDGET = 900000;
+  const MODEL_LABEL = CFG.modelLabel || 'SmolLM2 360M';
+  const MODEL_CHAR_BUDGET = 6000;
   const SAVE_MESSAGE_CHARS = 20000;
   const MAX_HISTORY_MESSAGES = 20;
-  const MAX_TOKENS = 2048;
 
   const $ = id => document.getElementById(id);
   let chats = loadChats();
@@ -25,6 +18,8 @@
   let abortCtrl = null;
   let statusTimer = null;
   let rafPending = false;
+  let engine = null;
+  let aiStatus = null;
 
   /* ---------- storage ---------- */
   function loadChats(){
@@ -110,6 +105,21 @@
     if(b){ b.textContent = busy ? 'Stop' : 'Send'; b.classList.toggle('stop', busy); }
   }
 
+  /* ---------- offline model engine ---------- */
+  function getEngine(){
+    const AI = window.HearthLocalAI;
+    if(!AI) throw new Error('The offline model is missing in this app.');
+    if(!engine){
+      engine = AI.createLocalAI({
+        onStatus: s => {
+          aiStatus = s || null;
+          if(busy && (s.phase === 'loading' || s.phase === 'generating')) scheduleRender();
+        },
+      });
+    }
+    return engine;
+  }
+
   /* ---------- markdown (small, safe) ---------- */
   function inlineText(raw){
     const seg = String(raw || '').split(/(`[^`\n]+`)/g);
@@ -167,9 +177,17 @@
     return '<div class="welcome">' +
       '<div class="welcome-logo">O</div>' +
       '<h2>Oblivion AI</h2>' +
-      '<p>Claude Haiku 4.5, ready for Lua, Luau and obfuscation questions. Attach text files with the paperclip.</p>' +
+      '<p>SmolLM2 360M is built into this app and runs fully offline on your phone. No internet needed. Attach text files with the paperclip.</p>' +
       '<div class="suggestions">' + sug.map(s => '<button type="button" class="suggestion" data-sug="' + esc(s) + '">' + esc(s) + '</button>').join('') + '</div>' +
     '</div>';
+  }
+
+  function pendingHTML(){
+    const st = aiStatus || {};
+    const msg = st.message || 'Getting the offline model ready…';
+    const pct = typeof st.progress === 'number' ? Math.round(Math.max(0, Math.min(1, st.progress)) * 100) : null;
+    return '<div class="pending"><span class="typing"><i></i><i></i><i></i></span>' +
+      '<span class="pending-text">' + esc(msg) + (pct !== null ? ' ' + pct + '%' : '') + '</span></div>';
   }
 
   function messageHTML(m, isLast){
@@ -178,12 +196,12 @@
       const files = (m.files || []).map(f => '<span class="file-tag">' + esc(f.name) + ' · ' + formatBytes(f.size) + '</span>').join('');
       return '<div class="msg user"><div class="bubble">' + esc(text) + (files ? '<div class="files">' + files + '</div>' : '') + '</div></div>';
     }
-    let body;
     if(m.error){
       return '<div class="msg assistant error"><span class="avatar">O</span><div class="bubble">⚠ ' + esc(m.error) + '</div></div>';
     }
+    let body;
     if(!m.content){
-      body = '<span class="typing"><i></i><i></i><i></i></span>';
+      body = pendingHTML();
     } else {
       body = renderMarkdown(m.content) + (isLast && busy ? '<span class="cursor"></span>' : '');
     }
@@ -266,136 +284,6 @@
     const inp = $('input'); if(inp) inp.focus();
   }
 
-  /* ---------- API ---------- */
-  function capHttp(){
-    try{
-      const C = window.Capacitor;
-      if(!C) return null;
-      return (C.Plugins && C.Plugins.CapacitorHttp) || C.CapacitorHttp || null;
-    }catch(_){ return null; }
-  }
-  function replyFromJson(data){
-    const ch = data && data.choices && data.choices[0];
-    const msg = ch && ch.message;
-    let txt = msg && msg.content;
-    if(Array.isArray(txt)) txt = txt.map(p => typeof p === 'string' ? p : (p && p.text) || '').join('');
-    return typeof txt === 'string' ? txt : '';
-  }
-  function errorFromText(t, status){
-    let msg = '';
-    try{ const j = JSON.parse(t); msg = (j && j.error && (j.error.message || (typeof j.error === 'string' ? j.error : ''))) || (j && j.message) || ''; }catch(_){}
-    return String(msg || ('HTTP ' + status));
-  }
-
-  // Streaming first (SSE). If the phone/WebView blocks it (CORS), fall back to native HTTP (no stream).
-  async function requestAI(messages, onText, signal){
-    const base = String(CFG.apiBase || 'https://turborouter.net/v1').replace(/\/+$/, '');
-    const url = base + '/chat/completions';
-    const key = String(CFG.apiKey || '');
-    const model = CFG.model || 'claude-haiku-4-5';
-    const fullMessages = [{ role: 'system', content: SYSTEM_PROMPT }, ...messages];
-    const askBody = { model, messages: fullMessages, max_tokens: MAX_TOKENS };
-
-    let firstError = null;
-    try{
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + key,
-          'Accept': 'text/event-stream',
-        },
-        body: JSON.stringify(Object.assign({}, askBody, { stream: true })),
-        signal,
-      });
-      if(!res.ok){
-        const t = await res.text().catch(() => '');
-        firstError = new Error(errorFromText(t, res.status));
-      } else if(res.body && res.body.getReader){
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
-        let buf = '', out = '';
-        while(true){
-          const r = await reader.read();
-          if(r.done) break;
-          buf += dec.decode(r.value, { stream: true });
-          let idx;
-          while((idx = buf.indexOf('\n')) >= 0){
-            const line = buf.slice(0, idx).trim();
-            buf = buf.slice(idx + 1);
-            if(!line || line.startsWith(':') || !line.startsWith('data:')) continue;
-            const data = line.slice(5).trim();
-            if(!data || data === '[DONE]') continue;
-            try{
-              const j = JSON.parse(data);
-              const ch = j.choices && j.choices[0];
-              const d = ch && (ch.delta || ch.message);
-              let piece = d && d.content;
-              if(Array.isArray(piece)) piece = piece.map(p => typeof p === 'string' ? p : (p && p.text) || '').join('');
-              if(typeof piece === 'string' && piece){
-                out += piece;
-                onText(out);
-              }
-            }catch(_){}
-          }
-        }
-        if(out) return out;
-        firstError = new Error('The AI service sent an empty answer. Try again.');
-      } else {
-        firstError = new Error('Streaming is not supported on this device.');
-      }
-    }catch(e){
-      if(e && e.name === 'AbortError') throw e;
-      firstError = e;
-    }
-    if(signal && signal.aborted){ const e = new Error('Stopped'); e.name = 'AbortError'; throw e; }
-
-    // Fallback 1: native Capacitor HTTP (no CORS, no streaming).
-    const Cap = capHttp();
-    if(Cap && typeof Cap.post === 'function'){
-      try{
-        const r = await Cap.post({
-          url,
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-          data: Object.assign({}, askBody, { stream: false }),
-          connectTimeout: 30000,
-          readTimeout: 180000,
-        });
-        if(r.status < 200 || r.status >= 300){
-          const d = r.data;
-          const msg = (d && d.error && (d.error.message || (typeof d.error === 'string' ? d.error : ''))) || ('HTTP ' + r.status);
-          throw new Error(String(msg));
-        }
-        const txt = replyFromJson(typeof r.data === 'string' ? JSON.parse(r.data) : r.data);
-        if(txt.trim()){ onText(txt); return txt; }
-        throw new Error('The AI service sent an empty answer. Try again.');
-      }catch(e2){
-        if(e2 && e2.name === 'AbortError') throw e2;
-        throw new Error(String(e2 && e2.message || firstError && firstError.message || 'The AI service did not answer.'));
-      }
-    }
-
-    // Fallback 2: plain non-stream request (browser only, e.g. local preview).
-    try{
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-        body: JSON.stringify(Object.assign({}, askBody, { stream: false })),
-        signal,
-      });
-      const t = await res.text();
-      if(!res.ok) throw new Error(errorFromText(t, res.status));
-      let j = null; try{ j = JSON.parse(t); }catch(_){}
-      const txt = replyFromJson(j);
-      if(txt.trim()){ onText(txt); return txt; }
-      throw new Error('The AI service sent an empty answer. Try again.');
-    }catch(e3){
-      if(e3 && e3.name === 'AbortError') throw e3;
-      const primary = firstError && firstError.message;
-      throw new Error(String(primary || (e3 && e3.message) || 'The AI service did not answer. Try again.'));
-    }
-  }
-
   /* ---------- send ---------- */
   function buildUserContent(question, files){
     const q = question || ('Look at the attached ' + (files.length === 1 ? 'file' : 'files') + '.');
@@ -406,13 +294,13 @@
       const header = '[Attached file: ' + f.name + ']\n';
       const room = budget - header.length;
       if(room <= 0){
-        blocks.push('[Attached file: ' + f.name + ' — not sent: the context limit was reached.]');
+        blocks.push('[Attached file: ' + f.name + ' — not sent: the model context is full.]');
         continue;
       }
       let text = f.text, note = '';
       if(text.length > room){
         text = text.slice(0, Math.max(0, room));
-        note = '\n[... file shortened to fit the AI context. Total size: ' + formatBytes(f.size) + ' ...]';
+        note = '\n[... file shortened to fit the model context. Total size: ' + formatBytes(f.size) + ' ...]';
       }
       const block = header + text + note;
       blocks.push(block);
@@ -423,6 +311,7 @@
 
   function stopGeneration(){
     if(abortCtrl){ try{ abortCtrl.abort(); }catch(_){} }
+    if(engine){ try{ engine.stop(); }catch(_){} }
   }
 
   async function sendMessage(){
@@ -448,6 +337,7 @@
     chat.messages.push(assistantMsg);
     setBusy(true);
     abortCtrl = new AbortController();
+    aiStatus = { phase: 'loading', message: 'Getting the offline model ready…', progress: null };
     renderChatList();
     renderMessages();
     try{
@@ -455,22 +345,31 @@
         .filter(m => m !== assistantMsg && !m.error && String(m.content || '').trim())
         .slice(-MAX_HISTORY_MESSAGES)
         .map(m => ({ role: m.role, content: m.content }));
-      const reply = await requestAI(history, soFar => {
-        assistantMsg.content = soFar;
-        scheduleRender();
-      }, abortCtrl.signal);
-      assistantMsg.content = reply;
-      if(!reply.trim()) throw new Error('The AI service sent an empty answer. Try again.');
+      const local = getEngine();
+      const res = await local.generate(history, {
+        responseLength: 'standard',
+        responseStyle: 'balanced',
+        signal: abortCtrl.signal,
+        onToken: delta => {
+          if(typeof delta === 'string' && delta){ assistantMsg.content += delta; scheduleRender(); }
+        },
+      });
+      const final = typeof res === 'string' ? res : (res && (res.result || res.text)) || '';
+      if(typeof final === 'string' && final.trim() && final.trim().length >= assistantMsg.content.trim().length){
+        assistantMsg.content = final.trim();
+      }
+      if(!String(assistantMsg.content || '').trim()) throw new Error('The offline model sent an empty answer. Try again.');
     }catch(e){
       if(e && e.name === 'AbortError'){
         if(!assistantMsg.content) assistantMsg.content = '_Stopped._';
       } else {
         assistantMsg.content = '';
-        assistantMsg.error = String(e && e.message || e || 'Request failed.');
+        assistantMsg.error = String(e && e.message || e || 'The local model failed.');
       }
     }finally{
       setBusy(false);
       abortCtrl = null;
+      aiStatus = null;
       chat.updatedAt = Date.now();
       saveChats();
       renderChatList();
@@ -525,7 +424,7 @@
     });
     autoGrow();
     const ml = $('modelLine');
-    if(ml) ml.textContent = MODEL_LABEL + ' · Cloud';
+    if(ml) ml.textContent = MODEL_LABEL + ' · Offline';
 
     // Persist the active chat id when the app goes to the background.
     document.addEventListener('visibilitychange', () => {
