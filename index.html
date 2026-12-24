@@ -860,9 +860,67 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
 .ai-chip small{color:var(--muted2);font-size:.7rem}
 .ai-chip button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1;padding:2px 6px;border-radius:50%}
 .ai-chip button:hover{color:#fb7185}
+
+/* ---------- Login gate ---------- */
+.gate{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px;overflow:auto;background:#07070c}
+body.auth-locked .gate{display:flex}
+body.auth-locked{overflow:hidden}
+.gate-bg{position:absolute;inset:0;overflow:hidden;z-index:0;background:radial-gradient(900px 600px at 12% 8%,rgba(109,155,255,.28),transparent 60%),radial-gradient(800px 600px at 88% 16%,rgba(167,139,250,.24),transparent 60%),radial-gradient(760px 520px at 50% 108%,rgba(52,211,153,.16),transparent 60%),#07070c}
+.gate-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:gateFloat 15s ease-in-out infinite}
+.gate-bg i:nth-child(1){width:440px;height:440px;left:-130px;top:-100px;background:#4f7cff}
+.gate-bg i:nth-child(2){width:380px;height:380px;right:-110px;top:8%;background:#a78bfa;animation-delay:-5s}
+.gate-bg i:nth-child(3){width:400px;height:400px;left:34%;bottom:-180px;background:#22d3ee;animation-delay:-9s}
+.gate-bg b{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 15%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 40%,#000 15%,transparent 72%)}
+@keyframes gateFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(34px,-42px,0) scale(1.08)}}
+.gate-card{position:relative;z-index:1;width:min(580px,100%);padding:38px 34px 28px;border-radius:26px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(19,20,30,.84),rgba(9,10,16,.88));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 34px 100px rgba(0,0,0,.62),0 0 90px rgba(109,155,255,.13);text-align:center;animation:gateIn .55s cubic-bezier(.2,.9,.2,1)}
+.gate-card::before{content:"";position:absolute;inset:-1px;border-radius:27px;padding:1px;background:linear-gradient(135deg,rgba(109,155,255,.75),rgba(167,139,250,.35),transparent 55%,rgba(52,211,153,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+@keyframes gateIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.gate-badge{display:inline-flex;align-items:center;gap:8px;font:600 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#c7d2fe;border:1px solid rgba(109,155,255,.35);background:rgba(109,155,255,.12);border-radius:999px;padding:6px 13px}
+.gate-pulse{width:7px;height:7px;border-radius:50%;background:#6ee7b7;box-shadow:0 0 0 0 rgba(110,231,183,.6);animation:gatePulse 1.8s infinite}
+@keyframes gatePulse{0%{box-shadow:0 0 0 0 rgba(110,231,183,.55)}70%{box-shadow:0 0 0 9px rgba(110,231,183,0)}100%{box-shadow:0 0 0 0 rgba(110,231,183,0)}}
+.gate-logo{display:flex;align-items:center;justify-content:center;gap:11px;margin:20px 0 12px;font:700 1.05rem var(--font);color:var(--text)}
+.gate-logo i{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:11px;font-style:normal;font-weight:800;color:#fff;background:linear-gradient(135deg,#6d9bff,#a78bfa);box-shadow:0 8px 26px rgba(109,155,255,.45)}
+.gate-title{margin:0 0 12px;font-size:clamp(1.7rem,4.6vw,2.45rem);line-height:1.1;letter-spacing:-.02em;color:var(--text)}
+.gate-title .grad{background:linear-gradient(90deg,#8bb4ff,#c4a8ff 55%,#6ee7b7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate-sub{margin:0 auto 24px;max-width:440px;color:var(--muted);font-size:.94rem;line-height:1.6}
+.gate-btn{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;padding:15px 20px;border:0;border-radius:15px;cursor:pointer;font:700 1rem var(--font);color:#fff;background:linear-gradient(135deg,#5865f2,#7c6cff 60%,#9b7bff);box-shadow:0 14px 36px rgba(88,101,242,.42),0 0 0 1px rgba(255,255,255,.14) inset;transition:transform .15s,box-shadow .15s,filter .15s}
+.gate-btn svg{width:22px;height:22px;flex:none}
+.gate-btn:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 20px 46px rgba(88,101,242,.55),0 0 0 1px rgba(255,255,255,.2) inset}
+.gate-btn:active{transform:translateY(0) scale(.99)}
+.gate-btn:focus-visible{outline:2px solid #a5b4fc;outline-offset:3px}
+.gate-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 18px}
+.gate-checks span{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--border);border-radius:11px;background:rgba(255,255,255,.03);font-size:.82rem;color:var(--muted);text-align:left}
+.gate-checks b{color:#6ee7b7;font-weight:700}
+.gate-note{font-size:.76rem;line-height:1.55;color:var(--muted2)}
+.gate-status{min-height:18px;margin-top:12px;font-size:.78rem;color:var(--muted)}
+.gate-foot{position:relative;z-index:1;font-size:.74rem;color:var(--muted2);letter-spacing:.04em}
+@media(max-width:520px){.gate-card{padding:28px 20px 22px;border-radius:22px}.gate-checks{grid-template-columns:1fr}.gate{padding:16px}}
+@media(prefers-reduced-motion:reduce){.gate-bg i,.gate-pulse,.gate-card{animation:none}}
 </style>
 </head>
-<body>
+<body class="auth-locked">
+<div class="gate" id="loginGate" role="dialog" aria-modal="true" aria-label="Login required">
+  <div class="gate-bg" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+  <div class="gate-card">
+    <div class="gate-badge"><span class="gate-pulse"></span> Members only</div>
+    <div class="gate-logo"><i>O</i><span>Oblivion</span></div>
+    <h1 class="gate-title">Unlock the <span class="grad">full Oblivion</span> experience.</h1>
+    <p class="gate-sub">Sign in with Discord to open the deobfuscator, all 28 engines, Oblivion AI and your profile. One click, no password.</p>
+    <button type="button" class="gate-btn" id="gateLogin">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.363 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.331c-1.182 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.955 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+      Login with Discord
+    </button>
+    <div class="gate-checks">
+      <span><b>✓</b> 28 engines</span>
+      <span><b>✓</b> Free Luraph</span>
+      <span><b>✓</b> Oblivion AI</span>
+      <span><b>✓</b> Profile &amp; roles</span>
+    </div>
+    <div class="gate-note">Your Discord role and premium status carry over automatically. We only read your basic profile (username and avatar).</div>
+    <div class="gate-status" id="gateStatus">Checking your login…</div>
+  </div>
+  <div class="gate-foot">gg/obliviondbf · Lua &amp; Luau deobfuscator</div>
+</div>
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
@@ -916,6 +974,7 @@ textarea.nowrap{white-space:pre;overflow-wrap:normal;overflow-x:auto}
   <div class="modal-bg" data-close="whatsNew"></div>
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="What's new">
     <div class="modal-head"><h3>What's new</h3><button type="button" class="modal-x" data-close="whatsNew" aria-label="Close">×</button></div>
+    <div class="clog"><span class="clog-ver">v1.7</span><b>Members only</b><p>New login screen: sign in with Discord to enter the site. AI file limits now depend on your role: member 500 KB, premium 1 MB, owner and admins unlimited.</p></div>
     <div class="clog"><span class="clog-ver">v1.6</span><b>Oblivion AI</b><p>New AI tab: ask questions about Lua, Luau and obfuscation and get answers right on the site. You can also attach text files.</p></div>
     <div class="clog"><span class="clog-ver">v1.5</span><b>Profile, feedback &amp; logos</b><p>New Profile tab, public Feedback page in the menu with 1–5 star ratings, and logos for the remaining engines.</p></div>
     <div class="clog"><span class="clog-ver">v1.4</span><b>Power update</b><p>Output find bar, engine search, engine details, sample loader, smart downloads, FAQ filters, playground history, headers, downloads and auth status, guide progress, announcement bar, cursor glow, ripples, modals, shortcuts and page history.</p></div>
@@ -1540,7 +1599,7 @@ local v1 = string.byte</pre></div>
     <div class="faq">
       <details open>
         <summary>Do I need to log in?</summary>
-        <p>The deobfuscator works without an account. Log in with Discord to unlock premium features, the Free Luraph page (when the global toggle is off) and to link your Discord role to the website.</p>
+        <p>You must log in with Discord to use the site. Once you are in, your premium status and Discord role carry over automatically. Free Luraph is open to premium members, or to everyone when the owner turns the global toggle on.</p>
       </details>
       <details>
         <summary>What is Free Luraph?</summary>
@@ -1690,7 +1749,7 @@ local v1 = string.byte</pre></div>
         <button type="button" class="btn" id="aiAttach">Attach file</button>
         <input type="file" id="aiFile" multiple hidden accept=".lua,.luau,.txt,.md,.json,.js,.ts,.py,.html,.css,.xml,.yml,.yaml,.ini,.cfg,.csv,.log,.toml,.sh,.bat,text/*"/>
         <button type="button" class="btn" id="aiClear">Clear chat</button>
-        <span class="fb-note">Enter to send · Shift+Enter for a new line · text files up to 8000 characters</span>
+        <span class="fb-note">Enter to send · Shift+Enter for a new line · <span id="aiLimitNote">Text files up to 500 KB each</span></span>
       </div>
       <div class="status" id="aiStatus">Ready.</div>
       <div class="ai-tips">
@@ -1892,6 +1951,41 @@ function hasOwnerId(){
   const ids = [user.id, user.userId, user.user_id, user.discordId, user.discord_id, user.ownerId, user.uid, user.user && user.user.id];
   return ids.some(v => v !== undefined && v !== null && String(v) === OWNER_ID);
 }
+function userRole(){
+  const owner = !!(user && (user.owner || hasOwnerId()));
+  const admin = !!(user && (user.admin || owner));
+  if(owner) return 'owner';
+  if(admin) return 'admin';
+  if(user && user.premium) return 'premium';
+  return 'member';
+}
+// AI file limit in bytes. Owner and admins have no role limit.
+function aiFileLimitBytes(){
+  const r = userRole();
+  if(r === 'owner' || r === 'admin') return Infinity;
+  if(r === 'premium') return 1048576;
+  return 512000;
+}
+function aiFileLimitLabel(){
+  const b = aiFileLimitBytes();
+  if(!isFinite(b)) return 'unlimited';
+  return b >= 1048576 ? (b / 1048576) + ' MB' : (b / 1024) + ' KB';
+}
+function updateAiLimitNote(){
+  const el = $('aiLimitNote'); if(!el) return;
+  const b = aiFileLimitBytes();
+  el.textContent = isFinite(b) ? 'Text files up to ' + aiFileLimitLabel() + ' each' : 'Text files: unlimited size';
+}
+function setGate(locked, msg){
+  document.body.classList.toggle('auth-locked', !!locked);
+  const gs = $('gateStatus');
+  if(gs) gs.textContent = locked ? (msg || '') : '';
+}
+function startDiscordLogin(){
+  try{ sessionStorage.setItem('oblivion_after_login', location.hash || ''); }catch(_){}
+  const redirect = encodeURIComponent(location.href.split('?')[0].split('#')[0]);
+  location.href = apiUrl('/api/auth/discord?redirect='+redirect);
+}
 function applyUser(){
   if(user){
     const owner = !!(user.owner || hasOwnerId());
@@ -1903,22 +1997,23 @@ function applyUser(){
     ['navAdmin','navAdminTop'].forEach(id=>{ const el=$(id); if(el) el.classList.toggle('hidden', !admin); });
     ['navOwner','navOwnerTop'].forEach(id=>{ const el=$(id); if(el) el.classList.toggle('hidden', !owner); });
     const grp=$('drawerAdminGroup'); if(grp) grp.classList.toggle('hidden', !(admin||owner));
+    setGate(false);
   } else {
     $('userChip').classList.add('hidden');
     $('btnLogin').classList.remove('hidden');
     $('btnLogout').classList.add('hidden');
     ['navAdmin','navAdminTop','navOwner','navOwnerTop','drawerAdminGroup'].forEach(id=>{ const el=$(id); if(el) el.classList.add('hidden'); });
+    setGate(true);
   }
   updateProfile();
   updateLphGate();
+  updateAiLimitNote();
   if(typeof updatePgAuth === 'function') updatePgAuth();
 }
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
-$('btnLogin').onclick = ()=>{
-  const redirect = encodeURIComponent(location.href.split('?')[0].split('#')[0]);
-  location.href = apiUrl('/api/auth/discord?redirect='+redirect);
-};
+$('btnLogin').onclick = startDiscordLogin;
+$('gateLogin').onclick = startDiscordLogin;
 $('btnLogout').onclick = async ()=>{
   try{ await api('/api/auth/logout',{method:'POST',body:{}}); }catch(_){}
   session=''; localStorage.removeItem('oblivion_session'); user=null; applyUser();
@@ -1945,11 +2040,18 @@ async function bootAuth(){
   try{
     if(session){
       const j = await api('/api/auth/me');
-      if(j.ok){ user=j.user; freeLuraph=!!j.freeLuraph; }
+      if(j.ok){
+        user=j.user; freeLuraph=!!j.freeLuraph;
+        try{
+          const want = sessionStorage.getItem('oblivion_after_login');
+          if(want){ sessionStorage.removeItem('oblivion_after_login'); const t = String(want).replace(/^#/, ''); if(t && $('page-'+t)) showTab(t, false); }
+        }catch(_){}
+      }
       else { session=''; localStorage.removeItem('oblivion_session'); }
     }
   }catch(_){ session=''; }
   applyUser();
+  if(!user && session === ''){ setGate(true, ''); }
 }
 
 function updateLphGate(){
@@ -2083,8 +2185,15 @@ function setFbRating(n){
   const fileBtn = $('aiAttach'), fileInput = $('aiFile'), filesBox = $('aiFiles');
   if(!chat || !input || !send) return;
   let history = [], attached = [], busy = false;
-  const MAX_FILES = 3, MAX_FILE_CHARS = 8000, MAX_HISTORY_CHARS = 30000;
+  const MAX_FILES = 3, MAX_HISTORY_CHARS = 36000, HARD_FILE_BYTES = 25 * 1024 * 1024;
   const TEXT_EXT = /\.(lua|luau|txt|md|markdown|json|js|mjs|cjs|ts|tsx|jsx|py|html?|css|xml|yaml?|ini|cfg|conf|csv|log|toml|sh|bat|cmd|env|sql)$/i;
+  const enc = new TextEncoder();
+  function fileBytes(text){ return enc.encode(text).length; }
+  function fmtBytes(n){
+    if(n >= 1048576) return (n / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB';
+    if(n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
   function addMsg(role, text){
     const empty = $('aiEmpty'); if(empty) empty.remove();
     const row = document.createElement('div');
@@ -2099,7 +2208,7 @@ function setFbRating(n){
   function renderFiles(){
     if(!filesBox) return;
     filesBox.innerHTML = attached.map((f, i) =>
-      '<span class="ai-chip">' + esc(f.name) + ' <small>' + f.text.length.toLocaleString('en-US') + ' chars</small><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(f.name) + '">×</button></span>'
+      '<span class="ai-chip">' + esc(f.name) + ' <small>' + fmtBytes(fileBytes(f.text)) + '</small><button type="button" data-rm="' + i + '" aria-label="Remove ' + esc(f.name) + '">×</button></span>'
     ).join('');
     filesBox.classList.toggle('show', attached.length > 0);
   }
@@ -2119,16 +2228,17 @@ function setFbRating(n){
       const name = String(f.name || 'file');
       const typeOk = TEXT_EXT.test(name) || (f.type && f.type.startsWith('text/'));
       if(!typeOk){ if(st) setStatus(st, 'Only text files are supported (for example .lua, .luau, .txt, .json, .js).', 'err'); continue; }
-      if(f.size > MAX_FILE_CHARS * 4){ if(st) setStatus(st, name + ' is too large. Max ' + MAX_FILE_CHARS + ' characters per file.', 'err'); continue; }
+      const limit = aiFileLimitBytes();
+      if(f.size > limit){ if(st) setStatus(st, name + ' is too large (' + fmtBytes(f.size) + '). Your limit as ' + userRole() + ' is ' + aiFileLimitLabel() + ' per file.', 'err'); continue; }
+      if(f.size > HARD_FILE_BYTES){ if(st) setStatus(st, name + ' is too large to open in the browser (max 25 MB).', 'err'); continue; }
       let text = '';
       try{ text = await f.text(); }catch(_){ if(st) setStatus(st, 'Could not read ' + name + '.', 'err'); continue; }
       if(text.includes('\u0000')){ if(st) setStatus(st, name + ' is not a text file.', 'err'); continue; }
       if(!text.trim()){ if(st) setStatus(st, name + ' is empty.', 'err'); continue; }
-      if(text.length > MAX_FILE_CHARS){ if(st) setStatus(st, name + ' is too large (' + text.length.toLocaleString('en-US') + ' characters). Max ' + MAX_FILE_CHARS + ' characters per file.', 'err'); continue; }
       attached.push({ name, text }); added++;
     }
     renderFiles();
-    if(st && added) setStatus(st, added + (added === 1 ? ' file attached.' : ' files attached.') + ' Add a question or press Send.', 'ok');
+    if(st && added) setStatus(st, added + (added === 1 ? ' file attached.' : ' files attached.') + ' Add a question or press Send. Limit: ' + aiFileLimitLabel() + ' per file.', 'ok');
     filenameFocus();
   }
   function filenameFocus(){ try{ input.focus(); }catch(_){} }
@@ -2139,13 +2249,11 @@ function setFbRating(n){
     if(!q && !files.length) return;
     if(q.length > 4000){ if(st) setStatus(st, 'Message is too long (max 4000 characters).', 'err'); return; }
     if(!q && files.length) q = 'Look at the attached file and explain it.';
-    const fileBlocks = files.map(f => '[Attached file: ' + f.name + ']\n' + f.text).join('\n\n');
-    const content = fileBlocks ? fileBlocks + '\n\n' + q : q;
-    if(content.length > MAX_HISTORY_CHARS){ if(st) setStatus(st, 'The attached files and your message are too long together. Remove a file or shorten the message.', 'err'); return; }
+    const marker = files.length ? files.map(f => '[Attached file: ' + f.name + ' (' + fmtBytes(fileBytes(f.text)) + ')]').join('\n') + '\n\n' : '';
     const shown = q + (files.length ? '\n\nAttached: ' + files.map(f => f.name).join(', ') : '');
     busy = true; send.disabled = true;
     addMsg('user', shown);
-    history.push({ role: 'user', content });
+    history.push({ role: 'user', content: marker + q });
     trimHistory();
     input.value = ''; attached = []; renderFiles();
     const pending = addMsg('assistant', 'Thinking…');
@@ -2154,8 +2262,8 @@ function setFbRating(n){
     try{
       const r = await fetch('/api/ai', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(-16) }),
+        headers: Object.assign({ 'Content-Type': 'application/json' }, session ? { 'X-Session-Token': session } : {}),
+        body: JSON.stringify({ messages: history.slice(-16), files: files.map(f => ({ name: f.name, content: f.text })) }),
       });
       let j = null; try { j = await r.json(); } catch(_){}
       if(!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'The AI did not answer. Try again.');
