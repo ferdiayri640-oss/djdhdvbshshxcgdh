@@ -1,9 +1,9 @@
 // Free models from OpenTyphoon and Merkium, used by /api/ai (api/ai.js).
 // Keys come from environment variables only. They are never sent to the browser.
-// Vercel environment variables: TYPHOON_API_KEY and MERKIUM_API_KEY.
+// Vercel environment variables: TYPHON_KEY and MERKIUM_KEY (older names are accepted too).
 
-const TYPHOON = { url: 'https://api.opentyphoon.ai/v1/chat/completions', envs: ['TYPHOON_API_KEY'] };
-const MERKIUM = { url: 'https://chat.merkium.nl/api/v1/chat/completions', envs: ['MERKIUM_API_KEY'] };
+const TYPHOON = { url: 'https://api.opentyphoon.ai/v1/chat/completions', envs: ['TYPHON_KEY', 'TYPHOON_API_KEY', 'TYPHOON_KEY'] };
+const MERKIUM = { url: 'https://chat.merkium.nl/api/v1/chat/completions', envs: ['MERKIUM_KEY', 'MERKIUM_API_KEY'] };
 
 export const EXTERNAL_MODELS = {
   'typhoon-v2.5-30b-a3b-instruct': { label: 'Typhoon 2.5 30B', provider: TYPHOON },
