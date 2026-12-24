@@ -1919,6 +1919,9 @@ if (callbackSession) {
   try { history.replaceState(null, '', location.pathname + '#home'); } catch (_) {}
 }
 let session = callbackSession || localStorage.getItem('oblivion_session') || '';
+const USER_CACHE_KEY = 'oblivion_user';
+function loadCachedUser(){ try{ const u=JSON.parse(localStorage.getItem(USER_CACHE_KEY)||'null'); return u && u.username && !u.offline ? u : null; }catch(_){ return null; } }
+function saveCachedUser(u){ try{ if(u && u.username) localStorage.setItem(USER_CACHE_KEY, JSON.stringify(u)); }catch(_){} }
 let user = null;
 let freeLuraph = false;
 let engines = [];
@@ -2092,6 +2095,7 @@ function startDiscordLogin(){
 }
 function applyUser(){
   if(user){
+    if(!user.offline) saveCachedUser(user);
     const owner = !!(user.owner || hasOwnerId());
     const admin = !!(user.admin || owner);
     $('userChip').classList.remove('hidden');
@@ -2119,19 +2123,24 @@ $('btnLogin').onclick = startDiscordLogin;
 $('gateLogin').onclick = startDiscordLogin;
 $('btnLogout').onclick = async ()=>{
   try{ await api('/api/auth/logout',{method:'POST',body:{}}); }catch(_){}
-  session=''; localStorage.removeItem('oblivion_session'); user=null; applyUser();
+  session=''; localStorage.removeItem('oblivion_session'); localStorage.removeItem(USER_CACHE_KEY); user=null; applyUser();
 };
 
 function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
-async function checkSessionOnce(){
+async function checkSessionOnce(timeoutMs){
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(()=>{ try{ ctrl.abort(); }catch(_){} }, timeoutMs || 8000) : null;
   try{
     const headers = Object.assign({'Content-Type':'application/json'}, session ? {'X-Session-Token': session} : {});
-  if(WEBSITE_KEY) headers['X-API-Key'] = WEBSITE_KEY;
-    const r = await fetch(apiUrl('/api/auth/me'), { headers });
+    if(WEBSITE_KEY) headers['X-API-Key'] = WEBSITE_KEY;
+    const opts = { headers };
+    if(ctrl) opts.signal = ctrl.signal;
+    const r = await fetch(apiUrl('/api/auth/me'), opts);
     let j = null;
     try{ j = await r.json(); }catch(_){}
     return { status: r.status, json: j };
   }catch(_){ return { status: 0, json: null }; }
+  finally{ if(timer) clearTimeout(timer); }
 }
 function restoreAfterLogin(){
   try{
@@ -2139,15 +2148,28 @@ function restoreAfterLogin(){
     if(want){ sessionStorage.removeItem('oblivion_after_login'); const t = String(want).replace(/^#/, ''); if(t && $('page-'+t)) showTab(t, false); }
   }catch(_){}
 }
+let sessionRefresh = false;
 function retrySession(delay, tries){
-  if(user || !session) return;
-  setTimeout(async ()=>{
-    if(user || !session) return;
-    const res = await checkSessionOnce();
-    if(res.json && res.json.ok){ user = res.json.user; freeLuraph = !!res.json.freeLuraph; applyUser(); restoreAfterLogin(); return; }
-    if(res.status === 401 || res.status === 403){ session=''; localStorage.removeItem('oblivion_session'); return; }
-    if(tries > 1) retrySession(Math.min(Math.round(delay * 1.4), 8000), tries - 1);
-  }, delay);
+  if(!session || sessionRefresh) return;
+  sessionRefresh = true;
+  const tick = async ()=>{
+    if(!session){ sessionRefresh = false; return; }
+    const res = await checkSessionOnce(8000);
+    if(res.json && res.json.ok){
+      sessionRefresh = false;
+      user = res.json.user; freeLuraph = !!res.json.freeLuraph; saveCachedUser(user);
+      applyUser(); restoreAfterLogin(); return;
+    }
+    if(res.status === 401 || res.status === 403){
+      sessionRefresh = false;
+      session=''; localStorage.removeItem('oblivion_session'); localStorage.removeItem(USER_CACHE_KEY);
+      user=null; applyUser(); toast('Login expired. Sign in again.', 'err'); return;
+    }
+    tries--;
+    if(tries > 0) setTimeout(tick, Math.min(Math.round(delay * 1.25), 12000));
+    else sessionRefresh = false;
+  };
+  setTimeout(tick, delay);
 }
 async function bootAuth(){
   const params = new URLSearchParams(location.search);
@@ -2183,25 +2205,34 @@ async function bootAuth(){
     }
     history.replaceState(null,'', location.pathname + location.hash);
   }
-  let transient = false;
+  let needRetry = false;
   if(session){
-    for(let i=0; i<4; i++){
-      const res = await checkSessionOnce();
-      if(res.json && res.json.ok){ user = res.json.user; freeLuraph = !!res.json.freeLuraph; break; }
-      if(res.status === 401 || res.status === 403){
-        session=''; localStorage.removeItem('oblivion_session');
-        if(!gateMsg) gateMsg = (res.json && res.json.error) ? ('Login failed: ' + res.json.error + '. Sign in again.') : 'Login expired. Sign in again.';
-        break;
-      }
-      transient = true;
-      if(i < 3) await sleep(1500);
+    // Show the cached profile right away so the site never waits for the login server.
+    const cached = loadCachedUser();
+    if(cached){ user = cached; applyUser(); setGate(false); }
+    const res = await checkSessionOnce(6000);
+    if(res.json && res.json.ok){
+      user = res.json.user; freeLuraph = !!res.json.freeLuraph; saveCachedUser(user);
+    } else if(res.status === 401 || res.status === 403){
+      session=''; localStorage.removeItem('oblivion_session'); localStorage.removeItem(USER_CACHE_KEY); user=null;
+      if(!gateMsg) gateMsg = (res.json && res.json.error) ? ('Login failed: ' + res.json.error + '. Sign in again.') : 'Login expired. Sign in again.';
+    } else if(session){
+      // Timeout or server error: the login is kept. The session already works for the tools,
+      // the profile is refreshed in the background.
+      if(!user) user = { id: '', username: 'Discord user', premium: false, admin: false, owner: false, offline: true };
+      // Quick role check (no Discord lookup on the bot): keeps the owner tools visible.
+      try{
+        const pr = await Promise.race([ api('/api/owner/stats').catch(()=>null), sleep(3000).then(()=>null) ]);
+        if(pr && pr.ok){ user.owner = true; user.admin = true; }
+      }catch(_){}
+      needRetry = true;
     }
   }
   applyUser();
   setGate(false);
-  if(user){ restoreAfterLogin(); return; }
+  if(user){ restoreAfterLogin(); if(needRetry) retrySession(3000, 40); return; }
   if(gateMsg) toast(gateMsg, 'err');
-  if(transient && session) retrySession(2000, 12);
+  if(session) retrySession(3000, 40);
 }
 
 function updateLphGate(){
