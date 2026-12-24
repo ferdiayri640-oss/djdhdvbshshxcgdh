@@ -3,6 +3,8 @@
 // Deobfuscator responses are cleaned here so only Oblivion branding remains.
 
 const BOT_URL = process.env.BOT_URL || 'http://fr2.plugged.host:30194'
+// The login check must never hang the page: answer fast when the bot is slow.
+const SESSION_CHECK_TIMEOUT_MS = 7000
 
 const FORWARDED_HEADERS = ['accept', 'authorization', 'content-type', 'x-api-key', 'x-session-token']
 const DROPPED_RESPONSE_HEADERS = ['connection', 'content-encoding', 'content-length', 'keep-alive', 'transfer-encoding']
@@ -68,15 +70,20 @@ module.exports = async function handler(req, res) {
   const orig = new URLSearchParams(url.searchParams)
   orig.delete('__path')
   const qs = orig.toString()
+  const isSessionCheck = /^\/api\/auth\/me\/?$/i.test(path || '')
+  const controller = isSessionCheck ? new AbortController() : null
+  const timer = controller ? setTimeout(() => controller.abort(), SESSION_CHECK_TIMEOUT_MS) : null
   try {
     const upstream = await fetch(BOT_URL + path + (qs ? '?' + qs : ''), {
       method: req.method,
       headers,
       body,
       // The Discord login answers with a redirect that the browser has to follow.
-      // No timeout here: long deobfuscations run until the bot answers.
+      // No timeout here for deobfuscations: they run until the bot answers.
       redirect: 'manual',
+      signal: controller ? controller.signal : undefined,
     })
+    if (timer) clearTimeout(timer)
 
     res.statusCode = upstream.status
     upstream.headers.forEach((value, name) => {
@@ -93,13 +100,15 @@ module.exports = async function handler(req, res) {
     }
     res.end(buffer)
   } catch (error) {
-    console.error('Bot request failed', path, error)
-    res.statusCode = 502
+    if (timer) clearTimeout(timer)
+    const timedOut = !!(controller && controller.signal.aborted)
+    if (!timedOut) console.error('Bot request failed', path, error)
+    res.statusCode = timedOut ? 504 : 502
     res.setHeader('content-type', 'application/json')
     res.setHeader('cache-control', 'no-store')
     res.end(JSON.stringify({
       ok: false,
-      error: 'The bot server is not reachable.',
+      error: timedOut ? 'The login server is slow. Trying again…' : 'The bot server is not reachable.',
     }))
   }
 }
