@@ -1007,6 +1007,7 @@ body.auth-locked{overflow:hidden}
   <div class="modal-bg" data-close="whatsNew"></div>
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="What's new">
     <div class="modal-head"><h3>What's new</h3><button type="button" class="modal-x" data-close="whatsNew" aria-label="Close">×</button></div>
+    <div class="clog"><span class="clog-ver">v1.9</span><b>New API endpoints</b><p>The site now uses the new API routes: /engines, /detect, /deobfuscate, /fetch, /rename, /envlogger and /obfuscate. The Free Luraph page now protects scripts through /obfuscate. New Rename and Env Logger buttons sit in the deobfuscator.</p></div>
     <div class="clog"><span class="clog-ver">v1.8</span><b>Model view</b><p>New model view in the AI tab. Pick GPT-6.3 Astra, which runs in your browser (the first reply downloads about 431 MB once), or Claude Haiku 4.5, which runs on the site. No API key is needed.</p></div>
     <div class="clog"><span class="clog-ver">v1.7</span><b>Members only</b><p>New login screen: sign in with Discord to enter the site. AI file limits now depend on your role: member 500 KB, premium 1 MB, owner and admins unlimited.</p></div>
     <div class="clog"><span class="clog-ver">v1.6</span><b>Oblivion AI</b><p>New AI tab: ask questions about Lua, Luau and obfuscation and get answers right on the site. You can also attach text files.</p></div>
@@ -1203,8 +1204,8 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
         <div class="bento-card wide">
           <div class="bento-head"><span class="eyebrow"><i></i> Live API</span><span class="method post">POST</span></div>
           <h3>One request. Readable Lua back.</h3>
-          <p>Send a script to <code>/api/deobfuscate</code> with your API key and get the engine and recovered source as JSON.</p>
-          <pre class="bento-code">curl -X POST /api/deobfuscate \
+          <p>Send a script to <code>/deobfuscate</code> with your API key and get the engine and recovered source as JSON.</p>
+          <pre class="bento-code">curl -X POST /deobfuscate \
   -H "X-API-Key: YOUR_KEY" \
   -d '{"script":"...","engine":"auto"}'
 
@@ -1302,6 +1303,8 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
         <textarea id="deobInput" placeholder="Paste a loadstring, raw Lua/Luau, a script URL, or HttpGet(...) — or upload a file below."></textarea>
         <div class="row">
           <button type="button" class="btn btn-solid" id="btnDetect">Detect</button>
+          <button type="button" class="btn" id="btnRename">Rename</button>
+          <button type="button" class="btn" id="btnEnvLogger">Env Logger</button>
           <button type="button" class="btn" id="btnDeobFile">Upload file</button>
           <button type="button" class="btn" id="btnSample">Try sample</button>
           <input type="file" id="deobFile" accept=".lua,.txt,.luau" class="hidden"/>
@@ -1342,6 +1345,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
             <li>Paste code, URL or loadstring.</li>
             <li>Press Detect to spot the engine.</li>
             <li>Click the highlighted engine.</li>
+            <li>No match? Press Rename or Env Logger.</li>
             <li>Copy or download the result.</li>
           </ul>
         </div>
@@ -1351,7 +1355,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
         </div>
         <div class="side-card">
           <h3>Using a bot?</h3>
-          <p>Send scripts through <code>/api/deobfuscate</code>. Check the API Docs tab for examples.</p>
+          <p>Send scripts through <code>/deobfuscate</code>. Check the API Docs tab for examples.</p>
         </div>
         <div class="side-card">
           <div class="hist-head"><h3>Recent runs</h3><span class="hist-count" id="histCount">0</span><button type="button" class="mini-btn" id="btnHistClear">Clear</button></div>
@@ -1368,20 +1372,20 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
     <h2>Free Luraph</h2>
     <p class="sub" id="lphGateText">Premium or free-toggle required.</p>
     <div class="panel" id="lphPanel">
-      <div class="gate-note"><i>✦</i><span>Free Luraph is available to premium members at all times. When the owner turns on the global toggle, every logged-in visitor can use it too.</span></div>
+      <div class="gate-note"><i>✦</i><span>Free Luraph protects plain Lua with Luraph. It is available to premium members at all times. When the owner turns on the global toggle, every logged-in visitor gets 5 free runs per week.</span></div>
       <div class="drop" id="lphDrop"><strong>Press to Upload File!</strong><span>Drag the script in the file picker · .lua, .txt, .luau</span></div>
       <input type="file" id="lphFile" class="hidden" accept=".lua,.txt,.luau"/>
       <label class="lbl" style="margin-top:16px">Or paste code</label>
-      <textarea id="lphInput" style="min-height:120px" placeholder="Paste your Luraph script here…"></textarea>
+      <textarea id="lphInput" style="min-height:120px" placeholder="Paste your plain Lua script here…"></textarea>
       <label class="lbl" style="margin-top:16px">Luraph version</label>
       <div class="engines" id="lphVersions" style="margin-top:0">
-        <button type="button" class="eng" data-ver="luraphv147"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 14.7</button>
-        <button type="button" class="eng" data-ver="luraphv148"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 14.8</button>
-        <button type="button" class="eng" data-ver="luraphv15"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 15.0</button>
-        <button type="button" class="eng" data-ver="luraphv151"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 15.1</button>
-        <button type="button" class="eng" data-ver="luraphv152"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 15.2</button>
+        <button type="button" class="eng" data-ver="14.7"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 14.7</button>
+        <button type="button" class="eng" data-ver="14.8"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 14.8</button>
+        <button type="button" class="eng" data-ver="15.0"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 15.0</button>
+        <button type="button" class="eng" data-ver="15.1"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 15.1</button>
+        <button type="button" class="eng" data-ver="15.2"><img class="eng-ico" data-logo="luraph" alt=""/>Luraph 15.2</button>
       </div>
-      <div class="status" id="lphStatus">Pick a version to run.</div>
+      <div class="status" id="lphStatus">Pick a version to protect.</div>
       <div id="lphResultWrap" class="hidden" style="margin-top:14px">
         <div class="result-head">
           <label class="lbl">Output</label>
@@ -1421,7 +1425,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
         <button type="button" class="cat-chip" data-cat="other">Other</button>
       </div>
       <div class="grid" id="obfGrid"></div>
-      <p class="sub" style="margin:18px 0 0;font-size:.82rem">The list is fetched from <code>/api/engines</code>. If the API is offline, a fallback entry is shown.</p>
+      <p class="sub" style="margin:18px 0 0;font-size:.82rem">The list is fetched from <code>/engines</code>. If the API is offline, a fallback entry is shown.</p>
     </div>
   </section>
 
@@ -1439,21 +1443,21 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
       </div>
 
       <div class="endpoint">
-        <div class="endpoint-head"><span class="method get">GET</span><code>/api/engines</code><span>Engine list + Free Luraph flag</span></div>
-        <pre>curl BASE/api/engines</pre>
+        <div class="endpoint-head"><span class="method get">GET</span><code>/engines</code><span>Engine list + Free Luraph flag</span></div>
+        <pre>curl BASE/engines</pre>
       </div>
 
       <div class="endpoint">
-        <div class="endpoint-head"><span class="method post">POST</span><code>/api/detect</code><span>Identify the protector</span></div>
-        <pre>curl -X POST BASE/api/detect \
+        <div class="endpoint-head"><span class="method post">POST</span><code>/detect</code><span>Identify the protector</span></div>
+        <pre>curl -X POST BASE/detect \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_KEY" \
   -d '{"script":"-- lua here"}'</pre>
       </div>
 
       <div class="endpoint">
-        <div class="endpoint-head"><span class="method post">POST</span><code>/api/deobfuscate</code><span>Run an engine</span></div>
-        <pre>curl -X POST BASE/api/deobfuscate \
+        <div class="endpoint-head"><span class="method post">POST</span><code>/deobfuscate</code><span>Run an engine</span></div>
+        <pre>curl -X POST BASE/deobfuscate \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_KEY" \
   -d '{"script":"-- lua","engine":"auto"}'
@@ -1463,16 +1467,42 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
       </div>
 
       <div class="endpoint">
-        <div class="endpoint-head"><span class="method post">POST</span><code>/api/fetch</code><span>Load a script from a URL</span></div>
-        <pre>{"url":"https://…"}
+        <div class="endpoint-head"><span class="method post">POST</span><code>/rename</code><span>Rename variables and clean up</span></div>
+        <pre>curl -X POST BASE/rename \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_KEY" \
+  -d '{"script":"local L_1_=1"}'</pre>
+      </div>
 
-# or send a loadstring with HttpGet:
-{"script":"loadstring(game:HttpGet(\"https://…\"))()"}</pre>
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><code>/envlogger</code><span>Run a script in a sandbox and dump the environment</span></div>
+        <pre>curl -X POST BASE/envlogger \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_KEY" \
+  -d '{"script":"print(1)"}'</pre>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><code>/fetch</code><span>Load a script from a URL</span></div>
+        <pre>curl -X POST BASE/fetch \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_KEY" \
+  -d '{"url":"https://example.com/script.lua"}'</pre>
+      </div>
+
+      <div class="endpoint">
+        <div class="endpoint-head"><span class="method post">POST</span><code>/obfuscate</code><span>Free Luraph — protect a script</span></div>
+        <pre>curl -X POST BASE/obfuscate \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_KEY" \
+  -d '{"script":"print(\"hi\")","version":"14.7"}'
+
+# versions: 14.7 · 14.8 · 15.0 · 15.1 · 15.2</pre>
       </div>
 
       <h3 style="margin-top:26px">Authentication</h3>
       <p><b>Website:</b> log in with Discord. The site stores a session token and sends it as <code>X-Session-Token</code>.<br/>
-      <b>Bots:</b> create a key with the owner command <code>.apikey add</code> and send it as <code>X-API-Key</code>.</p>
+      <b>Bots:</b> create a key with the owner command <code>.apikey add</code> and send it as <code>X-API-Key</code>, <code>Authorization: Bearer YOUR_KEY</code>, <code>?api_key=YOUR_KEY</code> or <code>"api_key"</code> in the JSON body.</p>
 
       <h3 style="margin-top:22px">Disabled engines</h3>
       <p>The owner can disable engines for external API keys. The website key always keeps full access.</p>
@@ -1484,9 +1514,13 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
       <div class="pg-top">
         <div class="pg-routes" id="pgRoutes">
           <button type="button" class="pg-route active" data-route="health"><span class="method get">GET</span>/health</button>
-          <button type="button" class="pg-route" data-route="engines"><span class="method get">GET</span>/api/engines</button>
-          <button type="button" class="pg-route" data-route="detect"><span class="method post">POST</span>/api/detect</button>
-          <button type="button" class="pg-route" data-route="deob"><span class="method post">POST</span>/api/deobfuscate</button>
+          <button type="button" class="pg-route" data-route="engines"><span class="method get">GET</span>/engines</button>
+          <button type="button" class="pg-route" data-route="detect"><span class="method post">POST</span>/detect</button>
+          <button type="button" class="pg-route" data-route="deob"><span class="method post">POST</span>/deobfuscate</button>
+          <button type="button" class="pg-route" data-route="rename"><span class="method post">POST</span>/rename</button>
+          <button type="button" class="pg-route" data-route="envlogger"><span class="method post">POST</span>/envlogger</button>
+          <button type="button" class="pg-route" data-route="obf"><span class="method post">POST</span>/obfuscate</button>
+          <button type="button" class="pg-route" data-route="fetch"><span class="method post">POST</span>/fetch</button>
         </div>
         <span class="pg-auth" id="pgAuth">No auth</span>
       </div>
@@ -1598,7 +1632,7 @@ local v1 = string.byte</pre></div>
         <article class="gcard" id="guide-api">
           <div class="gcard-head"><h3>API quickstart</h3><button type="button" class="mini-btn" id="guideApiCopy">Copy snippet</button></div>
           <p>You can do the same flow from a bot or script. Send a POST request with your script and an engine name.</p>
-          <pre class="gcode">curl -X POST BASE/api/deobfuscate \
+          <pre class="gcode">curl -X POST BASE/deobfuscate \
   -H "Content-Type: application/json" \
   -H "X-API-Key: YOUR_KEY" \
   -d '{"script":"-- lua here","engine":"auto"}'</pre>
@@ -1636,8 +1670,8 @@ local v1 = string.byte</pre></div>
         <p>You must log in with Discord to use the site. Once you are in, your premium status and Discord role carry over automatically. Free Luraph is open to premium members, or to everyone when the owner turns the global toggle on.</p>
       </details>
       <details>
-        <summary>What is Free Luraph?</summary>
-        <p>A dedicated page for Luraph scripts with buttons for each supported version (14.7 up to 15.2). Premium members can always use it. If the owner enables the global Free Luraph toggle, every logged-in visitor gets access.</p>
+                  <summary>What is Free Luraph?</summary>
+        <p>A dedicated page that protects plain Lua with Luraph. Pick a version from 14.7 to 15.2 and send the script to <code>/obfuscate</code>. Premium members can always use it. If the owner enables the global Free Luraph toggle, every logged-in visitor gets 5 free runs per week.</p>
       </details>
       <details>
         <summary>Which input types are supported?</summary>
@@ -2155,7 +2189,7 @@ async function bootAuth(){
 
 function updateLphGate(){
   const ok = freeLuraph || (user && (user.premium || user.owner || hasOwnerId()));
-  $('lphGateText').textContent = ok ? 'Choose a Luraph version.' : 'Login with Discord Premium — or wait until Free Luraph is enabled by owner.';
+  $('lphGateText').textContent = ok ? 'Choose a Luraph version to protect your script.' : 'Login with Discord Premium — or wait until Free Luraph is enabled by owner.';
   $('lphPanel').style.opacity = ok ? '1' : '.55';
   $('lphPanel').style.pointerEvents = ok ? 'auto' : 'none';
 }
@@ -2602,7 +2636,7 @@ function renderHomeProtectors(){
 /* engines */
 async function loadEngines(){
   try{
-    const r = await fetch(apiUrl('/api/engines'));
+    const r = await fetch(apiUrl('/engines'));
     const j = await r.json();
     if(!r.ok || !Array.isArray(j.engines) || !j.engines.length) throw new Error('offline');
     engines = (j.engines||[]).filter(e=>e.id!=='auto');
@@ -2819,7 +2853,7 @@ async function resolveInput(raw, st){
     : ((text.match(/HttpGet\s*\(\s*['"](https?:\/\/[^'"]+)['"]/i)||[])[1]);
   if(url){
     setStatus(st,'Fetching…','live');
-    const j = await api('/api/fetch',{body:{url,script:text}});
+    const j = await api('/fetch',{body:{url,script:text}});
     if(!j.ok) throw new Error(j.error||'Fetch failed');
     return j.script;
   }
@@ -2837,14 +2871,16 @@ $('btnDetect').onclick = async ()=>{
     if(typeof script==='string' && script.length < 2e6) $('deobInput').value = script;
     updateInputMeta();
     setStatus(st,'Detecting…','live');
-    const j = await api('/api/detect',{body:{script}});
+    const j = await api('/detect',{body:{script}});
     if(!j.ok) throw new Error(j.error||'Detect failed');
     const d=j.detection||{};
-    detectedEngine = d.type||d.id||d.name||null;
+    const rawDetected = String(d.type||d.id||d.name||'').trim();
+    detectedEngine = (!rawDetected || /^(unknown|none|unidentified|n\/a|not.?detected|no.?match)$/i.test(rawDetected)) ? null : rawDetected;
+    const detLabel = d.name || rawDetected;
     setStep(3);
     $('engineWrap').classList.remove('hidden');
     renderEngines();
-    setStatus(st, detectedEngine?('Detected: '+detectedEngine):'No match — pick engine', detectedEngine?'ok':'err');
+    setStatus(st, detectedEngine?('Detected: '+detLabel):'No match — pick an engine, or use Rename / Env Logger', detectedEngine?'ok':'err');
   }catch(e){ setStatus(st, String(e.message||e),'err'); }
   finally{ $('btnDetect').disabled=false; }
 };
@@ -2858,7 +2894,7 @@ async function runDeob(id){
   setStatus(st,'Devirtualizing ['+id+']…','live');
   try{
     const script = await resolveInput($('deobInput').value, st);
-    const j = await api('/api/deobfuscate',{body:{script,engine:id}});
+    const j = await api('/deobfuscate',{body:{script,engine:id}});
     if(!j.ok) throw new Error(j.error||'Failed');
     const ms = Math.round(performance.now() - t0);
     $('deobOutput').value = j.output||'';
@@ -2868,10 +2904,39 @@ async function runDeob(id){
     $('deobResultWrap').classList.remove('hidden');
     setStatus(st,'Done — '+(j.engine||id)+' · '+(ms/1000).toFixed(2)+'s','ok');
     const histLabel = (engines.find(e=>e.id===id)||{}).label || j.engine || id;
-    saveHistory({ engine:id, label:histLabel, input:$('deobInput').value, output:j.output||'', time:Date.now(), ms });
+    saveHistory({ engine:id, label:histLabel, title:$('deobResultTitle').textContent, input:$('deobInput').value, output:j.output||'', time:Date.now(), ms });
   }catch(e){ setStatus(st,String(e.message||e),'err'); }
   finally{ document.querySelectorAll('#engineButtons .eng').forEach(b=>b.disabled=false); }
 }
+
+/* rename + env logger work with raw scripts too, also when Detect finds no engine */
+async function runScriptAction(kind){
+  const st = $('deobStatus');
+  const cfg = kind === 'rename'
+    ? { path:'/rename', title:'Renamed!', label:'Rename', busy:'Renaming…' }
+    : { path:'/envlogger', title:'Env log ready!', label:'Env Logger', busy:'Running env logger…' };
+  const t0 = performance.now();
+  setStep(4);
+  $('deobResultWrap').classList.add('hidden');
+  setStatus(st, cfg.busy, 'live');
+  try{
+    const script = await resolveInput($('deobInput').value, st);
+    const body = kind === 'rename' ? {script} : {script, notes:false};
+    const j = await api(cfg.path, {body});
+    if(!j.ok) throw new Error(j.error||'Failed');
+    const out = j.output || j.dump || '';
+    const ms = Math.round(performance.now() - t0);
+    $('deobOutput').value = out;
+    renderOutputView(out, $('deobView'));
+    $('deobResultTitle').textContent = cfg.title;
+    $('deobResultMeta').textContent = outputMeta(out) + ' · ' + (ms/1000).toFixed(2) + 's';
+    $('deobResultWrap').classList.remove('hidden');
+    setStatus(st, 'Done — ' + cfg.label + ' · ' + (ms/1000).toFixed(2) + 's', 'ok');
+    saveHistory({ engine:kind, label:cfg.label, title:cfg.title, input:$('deobInput').value, output:out, time:Date.now(), ms });
+  }catch(e){ setStatus(st, String(e.message||e), 'err'); }
+}
+$('btnRename').onclick = () => runScriptAction('rename');
+$('btnEnvLogger').onclick = () => runScriptAction('envlogger');
 
 $('btnDeobFile').onclick=()=>$('deobFile').click();
 $('deobFile').onchange=async()=>{ const f=$('deobFile').files[0]; if(!f)return; $('deobInput').value=await f.text(); updateInputMeta(); setStep(1); setStatus($('deobStatus'),'Loaded '+f.name,'ok'); };
@@ -2894,15 +2959,20 @@ document.querySelectorAll('#lphVersions .eng').forEach(btn=>{
     if(!(freeLuraph||(user&&(user.premium||user.owner||hasOwnerId())))){ setStatus($('lphStatus'),'Premium required.','err'); return; }
     document.querySelectorAll('#lphVersions .eng').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
-    setStatus($('lphStatus'),'Running '+btn.textContent+'…','live');
+    const version = btn.dataset.ver || '14.7';
+    const script = $('lphInput').value;
+    if(!String(script||'').trim()){ setStatus($('lphStatus'),'Paste a Lua script first.','err'); return; }
+    setStatus($('lphStatus'),'Protecting with Luraph '+version+'…','live');
     try{
-      const j=await api('/api/deobfuscate',{body:{script:$('lphInput').value,engine:btn.dataset.ver,freeLuraph:true}});
+      const body = {script, version, freeLuraph:true};
+      if(user && user.id) body.userId = String(user.id);
+      const j=await api('/obfuscate',{body});
       if(!j.ok) throw new Error(j.error||'Failed');
       $('lphOutput').value=j.output||'';
       renderOutputView($('lphOutput').value, $('lphView'));
       $('lphResultMeta').textContent=outputMeta($('lphOutput').value);
       $('lphResultWrap').classList.remove('hidden');
-      setStatus($('lphStatus'),'Done','ok');
+      setStatus($('lphStatus'),'Done — Luraph '+(j.version||version),'ok');
     }catch(e){ setStatus($('lphStatus'),String(e.message||e),'err'); }
   };
 });
@@ -3005,7 +3075,7 @@ function renderHistory(){
       $('deobInput').value = h.input || '';
       $('deobOutput').value = h.output || '';
       renderOutputView(h.output || '', $('deobView'));
-      $('deobResultTitle').textContent = (h.label || h.engine) + ' Deobfuscated!';
+      $('deobResultTitle').textContent = h.title || ((h.label || h.engine) + ' Deobfuscated!');
       $('deobResultMeta').textContent = outputMeta(h.output || '') + (h.ms ? ' · ' + (h.ms/1000).toFixed(2) + 's' : '');
       $('deobResultWrap').classList.remove('hidden');
       $('engineWrap').classList.remove('hidden');
@@ -3186,11 +3256,16 @@ function renderGuideEngines(){
 (function initPlayground(){
   const routes = {
     health: { method:'GET', path:'/health', auth:false, body:null, note:'Public · no auth needed' },
-    engines: { method:'GET', path:'/api/engines', auth:false, body:null, note:'Public · no auth needed' },
-    detect: { method:'POST', path:'/api/detect', auth:true, body:'{\n  "script": "print(\\"hello\\")"\n}', note:'Needs X-API-Key or Discord login' },
-    deob: { method:'POST', path:'/api/deobfuscate', auth:true, body:'{\n  "script": "print(\\"hello\\")",\n  "engine": "auto"\n}', note:'Needs X-API-Key or Discord login' }
+    engines: { method:'GET', path:'/engines', auth:false, body:null, note:'Public · no auth needed' },
+    detect: { method:'POST', path:'/detect', auth:true, body:'{\n  "script": "print(\\"hello\\")"\n}', note:'Needs X-API-Key or Discord login' },
+    deob: { method:'POST', path:'/deobfuscate', auth:true, body:'{\n  "script": "print(\\"hello\\")",\n  "engine": "auto"\n}', note:'Needs X-API-Key or Discord login' },
+    rename: { method:'POST', path:'/rename', auth:true, body:'{\n  "script": "local L_1_=1"\n}', note:'Needs X-API-Key or Discord login' },
+    envlogger: { method:'POST', path:'/envlogger', auth:true, body:'{\n  "script": "print(1)",\n  "notes": false\n}', note:'Needs X-API-Key or Discord login' },
+    obf: { method:'POST', path:'/obfuscate', auth:true, body:'{\n  "script": "print(\\"hi\\")",\n  "version": "14.7"\n}', note:'Needs X-API-Key or Discord login' },
+    fetch: { method:'POST', path:'/fetch', auth:true, body:'{\n  "url": "https://example.com/script.lua"\n}', note:'Needs X-API-Key or Discord login' }
   };
-  const drafts = { detect: routes.detect.body, deob: routes.deob.body };
+  const drafts = {};
+  Object.keys(routes).forEach(k => { drafts[k] = routes[k].body; });
   let cur = 'health', lastText = '', lastPretty = '', lastHeaders = '', showHeaders = false, lastStatus = 0;
   const pathEl = $('pgPath'), keyF = $('pgKeyField'), bodyF = $('pgBodyField'), bodyEl = $('pgBody'), noteEl = $('pgNote'), statusEl = $('pgStatus'), metaEl = $('pgMeta'), outEl = $('pgOut'), sendBtn = $('pgSend');
   if(!pathEl || !sendBtn || !outEl) return;
@@ -3284,7 +3359,7 @@ function renderGuideEngines(){
     const wrap = $('pgHistWrap'), box = $('pgHist'); if(!wrap || !box) return;
     const list = loadPgHist();
     wrap.classList.toggle('hidden', !list.length);
-    const names = { health:'/health', engines:'/engines', detect:'/detect', deob:'/deob' };
+    const names = { health:'/health', engines:'/engines', detect:'/detect', deob:'/deobfuscate', rename:'/rename', envlogger:'/envlogger', obf:'/obfuscate', fetch:'/fetch' };
     box.innerHTML = list.map((h,i)=>'<button type="button" class="pg-hist-chip" data-pgh="' + i + '">' + (names[h.route] || h.route) + ' <em class="' + ((h.status >= 200 && h.status < 300) ? '' : 'err') + '">' + h.status + '</em></button>').join('');
     box.querySelectorAll('[data-pgh]').forEach(b=>{
       b.onclick = () => {
