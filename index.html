@@ -1007,7 +1007,7 @@ body.auth-locked{overflow:hidden}
   <div class="modal-bg" data-close="whatsNew"></div>
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="What's new">
     <div class="modal-head"><h3>What's new</h3><button type="button" class="modal-x" data-close="whatsNew" aria-label="Close">×</button></div>
-    <div class="clog"><span class="clog-ver">v1.8</span><b>Model view</b><p>New model view in the AI tab. Pick GPT-6.3 Astra or Claude Haiku 4.5. Both run through the site, so no key or download is needed.</p></div>
+    <div class="clog"><span class="clog-ver">v1.8</span><b>Model view</b><p>New model view in the AI tab. Pick GPT-6.3 Astra, which runs in your browser (the first reply downloads about 431 MB once), or Claude Haiku 4.5, which runs on the site. No API key is needed.</p></div>
     <div class="clog"><span class="clog-ver">v1.7</span><b>Members only</b><p>New login screen: sign in with Discord to enter the site. AI file limits now depend on your role: member 500 KB, premium 1 MB, owner and admins unlimited.</p></div>
     <div class="clog"><span class="clog-ver">v1.6</span><b>Oblivion AI</b><p>New AI tab: ask questions about Lua, Luau and obfuscation and get answers right on the site. You can also attach text files.</p></div>
     <div class="clog"><span class="clog-ver">v1.5</span><b>Profile, feedback &amp; logos</b><p>New Profile tab, public Feedback page in the menu with 1–5 star ratings, and logos for the remaining engines.</p></div>
@@ -1769,7 +1769,7 @@ local v1 = string.byte</pre></div>
   <section class="page" id="page-ai">
     <span class="eyebrow"><i></i> Assistant</span>
     <h2>Oblivion AI</h2>
-    <p class="sub">Ask anything about Lua, Luau, obfuscation or the site. Pick GPT-6.3 Astra or Claude Haiku 4.5. Both run through this site.</p>
+    <p class="sub">Ask anything about Lua, Luau, obfuscation or the site. Pick GPT-6.3 Astra (runs in your browser) or Claude Haiku 4.5 (runs on the site).</p>
     <div class="panel ai-wrap" id="aiWrap">
       <div class="ai-modelbar">
         <span class="ai-modelbar-lbl">Model</span>
@@ -1789,7 +1789,7 @@ local v1 = string.byte</pre></div>
           <button type="button" class="btn btn-sm" id="aiModelsClose">Back to chat</button>
         </div>
         <div class="ai-models-list" id="aiModelsList" role="radiogroup" aria-label="Choose a model"></div>
-        <div class="ai-models-foot" id="aiModelsFoot">Both models run on the Oblivion server. No API key or download is needed. Your file limit stays the same.</div>
+        <div class="ai-models-foot" id="aiModelsFoot">GPT-6.3 Astra runs on your device. The first reply downloads about 431 MB once from HuggingFace and jsDelivr. Claude Haiku 4.5 runs on the Oblivion server with no download. No API key is needed. Your file limit stays the same.</div>
       </div>
       <div class="ai-chat" id="aiChat">
         <div class="ai-empty" id="aiEmpty">Start a conversation. Type your question below.</div>
@@ -2293,10 +2293,10 @@ function setFbRating(n){
     if(n >= 1024) return Math.round(n / 1024) + ' KB';
     return n + ' B';
   }
-  /* Model view: both models run through /api/ai on this site. */
+  /* Model view: GPT-6.3 Astra runs in this browser. Claude Haiku 4.5 runs through /api/ai on this site. */
   const MODELS = [
-    { id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra', tag: 'Light', badge: 'Default', icon: '✦', desc: 'Fast answers for Lua, Luau, obfuscation and everyday questions.' },
-    { id: 'claude-haiku-4.5', name: 'Claude Haiku 4.5', tag: '', badge: '', icon: '◆', desc: 'Fast, precise answers for code questions and larger files.' },
+    { id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra', tag: 'Local', badge: 'Default', icon: '✦', local: true, desc: 'Runs in your browser. The first reply downloads about 431 MB once; after that it works offline.' },
+    { id: 'claude-haiku-4.5', name: 'Claude Haiku 4.5', tag: 'Cloud', badge: '', icon: '◆', desc: 'Runs on the Oblivion server. No download and no setup.' },
   ];
   const MODEL_KEY = 'oblivion_ai_model';
   const modelBtn = $('aiModelBtn'), modelsBox = $('aiModels'), modelsList = $('aiModelsList'), modelsClose = $('aiModelsClose'), wrap = $('aiWrap');
@@ -2375,6 +2375,71 @@ function setFbRating(n){
     filenameFocus();
   }
   function filenameFocus(){ try{ input.focus(); }catch(_){} }
+  /* GPT-6.3 Astra: local model file, loaded only when it is used. */
+  let astraScript = null, astraEngine = null, astraPending = null, astraStream = '';
+  function loadAstra(){
+    if(window.HearthLocalAI) return Promise.resolve(window.HearthLocalAI);
+    if(!astraScript){
+      astraScript = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = '/astra-local.js';
+        s.onload = () => window.HearthLocalAI ? resolve(window.HearthLocalAI) : reject(new Error('The local model could not load.'));
+        s.onerror = () => { astraScript = null; reject(new Error('The local model could not load. Check your connection.')); };
+        document.head.appendChild(s);
+      });
+    }
+    return astraScript;
+  }
+  function astraStatus(s){
+    const p = (astraPending && astraPending.row.isConnected) ? astraPending : null;
+    if(!p) astraPending = null;
+    if(s.phase === 'loading' || s.phase === 'idle'){
+      astraStream = '';
+      const pct = (typeof s.progress === 'number' && s.progress > 0) ? ' ' + Math.round(s.progress * 100) + '%' : '';
+      const msg = (s.message || 'Loading GPT-6.3 Astra…') + pct;
+      if(p){ p.bub.classList.add('typing'); p.body.textContent = msg; }
+      if(st) setStatus(st, msg, 'live');
+    } else if(s.phase === 'error'){
+      if(st) setStatus(st, s.message || 'The local model failed.', 'err');
+    } else if(s.phase === 'ready'){
+      if(p && !astraStream){ p.bub.classList.add('typing'); p.body.textContent = 'Thinking…'; }
+      if(st && p) setStatus(st, 'GPT-6.3 Astra is thinking…', 'live');
+    }
+  }
+  async function askAstra(q, files, pending){
+    const api = await loadAstra();
+    if(!astraEngine){
+      const support = await api.checkSupport();
+      if(!support.ok) throw new Error(support.reason || 'This browser cannot run the local model. Use Claude Haiku 4.5 instead.');
+      astraEngine = api.createLocalAI({ onStatus: astraStatus });
+    }
+    const msgs = history.slice(-8).map(m => ({ role: m.role, content: m.content }));
+    if(files.length && msgs.length){
+      let budget = 5000;
+      const blocks = files.map(f => {
+        const head = '[Attached file: ' + f.name + ']\n';
+        let text = f.text, note = '';
+        if(text.length > budget){ text = text.slice(0, Math.max(0, budget)); note = '\n[... file shortened to fit the local model ...]'; }
+        budget = Math.max(0, budget - head.length - text.length);
+        return head + text + note;
+      });
+      msgs[msgs.length - 1] = { role: 'user', content: blocks.join('\n\n') + '\n\n' + q };
+    }
+    astraPending = pending; astraStream = '';
+    const out = await astraEngine.generate(msgs, {
+      responseLength: 'standard',
+      onToken: delta => {
+        if(!delta) return;
+        astraStream += delta;
+        if(pending){
+          pending.bub.classList.remove('typing');
+          pending.body.textContent = astraStream;
+          chat.scrollTop = chat.scrollHeight;
+        }
+      },
+    });
+    return String(out || astraStream || '').trim();
+  }
   async function ask(text){
     if(busy) return;
     let q = String(text || '').trim();
@@ -2390,19 +2455,25 @@ function setFbRating(n){
     history.push({ role: 'user', content: marker + q });
     trimHistory();
     input.value = ''; attached = []; renderFiles();
-    const pending = addMsg('assistant', 'Thinking…', model.name);
+    const pending = addMsg('assistant', model.local ? 'Loading ' + model.name + '…' : 'Thinking…', model.name);
     pending.bub.classList.add('typing');
-    if(st) setStatus(st, model.name + ' is thinking…', 'live');
+    if(st) setStatus(st, model.local ? 'Loading ' + model.name + '…' : model.name + ' is thinking…', 'live');
     try{
-      const r = await fetch('/api/ai', {
-        method: 'POST',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, session ? { 'X-Session-Token': session } : {}),
-        body: JSON.stringify({ messages: history.slice(-16), files: files.map(f => ({ name: f.name, content: f.text })), model: model.id }),
-      });
-      let j = null; try { j = await r.json(); } catch(_){}
-      if(!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'The AI did not answer. Try again.');
-      const reply = String(j.reply || '').trim();
-      if(!reply) throw new Error('The AI sent an empty answer. Try again.');
+      let reply = '';
+      if(model.local){
+        reply = await askAstra(q, files, pending);
+        if(!reply) throw new Error('The local model sent an empty answer. Try again.');
+      } else {
+        const r = await fetch('/api/ai', {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, session ? { 'X-Session-Token': session } : {}),
+          body: JSON.stringify({ messages: history.slice(-16), files: files.map(f => ({ name: f.name, content: f.text })), model: model.id }),
+        });
+        let j = null; try { j = await r.json(); } catch(_){}
+        if(!r.ok || !j || !j.ok) throw new Error((j && j.error) || 'The AI did not answer. Try again.');
+        reply = String(j.reply || '').trim();
+        if(!reply) throw new Error('The AI sent an empty answer. Try again.');
+      }
       pending.bub.classList.remove('typing');
       pending.body.textContent = reply;
       history.push({ role: 'assistant', content: reply });
@@ -2415,6 +2486,7 @@ function setFbRating(n){
       if(st) setStatus(st, String((e && e.message) || e), 'err');
       toast('AI request failed', 'err');
     }finally{
+      astraPending = null;
       busy = false; send.disabled = false; input.focus();
     }
   }
