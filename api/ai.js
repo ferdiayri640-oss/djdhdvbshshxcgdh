@@ -194,10 +194,12 @@ export default async function handler(req) {
     return json({ ok: false, error: 'Too many messages. Wait a few minutes and try again.' }, 429)
   }
 
+  // Login is optional: guests use the member limit. A valid session can raise the file limit.
   const user = await fetchSessionUser(req)
-  if (user === null) return json({ ok: false, error: 'Login with Discord to use Oblivion AI.' }, 401)
-  if (user === undefined) return json({ ok: false, error: 'Could not check your login. Try again in a moment.' }, 503)
-  const role = roleInfo(user)
+  if (user === undefined) console.error('AI login check failed; using guest limit')
+  const role = user && typeof user === 'object'
+    ? roleInfo(user)
+    : { role: 'member', unlimited: false, maxBytes: MEMBER_MAX_FILE_BYTES }
 
   let body = null
   try { body = await req.json() } catch (_) { body = null }
