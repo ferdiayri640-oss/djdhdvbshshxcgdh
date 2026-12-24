@@ -16,6 +16,13 @@ function patch(from, to, label) {
 // API calls go to the deployed website.
 patch(`const API_BASE = '';`, `const API_BASE = '${SITE_URL}';`, 'API_BASE')
 
+// The private app uses the website key, so it needs no Discord login.
+patch(
+  `const WEBSITE_KEY = ''; // Website requests authenticate with the Discord session, never a public API key.`,
+  `const WEBSITE_KEY = 'oblv_657ce76f053a722cc62288b0f48c2824'; // app build: website key is built in`,
+  'WEBSITE_KEY'
+)
+
 // The browser AI engine script lives on the website.
 patch(`s.src = '/astra-local.js';`, `s.src = API_BASE + '/astra-local.js';`, 'astra script')
 
