@@ -55,9 +55,12 @@ function replyFrom(data) {
   return '';
 }
 
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
 // Send a chat to the model's own provider. The model name goes to the provider unchanged,
 // so each model card on the website really uses that model.
-export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs = 24000 }) {
+// Merkium sometimes answers 404/5xx when a worker is busy; a short retry fixes that.
+export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs = 90000 }) {
   const entry = EXTERNAL_MODELS[model];
   if (!entry) throw providerError('Unknown model.', 400);
 
@@ -70,43 +73,68 @@ export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs
     .map(m => ({ role: m.role, content: m.content }));
   if (!chat.length) throw providerError('No message.', 400);
 
-  let response;
-  try {
-    response = await fetch(entry.provider.url, {
-      method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + key,
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...chat],
-        max_tokens: maxTokens,
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    console.error('External AI request failed', model, error && error.message);
-    throw providerError('The AI service did not answer. Try again in a moment.', 504);
-  }
-
-  if (response.status === 429) throw providerError('Too many requests. Try again in a minute.', 429);
-  if (response.status === 401 || response.status === 403) {
-    console.error('External AI key rejected', model, response.status);
-    throw providerError('This model is not set up on the server yet.', 503);
-  }
-  if (!response.ok) {
-    console.error('External AI error', model, response.status);
-    throw providerError('The AI service did not answer. Try again in a moment.', response.status === 503 ? 503 : 502);
-  }
-
+  const body = JSON.stringify({
+    model,
+    messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...chat],
+    max_tokens: maxTokens,
+  });
+  const deadline = Date.now() + timeoutMs;
   let data = null;
-  try { data = await response.json(); } catch (_) { data = null; }
-  const reply = replyFrom(data);
-  if (!reply) {
-    console.error('External AI returned no text', model);
-    throw providerError('The AI service sent an empty answer. Try again.', 502);
+  let ok = false;
+  let lastStatus = 0;
+  let timedOut = false;
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const remaining = deadline - Date.now();
+    if (remaining < 3000) break;
+    let response;
+    try {
+      response = await fetch(entry.provider.url, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + key,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body,
+        signal: AbortSignal.timeout(remaining),
+      });
+    } catch (error) {
+      const name = String((error && error.name) || '');
+      timedOut = name === 'TimeoutError' || name === 'AbortError';
+      console.error('External AI request failed', model, attempt, name || (error && error.message));
+      await sleep(600 * attempt);
+      continue;
+    }
+
+    lastStatus = response.status;
+    if (response.ok) {
+      try { data = await response.json(); } catch (_) { data = null; }
+      if (replyFrom(data)) { ok = true; break; }
+      console.error('External AI returned no text', model, attempt);
+      data = null;
+      await sleep(500 * attempt);
+      continue;
+    }
+
+    if (response.status === 429) throw providerError('Too many requests. Try again in a minute.', 429);
+    if (response.status === 401 || response.status === 403) {
+      console.error('External AI key rejected', model, response.status);
+      throw providerError('This model is not set up on the server yet.', 503);
+    }
+    if (response.status === 400 || response.status === 413) {
+      console.error('External AI rejected request', model, response.status);
+      throw providerError('The AI model rejected the request. Try again or send shorter files.', 400);
+    }
+    // 404/5xx: the provider worker may be busy. Try again.
+    console.error('External AI error', model, response.status, 'attempt', attempt);
+    await sleep(600 * attempt);
   }
-  return { reply, upstreamModel: (data && data.model) || model };
+
+  if (!ok) {
+    if (timedOut) throw providerError('The AI service did not answer. Try again in a moment.', 504);
+    throw providerError('The AI service did not answer. Try again in a moment.', lastStatus >= 500 || lastStatus === 404 ? 502 : (lastStatus || 502));
+  }
+
+  return { reply: replyFrom(data), upstreamModel: (data && data.model) || model };
 }
