@@ -6,6 +6,17 @@ export const config = { runtime: 'edge' }
 
 const UPSTREAM = process.env.AI_UPSTREAM_URL || 'https://turborouter.net/v1/chat/completions'
 const MODEL = process.env.AI_MODEL || 'claude-haiku-4-5'
+// Models shown in the site's model view. Both use the server-side TurboRouter key.
+const MODELS = [
+  { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra', upstream: process.env.AI_MODEL_ASTRA || MODEL },
+  { id: 'claude-haiku-4.5', label: 'Claude Haiku 4.5', upstream: MODEL },
+]
+const DEFAULT_MODEL = MODELS[0]
+function pickModel(raw) {
+  const key = String(raw || '').trim().toLowerCase()
+  if (!key) return DEFAULT_MODEL
+  return MODELS.find(m => m.id.toLowerCase() === key || m.label.toLowerCase() === key) || DEFAULT_MODEL
+}
 const MAX_MESSAGES = 20
 const MAX_CHARS = 30000
 const MAX_TOTAL_CHARS = 36000
@@ -182,7 +193,12 @@ export default async function handler(req) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204 })
 
   if (req.method === 'GET') {
-    return json({ ok: true, configured: !!getKey(), model: MODEL })
+    return json({
+      ok: true,
+      configured: !!getKey(),
+      model: MODEL,
+      models: MODELS.map(m => ({ id: m.id, label: m.label })),
+    })
   }
 
   if (req.method !== 'POST') return json({ ok: false, error: 'Method not allowed.' }, 405)
@@ -203,6 +219,7 @@ export default async function handler(req) {
 
   let body = null
   try { body = await req.json() } catch (_) { body = null }
+  const model = pickModel(body && body.model)
   const parsedFiles = parseFiles(body && body.files, role.maxBytes)
   if (parsedFiles.error) return json({ ok: false, error: parsedFiles.error }, 413)
   let messages = cleanMessages(body && body.messages)
@@ -221,7 +238,7 @@ export default async function handler(req) {
         Accept: 'application/json',
       },
       body: JSON.stringify({
-        model: MODEL,
+        model: model.upstream,
         messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
         max_tokens: MAX_TOKENS,
       }),
@@ -258,5 +275,5 @@ export default async function handler(req) {
     return json({ ok: false, error: 'The AI service sent an empty answer. Try again.' }, 502)
   }
 
-  return json({ ok: true, reply, model: data.model || MODEL })
+  return json({ ok: true, reply, model: model.label, modelId: model.id, upstreamModel: data.model || model.upstream })
 }
