@@ -893,6 +893,7 @@ body.auth-locked{overflow:hidden}
 .gate-checks b{color:#6ee7b7;font-weight:700}
 .gate-note{font-size:.76rem;line-height:1.55;color:var(--muted2)}
 .gate-status{min-height:18px;margin-top:12px;font-size:.78rem;color:var(--muted)}
+.gate-status.warn{color:#fbbf24}
 .gate-foot{position:relative;z-index:1;font-size:.74rem;color:var(--muted2);letter-spacing:.04em}
 @media(max-width:520px){.gate-card{padding:28px 20px 22px;border-radius:22px}.gate-checks{grid-template-columns:1fr}.gate{padding:16px}}
 @media(prefers-reduced-motion:reduce){.gate-bg i,.gate-pulse,.gate-card{animation:none}}
@@ -1979,7 +1980,7 @@ function updateAiLimitNote(){
 function setGate(locked, msg){
   document.body.classList.toggle('auth-locked', !!locked);
   const gs = $('gateStatus');
-  if(gs) gs.textContent = locked ? (msg || '') : '';
+  if(gs){ gs.textContent = locked ? (msg || '') : ''; gs.className = 'gate-status' + (locked && msg ? ' warn' : ''); }
 }
 function startDiscordLogin(){
   try{ sessionStorage.setItem('oblivion_after_login', location.hash || ''); }catch(_){}
@@ -2019,39 +2020,89 @@ $('btnLogout').onclick = async ()=>{
   session=''; localStorage.removeItem('oblivion_session'); user=null; applyUser();
 };
 
+function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+async function checkSessionOnce(){
+  try{
+    const headers = Object.assign({'Content-Type':'application/json','X-API-Key': WEBSITE_KEY}, session ? {'X-Session-Token': session} : {});
+    const r = await fetch(apiUrl('/api/auth/me'), { headers });
+    let j = null;
+    try{ j = await r.json(); }catch(_){}
+    return { status: r.status, json: j };
+  }catch(_){ return { status: 0, json: null }; }
+}
+function restoreAfterLogin(){
+  try{
+    const want = sessionStorage.getItem('oblivion_after_login');
+    if(want){ sessionStorage.removeItem('oblivion_after_login'); const t = String(want).replace(/^#/, ''); if(t && $('page-'+t)) showTab(t, false); }
+  }catch(_){}
+}
+function retrySession(delay, tries){
+  if(user || !session) return;
+  setTimeout(async ()=>{
+    if(user || !session) return;
+    const res = await checkSessionOnce();
+    if(res.json && res.json.ok){ user = res.json.user; freeLuraph = !!res.json.freeLuraph; applyUser(); restoreAfterLogin(); return; }
+    if(res.status === 401 || res.status === 403){ session=''; localStorage.removeItem('oblivion_session'); setGate(true, 'Login expired. Sign in again.'); return; }
+    if(tries > 1) retrySession(Math.min(Math.round(delay * 1.4), 8000), tries - 1);
+    else if(!user) setGate(true, 'The login server is still not answering. Your login is saved — reload the page in a moment.');
+  }, delay);
+}
 async function bootAuth(){
   const params = new URLSearchParams(location.search);
-  if(params.get('session')){
+  let gateMsg = '';
+  if(params.get('error')){
+    const err = params.get('error');
+    gateMsg = 'Discord login was cancelled or failed (' + err + '). Try again.';
+    history.replaceState(null,'', location.pathname + location.hash);
+  } else if(params.get('session')){
     session = params.get('session');
     localStorage.setItem('oblivion_session', session);
     history.replaceState(null,'', location.pathname + location.hash);
   } else if(params.get('code') && params.get('state')){
     // Discord sent the browser back to the page root with ?code=...&state=... .
     // Hand the code to the bot callback, which answers with ?session=... or JSON.
-    try{
-      const r = await fetch(apiUrl('/api/auth/callback?code='+encodeURIComponent(params.get('code'))+'&state='+encodeURIComponent(params.get('state'))));
-      let s = '';
-      try{ s = new URL(r.url, location.href).searchParams.get('session') || ''; }catch(_){}
-      if(!s){ try{ const j = await r.json(); s = j.session || j.token || ''; }catch(_){} }
-      if(s){ session = s; localStorage.setItem('oblivion_session', s); }
-    }catch(_){}
+    const cbUrl = apiUrl('/api/auth/callback?code='+encodeURIComponent(params.get('code'))+'&state='+encodeURIComponent(params.get('state')));
+    for(let i=0; i<3; i++){
+      try{
+        const r = await fetch(cbUrl);
+        const raw = await r.text();
+        let j = null; try{ j = JSON.parse(raw); }catch(_){}
+        let s = '';
+        try{ s = new URL(r.url, location.href).searchParams.get('session') || ''; }catch(_){}
+        if(!s && j) s = j.session || j.token || '';
+        if(s){ session = s; localStorage.setItem('oblivion_session', s); gateMsg = ''; break; }
+        if(r.status === 401 || r.status === 403){
+          gateMsg = 'Discord login failed: ' + ((j && j.error) || 'try again.');
+          break;
+        }
+        gateMsg = 'The login server is not answering. Your login is saved — retrying…';
+      }catch(_){ gateMsg = 'The login server is not answering. Your login is saved — retrying…'; }
+      if(i < 2) await sleep(1500);
+    }
     history.replaceState(null,'', location.pathname + location.hash);
   }
-  try{
-    if(session){
-      const j = await api('/api/auth/me');
-      if(j.ok){
-        user=j.user; freeLuraph=!!j.freeLuraph;
-        try{
-          const want = sessionStorage.getItem('oblivion_after_login');
-          if(want){ sessionStorage.removeItem('oblivion_after_login'); const t = String(want).replace(/^#/, ''); if(t && $('page-'+t)) showTab(t, false); }
-        }catch(_){}
+  let transient = false;
+  if(session){
+    for(let i=0; i<4; i++){
+      const res = await checkSessionOnce();
+      if(res.json && res.json.ok){ user = res.json.user; freeLuraph = !!res.json.freeLuraph; break; }
+      if(res.status === 401 || res.status === 403){
+        session=''; localStorage.removeItem('oblivion_session');
+        if(!gateMsg) gateMsg = (res.json && res.json.error) ? ('Login failed: ' + res.json.error + '. Sign in again.') : 'Login expired. Sign in again.';
+        break;
       }
-      else { session=''; localStorage.removeItem('oblivion_session'); }
+      transient = true;
+      if(i < 3) await sleep(1500);
     }
-  }catch(_){ session=''; }
+  }
   applyUser();
-  if(!user && session === ''){ setGate(true, ''); }
+  if(user){ restoreAfterLogin(); return; }
+  if(transient && session){
+    setGate(true, gateMsg || 'The login server is not answering. Your login is saved — retrying…');
+    retrySession(2000, 12);
+  } else {
+    setGate(true, gateMsg);
+  }
 }
 
 function updateLphGate(){
