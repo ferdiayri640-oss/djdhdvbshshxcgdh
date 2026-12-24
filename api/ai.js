@@ -28,7 +28,7 @@ const EXTERNAL_MAX_TOKENS = 2048
 const RATE_LIMIT = 40
 const RATE_WINDOW_MS = 10 * 60 * 1000
 const UPSTREAM_TIMEOUT_MS = 25000
-const EXTERNAL_TIMEOUT_MS = 24000
+const EXTERNAL_TIMEOUT_MS = 90000
 const BOT_URL = process.env.BOT_URL || 'http://fr2.plugged.host:30194'
 const OWNER_ID = '1521702458202525736'
 const MAX_FILES = 5
@@ -241,22 +241,37 @@ export default async function handler(req) {
   messages = attachFiles(messages, parsedFiles.files, model.kind === 'external' ? EXTERNAL_CHAR_BUDGET : MODEL_CHAR_BUDGET)
 
   if (model.kind === 'external' || isExternalModel(model.id)) {
-    try {
-      const out = await askExternal({
-        model: model.upstream,
-        messages,
-        maxTokens: EXTERNAL_MAX_TOKENS,
-        timeoutMs: EXTERNAL_TIMEOUT_MS,
-      })
-      return json({ ok: true, reply: out.reply, model: model.label, modelId: model.id, upstreamModel: out.upstreamModel })
-    } catch (error) {
-      const status = (error && error.status) || 502
-      console.error('AI external request failed', model.id, error && error.message)
-      return json({
-        ok: false,
-        error: (error && error.message) || 'The AI service did not answer. Try again in a moment.',
-      }, status)
-    }
+    // Charon models can think for 30+ seconds. Send the first byte at once so the edge
+    // runtime keeps the request open (it allows streaming for up to 300 seconds).
+    const encoder = new TextEncoder()
+    const stream = new ReadableStream({
+      async start(controller) {
+        controller.enqueue(encoder.encode(' '))
+        let payload
+        try {
+          const out = await askExternal({
+            model: model.upstream,
+            messages,
+            maxTokens: EXTERNAL_MAX_TOKENS,
+            timeoutMs: EXTERNAL_TIMEOUT_MS,
+          })
+          payload = { ok: true, reply: out.reply, model: model.label, modelId: model.id, upstreamModel: out.upstreamModel }
+        } catch (error) {
+          console.error('AI external request failed', model.id, error && error.message)
+          payload = {
+            ok: false,
+            error: (error && error.message) || 'The AI service did not answer. Try again in a moment.',
+            code: (error && error.status) || 502,
+          }
+        }
+        controller.enqueue(encoder.encode(JSON.stringify(payload)))
+        controller.close()
+      },
+    })
+    return new Response(stream, {
+      status: 200,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+    })
   }
 
   const key = getKey()
