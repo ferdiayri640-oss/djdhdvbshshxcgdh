@@ -40,10 +40,33 @@ jobs:
           yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Cache offline model files
+        uses: actions/cache@v4
+        with:
+          path: app/www/model
+          key: smollm2-360m-q4-t432-v1
+
+      - name: Download offline model files (SmolLM2 360M, about 430 MB)
+        run: |
+          RT_DIR=www/model/offline/runtime
+          MODEL_DIR=www/model/offline/models/HuggingFaceTB/SmolLM2-360M-Instruct
+          mkdir -p "$RT_DIR" "$MODEL_DIR/onnx"
+          RT="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist"
+          for f in ort-wasm-simd-threaded.asyncify.mjs ort-wasm-simd-threaded.asyncify.wasm ort-wasm-simd-threaded.mjs ort-wasm-simd-threaded.wasm; do
+            [ -s "$RT_DIR/$f" ] || curl -fL --retry 5 --retry-delay 3 -o "$RT_DIR/$f" "$RT/$f"
+          done
+          HF="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct/resolve/6849e9f43f1a64e4604f0ef9d23adc8af4b4508f"
+          for f in config.json generation_config.json tokenizer.json tokenizer_config.json; do
+            [ -s "$MODEL_DIR/$f" ] || curl -fL --retry 5 --retry-delay 3 -o "$MODEL_DIR/$f" "$HF/$f"
+          done
+          [ -s "$MODEL_DIR/onnx/model_q4.onnx" ] || curl -fL --retry 5 --retry-delay 3 -o "$MODEL_DIR/onnx/model_q4.onnx" "$HF/onnx/model_q4.onnx"
+          test "$(stat -c%s "$MODEL_DIR/onnx/model_q4.onnx")" = "387943246"
+          du -sh www/model
+
       - name: Install npm packages
         run: npm install --no-audit --no-fund
 
-      - name: Add Android platform and sync web app
+      - name: Add Android platform and sync web app (includes the model)
         run: |
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
@@ -59,11 +82,13 @@ jobs:
         with:
           name: oblivion-ai-debug-apk
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          compression-level: 0
 
       - name: Publish APK to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk oblivion-ai.apk
-          gh release view app-apk > /dev/null 2>&1 || gh release create app-apk --title "Oblivion AI APK" --notes "Debug APK built from /app by GitHub Actions. Download oblivion-ai.apk below." --latest=false
+          ls -lh oblivion-ai.apk
+          gh release view app-apk > /dev/null 2>&1 || gh release create app-apk --title "Oblivion AI APK" --notes "Offline APK built from /app by GitHub Actions. The SmolLM2 360M model is included. Download oblivion-ai.apk below." --latest=false
           gh release upload app-apk oblivion-ai.apk --clobber
