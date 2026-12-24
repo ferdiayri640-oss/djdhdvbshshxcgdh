@@ -7,8 +7,8 @@ export const config = { runtime: 'edge' }
 const UPSTREAM = process.env.AI_UPSTREAM_URL || 'https://turborouter.net/v1/chat/completions'
 const MODEL = process.env.AI_MODEL || 'claude-haiku-4-5'
 const MAX_MESSAGES = 20
-const MAX_CHARS = 4000
-const MAX_TOTAL_CHARS = 16000
+const MAX_CHARS = 30000
+const MAX_TOTAL_CHARS = 36000
 const MAX_TOKENS = 900
 const RATE_LIMIT = 40
 const RATE_WINDOW_MS = 10 * 60 * 1000
@@ -99,7 +99,7 @@ export default async function handler(req) {
   let body = null
   try { body = await req.json() } catch (_) { body = null }
   const messages = cleanMessages(body && body.messages)
-  if (!messages) return json({ ok: false, error: 'Send a message with 1 to 4000 characters.' }, 400)
+  if (!messages) return json({ ok: false, error: 'Send a message with up to 30000 characters.' }, 400)
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), UPSTREAM_TIMEOUT_MS)
