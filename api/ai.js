@@ -6,9 +6,8 @@ export const config = { runtime: 'edge' }
 
 const UPSTREAM = process.env.AI_UPSTREAM_URL || 'https://turborouter.net/v1/chat/completions'
 const MODEL = process.env.AI_MODEL || 'claude-haiku-4-5'
-// Models shown in the site's model view. Both use the server-side TurboRouter key.
+// Server-side models. GPT-6.3 Astra runs in the browser (astra-local.js) and does not use this endpoint.
 const MODELS = [
-  { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra', upstream: process.env.AI_MODEL_ASTRA || MODEL },
   { id: 'claude-haiku-4.5', label: 'Claude Haiku 4.5', upstream: MODEL },
 ]
 const DEFAULT_MODEL = MODELS[0]
