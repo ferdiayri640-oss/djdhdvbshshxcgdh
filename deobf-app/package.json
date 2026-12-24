@@ -1,0 +1,18 @@
+{
+  "name": "oblivion-deobfuscator-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Oblivion Deobfuscator — Android app",
+  "scripts": {
+    "build:www": "node prepare.mjs",
+    "sync": "cap sync android",
+    "apk": "node prepare.mjs && cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}
