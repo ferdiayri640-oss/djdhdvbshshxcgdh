@@ -33,7 +33,7 @@ function cleanDeobfuscatedOutput(text) {
 }
 
 function isDeobfuscatePath(path) {
-  return /^\/api\/(?:deobfuscate|deobfuscators?|minify|minified)\/?$/i.test(path || '')
+  return /^(?:\/api)?\/(?:deobfuscate|deobfuscators?|minify|minified)\/?$/i.test(path || '')
 }
 
 function cleanJsonResponse(path, bodyText) {
