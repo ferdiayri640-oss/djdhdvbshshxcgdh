@@ -1,7 +1,4 @@
-// Oblivion AI app config. The Haiku key is stored here on purpose (per project decision).
+// Oblivion AI app config. The open-source model (SmolLM2 360M) is bundled inside the app and runs offline.
 window.OBLIVION_AI_CONFIG = {
-  apiBase: 'https://turborouter.net/v1',
-  apiKey: "sk-3vxOAQPRvZQdVNABqZPaS5iKcGTVMqAveBZco7EV6tDnWXsf",
-  model: 'claude-haiku-4-5',
-  modelLabel: 'Claude Haiku 4.5',
+  modelLabel: 'SmolLM2 360M',
 };
