@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#05060a"/>
+  <title>Oblivion AI</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button type="button" class="icon-btn" id="btnMenu" aria-label="Open chats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">O</span>
+        <div class="brand-text">
+          <h1>Oblivion AI</h1>
+          <span id="modelLine">Claude Haiku 4.5 · Cloud</span>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="btnNew" aria-label="New chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </header>
+
+    <main class="chat" id="messages" aria-live="polite"></main>
+
+    <div class="status hidden" id="status" role="status"></div>
+
+    <footer class="composer">
+      <div class="attachments hidden" id="attachments"></div>
+      <div class="composer-row">
+        <button type="button" class="icon-btn attach" id="btnAttach" aria-label="Attach files">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m20.5 11.5-8.9 8.9a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg>
+        </button>
+        <input type="file" id="fileInput" multiple class="hidden"/>
+        <textarea id="input" rows="1" placeholder="Ask about Lua, Luau, obfuscation…" autocomplete="off" spellcheck="false"></textarea>
+        <button type="button" class="send-btn" id="btnSend">Send</button>
+      </div>
+      <p class="composer-note">Text files: any size, no limit · Answers by Claude Haiku 4.5</p>
+    </footer>
+  </div>
+
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-bg" id="drawerBg"></div>
+    <aside class="drawer-panel" aria-label="Chats">
+      <div class="drawer-head">
+        <h2>Chats</h2>
+        <button type="button" class="icon-btn" id="btnDrawerClose" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <button type="button" class="drawer-new" id="btnNewChat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        New chat
+      </button>
+      <div class="chat-list" id="chatList"></div>
+    </aside>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
