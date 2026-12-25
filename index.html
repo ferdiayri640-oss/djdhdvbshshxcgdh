@@ -929,6 +929,31 @@ body.auth-locked{overflow:hidden}
 .gate-foot{position:relative;z-index:1;font-size:.74rem;color:var(--muted2);letter-spacing:.04em}
 @media(max-width:520px){.gate-card{padding:28px 20px 22px;border-radius:22px}.gate-checks{grid-template-columns:1fr}.gate{padding:16px}}
 @media(prefers-reduced-motion:reduce){.gate-bg i,.gate-pulse,.gate-card{animation:none}}
+/* batch deobfuscator */
+.batch-engine{appearance:none;border:1px solid var(--border);background:#0d0e14;color:var(--text);font:600 .8rem var(--font);padding:9px 12px;border-radius:11px;outline:none;cursor:pointer;max-width:230px}
+.batch-engine:focus{border-color:rgba(109,155,255,.5);box-shadow:0 0 0 3px rgba(109,155,255,.12)}
+.batch-progress{display:flex;align-items:center;gap:12px;margin-top:14px}
+.batch-bar{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);overflow:hidden}
+.batch-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6d9bff,#a78bfa);transition:width .25s ease}
+#batchSummary{font:600 .72rem var(--mono);color:var(--muted);white-space:nowrap}
+.batch-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.batch-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.03)}
+.batch-item.running{border-color:rgba(109,155,255,.45);background:rgba(109,155,255,.07)}
+.batch-item.done{border-color:rgba(52,211,153,.35)}
+.batch-item.error{border-color:rgba(251,113,133,.4)}
+.batch-ico{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.05);font-size:.8rem}
+.batch-item.running .batch-ico{animation:batchSpin 1.1s linear infinite}
+@keyframes batchSpin{to{transform:rotate(360deg)}}
+.batch-info{min-width:0;flex:1}
+.batch-name{display:block;font-weight:600;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.batch-meta{display:block;font-size:.72rem;color:var(--muted2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.batch-meta.ok{color:#6ee7b7}
+.batch-meta.err{color:#fda4af}
+.batch-btns{display:flex;gap:6px;flex:none}
+.batch-btns .mini-btn{appearance:none;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--muted);font:600 .66rem var(--font);padding:5px 9px;border-radius:7px;cursor:pointer}
+.batch-btns .mini-btn:hover{color:var(--text);border-color:rgba(109,155,255,.4);background:rgba(109,155,255,.12)}
+.batch-empty{margin:0;padding:16px;border:1px dashed var(--border);border-radius:12px;color:var(--muted2);font-size:.8rem;text-align:center}
+@media(max-width:640px){.batch-item{flex-wrap:wrap}.batch-btns{width:100%;justify-content:flex-end}}
 </style>
 </head>
 <body>
@@ -966,6 +991,7 @@ body.auth-locked{overflow:hidden}
     <button type="button" class="navi" data-tab="profile">Profile</button>
     <button type="button" class="navi" data-tab="guide">Guide</button>
     <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
+    <button type="button" class="navi" data-tab="batch">Batch</button>
     <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
     <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
     <button type="button" class="navi" data-tab="ai">AI</button>
@@ -995,7 +1021,7 @@ body.auth-locked{overflow:hidden}
     <div class="modal-head"><h3>Keyboard shortcuts</h3><button type="button" class="modal-x" data-close="shortcutsModal" aria-label="Close">×</button></div>
     <div class="keyrow"><span>Open quick search</span><kbd>Ctrl K</kbd></div>
     <div class="keyrow"><span>Detect in the editor</span><kbd>Ctrl Enter</kbd></div>
-    <div class="keyrow"><span>Switch pages</span><kbd>Alt 1 – 7</kbd></div>
+    <div class="keyrow"><span>Switch pages</span><kbd>Alt 1 – 8</kbd></div>
     <div class="keyrow"><span>Focus engine search</span><kbd>/</kbd></div>
     <div class="keyrow"><span>Send playground request</span><kbd>Ctrl Enter</kbd></div>
     <div class="keyrow"><span>Find in output</span><kbd>Ctrl F</kbd></div>
@@ -1007,6 +1033,8 @@ body.auth-locked{overflow:hidden}
   <div class="modal-bg" data-close="whatsNew"></div>
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="What's new">
     <div class="modal-head"><h3>What's new</h3><button type="button" class="modal-x" data-close="whatsNew" aria-label="Close">×</button></div>
+    <div class="clog"><span class="clog-ver">v2.0</span><b>Batch update</b><p>New Batch page: drop up to 25 scripts at once, let Oblivion detect each protector or pick one engine, then download every result as one ZIP. You can copy all outputs, retry failed files, or open any result in the deobfuscator. New shortcut Alt 8, command palette entry and announcement bar.</p></div>
+    <div class="clog"><span class="clog-ver">v1.10</span><b>Free AI models and steady logins</b><p>Oblivion AI lists free models with no daily limit: Nemotron 3.5 Lightning, Kilo Auto and Solar Mini 4.5. Website logins now survive bot restarts, and an expired login opens the Discord login screen.</p></div>
     <div class="clog"><span class="clog-ver">v1.9</span><b>New API endpoints</b><p>The site now uses the new API routes: /engines, /detect, /deobfuscate, /fetch, /rename, /envlogger and /obfuscate. The Free Luraph page now protects scripts through /obfuscate. New Rename and Env Logger buttons sit in the deobfuscator.</p></div>
     <div class="clog"><span class="clog-ver">v1.8</span><b>Model view</b><p>New model view in the AI tab. Pick GPT-6.3 Astra, which runs in your browser (the first reply downloads about 431 MB once), or Claude Haiku 4.5, which runs on the site. No API key is needed.</p></div>
     <div class="clog"><span class="clog-ver">v1.7</span><b>Members only</b><p>New login screen: sign in with Discord to enter the site. AI file limits now depend on your role: member 500 KB, premium 1 MB, owner and admins unlimited.</p></div>
@@ -1041,6 +1069,7 @@ body.auth-locked{overflow:hidden}
     <nav class="topnav" aria-label="Main">
       <button type="button" class="navi active" data-tab="home">Home</button>
       <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
+      <button type="button" class="navi" data-tab="batch">Batch</button>
       <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
       <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
       <button type="button" class="navi" data-tab="ai">AI</button>
@@ -1061,8 +1090,8 @@ body.auth-locked{overflow:hidden}
 
   <div class="ann-bar hidden" id="annBar">
     <span class="ann-tag">New</span>
-    <span class="ann-text">Live API playground and the full deobfuscation guide are here.</span>
-    <button type="button" class="ann-open" data-tab="docs">Try the playground →</button>
+    <span class="ann-text">Batch deobfuscation is here: drop up to 25 scripts and download every result in one ZIP.</span>
+    <button type="button" class="ann-open" data-tab="batch">Open batch →</button>
     <button type="button" class="ann-x" id="annClose" aria-label="Dismiss announcement">×</button>
   </div>
 
@@ -1306,6 +1335,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           <button type="button" class="btn" id="btnRename">Rename</button>
           <button type="button" class="btn" id="btnEnvLogger">Env Logger</button>
           <button type="button" class="btn" id="btnDeobFile">Upload file</button>
+          <button type="button" class="btn" id="btnDeobBatch">Batch</button>
           <button type="button" class="btn" id="btnSample">Try sample</button>
           <input type="file" id="deobFile" accept=".lua,.txt,.luau" class="hidden"/>
           <button type="button" class="btn" id="btnDeobClear">Clear</button>
@@ -1361,6 +1391,57 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           <div class="hist-head"><h3>Recent runs</h3><span class="hist-count" id="histCount">0</span><button type="button" class="mini-btn" id="btnHistClear">Clear</button></div>
           <div id="historyList"><p class="hist-empty">No runs yet. Successful runs show up here.</p></div>
           <p style="margin-top:10px;color:var(--muted2);font-size:.72rem">Saved only in this browser.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ BATCH ============ -->
+  <section class="page" id="page-batch">
+    <span class="eyebrow"><i></i> Tool</span>
+    <h2>Batch Deobfuscator</h2>
+    <p class="sub">Drop several scripts at once. Oblivion detects each protector, deobfuscates every file in order and packs the results into one ZIP.</p>
+    <div class="tool-grid">
+      <div class="panel" id="batchPanel">
+        <div class="drop" id="batchDrop"><strong>Press to Upload Files!</strong><span>Drag files here or pick scripts · .lua, .luau, .txt · up to 25 files</span></div>
+        <input type="file" id="batchFile" class="hidden" multiple accept=".lua,.luau,.txt"/>
+        <div class="row" style="margin-top:12px">
+          <select id="batchEngine" class="batch-engine" aria-label="Batch engine">
+            <option value="auto">Auto-detect (recommended)</option>
+          </select>
+          <button type="button" class="btn btn-solid" id="btnBatchRun">Deobfuscate all</button>
+          <button type="button" class="btn" id="btnBatchStop" disabled>Stop</button>
+          <button type="button" class="btn" id="btnBatchClear">Clear</button>
+        </div>
+        <div class="batch-progress hidden" id="batchProgress">
+          <div class="batch-bar"><i id="batchBarFill"></i></div>
+          <span id="batchSummary">0 / 0</span>
+        </div>
+        <div class="status" id="batchStatus">Add scripts to start.</div>
+        <div id="batchList" class="batch-list"></div>
+        <div class="row hidden" id="batchActions">
+          <button type="button" class="btn btn-solid" id="btnBatchZip">Download all (.zip)</button>
+          <button type="button" class="btn" id="btnBatchCopy">Copy all outputs</button>
+        </div>
+      </div>
+      <aside class="side-stack">
+        <div class="side-card">
+          <h3>How batch works</h3>
+          <ul>
+            <li>Drop your scripts or pick up to 25 files.</li>
+            <li>Keep Auto-detect, or pick one engine for all files.</li>
+            <li>Press Deobfuscate all and watch the progress bar.</li>
+            <li>Download the results as one ZIP.</li>
+            <li>Open any result in the main deobfuscator.</li>
+          </ul>
+        </div>
+        <div class="side-card">
+          <h3>Limits</h3>
+          <p>Up to 25 files per run. Each file can be up to 1 MB. Files run one after another so the server stays fast. You can stop the run after the current file.</p>
+        </div>
+        <div class="side-card">
+          <h3>Good to know</h3>
+          <p>Files are read in your browser and sent to the API only when you press Deobfuscate all. Results stay in this browser tab until you clear them.</p>
         </div>
       </aside>
     </div>
@@ -1865,6 +1946,7 @@ local v1 = string.byte</pre></div>
     <div class="foot-col">
       <h4>Product</h4>
       <a href="#deob" data-tab="deob">Deobfuscator</a>
+      <a href="#batch" data-tab="batch">Batch</a>
       <a href="#freeluraph" data-tab="freeluraph">Free Luraph</a>
       <a href="#obfuscators" data-tab="obfuscators">Obfuscators</a>
     </div>
@@ -2715,6 +2797,7 @@ async function loadEngines(){
     ];
   }
   renderEngines(); renderGrid(); renderHomeProtectors(); renderGuideEngines(); updateLphGate();
+  if(typeof window.refreshBatchEngines === 'function') window.refreshBatchEngines();
   countUp($('metaEngines'), engines.length);
   countUp($('metaLuraph'), engines.filter(e=>String(e.id).toLowerCase().startsWith('luraphv')).length);
   const be = $('bentoEngines'); if(be) be.innerHTML = '<b>' + engines.length + '</b> ready';
@@ -2855,6 +2938,7 @@ function initPalette(){
   const TABS = [
     ['home','Home','Page','⌂'],
     ['deob','Deobfuscator','Page','⚙'],
+    ['batch','Batch Deobfuscator','Page','⧉'],
     ['freeluraph','Free Luraph','Page','✦'],
     ['guide','Guide','Page','📖'],
     ['obfuscators','Obfuscators','Page','◈'],
@@ -3012,6 +3096,275 @@ $('btnDeobDl').onclick=()=>{
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('deobOutput').value],{type:'text/plain'})); a.download=name; a.click();
   toast('Download: ' + name,'ok');
 };
+
+/* batch deobfuscator */
+(function initBatch(){
+  const byId = id => document.getElementById(id);
+  const drop = byId('batchDrop'), input = byId('batchFile'), list = byId('batchList'), status = byId('batchStatus');
+  const sel = byId('batchEngine'), runBtn = byId('btnBatchRun'), stopBtn = byId('btnBatchStop'), clearBtn = byId('btnBatchClear');
+  const prog = byId('batchProgress'), fill = byId('batchBarFill'), summary = byId('batchSummary'), actions = byId('batchActions');
+  const goBatch = byId('btnDeobBatch');
+  if(goBatch) goBatch.onclick = () => showTab('batch');
+  if(!drop || !input || !list) return;
+  const MAX_FILES = 25, MAX_BYTES = 1048576;
+  let items = [], running = false, stop = false, seq = 0;
+
+  function fmtBytes(n){ n = Number(n) || 0; return n >= 1048576 ? (n/1048576).toFixed(2).replace(/\.?0+$/,'') + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB'; }
+  function itemById(id){ return items.find(x => x.id === id); }
+  function stamp(){ const d = new Date(), p = n => String(n).padStart(2,'0'); return d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()); }
+  function downloadBlob(name, blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); }catch(_){} }, 4000); }
+
+  /* BATCH ZIP START */
+  function batchCrc32(bytes){
+    let table = batchCrc32.table;
+    if(!table){
+      table = batchCrc32.table = new Uint32Array(256);
+      for(let i = 0; i < 256; i++){
+        let c = i;
+        for(let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[i] = c >>> 0;
+      }
+    }
+    let crc = 0xFFFFFFFF;
+    for(let i = 0; i < bytes.length; i++) crc = table[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function batchZipBlob(entries){
+    const enc = new TextEncoder();
+    const d = new Date();
+    const time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31);
+    const date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    const locals = [], centrals = [];
+    let offset = 0;
+    for(const e of entries){
+      const name = enc.encode(String(e.name || 'file.lua'));
+      const data = e.data instanceof Uint8Array ? e.data : enc.encode(String(e.data || ''));
+      const crc = batchCrc32(data);
+      const lh = new Uint8Array(30 + name.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, time, true);
+      lv.setUint16(12, date, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, name.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(name, 30);
+      locals.push(lh, data);
+      const ch = new Uint8Array(46 + name.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, time, true);
+      cv.setUint16(14, date, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(name, 46);
+      centrals.push(ch);
+      offset += lh.length + data.length;
+    }
+    const cdSize = centrals.reduce((n, c) => n + c.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    return new Blob([...locals, ...centrals, eocd], { type: 'application/zip' });
+  }
+  /* BATCH ZIP END */
+
+  function updateUi(){
+    if(runBtn) runBtn.disabled = running;
+    if(stopBtn) stopBtn.disabled = !running;
+    if(clearBtn) clearBtn.disabled = running;
+    if(sel) sel.disabled = running;
+    if(actions) actions.classList.toggle('hidden', !items.some(x => x.status === 'done' && x.output));
+    if(prog) prog.classList.toggle('hidden', !items.length && !running);
+  }
+  function render(){
+    if(!list) return;
+    if(!items.length){
+      list.innerHTML = '<p class="batch-empty">No files yet. Add .lua, .luau or .txt scripts above.</p>';
+    } else {
+      list.innerHTML = items.map(it => {
+        const cls = it.status === 'running' ? 'running' : it.status === 'done' ? 'done' : it.status === 'error' ? 'error' : '';
+        const ico = it.status === 'running' ? '◌' : it.status === 'done' ? '✓' : it.status === 'error' ? '✕' : '•';
+        let meta = fmtBytes(it.bytes);
+        let mcls = '';
+        if(it.status === 'queued') meta += ' · Waiting';
+        else if(it.status === 'running') meta += ' · ' + (it.stage || 'Working…');
+        else if(it.status === 'done'){ meta += ' · ' + String(it.engine || 'unknown') + ' · ' + ((it.ms || 0)/1000).toFixed(2) + 's · ' + outputMeta(it.output).split(' · ')[0]; mcls = 'ok'; }
+        else if(it.status === 'error'){ meta += ' · ' + String(it.error || 'Failed'); mcls = 'err'; }
+        let btns = '';
+        if(it.status === 'done') btns += '<button type="button" class="mini-btn" data-bact="open" data-id="' + it.id + '">Open</button><button type="button" class="mini-btn" data-bact="dl" data-id="' + it.id + '">Download</button>';
+        if(it.status === 'error') btns += '<button type="button" class="mini-btn" data-bact="retry" data-id="' + it.id + '">Retry</button>';
+        if(!(running && it.status === 'running')) btns += '<button type="button" class="mini-btn" data-bact="del" data-id="' + it.id + '" aria-label="Remove file">×</button>';
+        return '<div class="batch-item ' + cls + '"><span class="batch-ico">' + ico + '</span>' +
+          '<div class="batch-info"><span class="batch-name">' + esc(it.name) + '</span><span class="batch-meta ' + mcls + '">' + esc(meta) + '</span></div>' +
+          '<div class="batch-btns">' + btns + '</div></div>';
+      }).join('');
+    }
+    updateUi();
+  }
+  function updateProgress(queue){
+    const total = queue.length || 0;
+    const finished = queue.filter(x => x.status === 'done' || x.status === 'error').length;
+    const pct = total ? Math.round(finished / total * 100) : 0;
+    if(fill) fill.style.width = pct + '%';
+    if(summary) summary.textContent = finished + ' / ' + total;
+  }
+  function addFiles(fileList){
+    const files = Array.from(fileList || []);
+    if(!files.length) return;
+    let added = 0, skipped = 0;
+    for(const f of files){
+      if(items.length >= MAX_FILES){ skipped++; continue; }
+      const name = String((f && f.name) || 'script.lua');
+      if(!/\.(lua|luau|txt)$/i.test(name)){ skipped++; continue; }
+      const it = { id: ++seq, name, bytes: Number(f.size) || 0, file: f, status: 'queued', content: null, output: '', engine: '', ms: 0, error: '', stage: '' };
+      if((Number(f.size) || 0) > MAX_BYTES){ it.status = 'error'; it.error = 'Too large (max 1 MB per file)'; }
+      items.push(it); added++;
+    }
+    if(skipped) toast(skipped + ' file(s) skipped (only .lua, .luau, .txt, up to ' + MAX_FILES + ' files)', 'err');
+    if(added) setStatus(status, added + ' file(s) added — press Deobfuscate all.', 'ok');
+    render();
+  }
+  function openItem(it){
+    showTab('deob');
+    $('deobInput').value = it.content || '';
+    $('deobOutput').value = it.output || '';
+    renderOutputView(it.output || '', $('deobView'));
+    detectedEngine = it.engine || null;
+    $('deobResultTitle').textContent = (it.engine || 'Deobfuscated') + ' Deobfuscated!';
+    $('deobResultMeta').textContent = outputMeta(it.output || '') + (it.ms ? ' · ' + (it.ms/1000).toFixed(2) + 's' : '');
+    $('deobResultWrap').classList.remove('hidden');
+    $('engineWrap').classList.remove('hidden');
+    renderEngines(); updateInputMeta(); setStep(4);
+    setStatus($('deobStatus'), 'Restored from batch: ' + it.name, 'ok');
+  }
+  function downloadItem(it){
+    const base = String(it.name || 'script.lua').replace(/\.[^.]+$/, '').replace(/[^a-z0-9._-]+/gi, '_').replace(/^_+|_+$/g, '') || 'script';
+    downloadBlob(base + '.deob.lua', new Blob([it.output || ''], { type: 'text/plain' }));
+  }
+  function downloadZip(){
+    const done = items.filter(it => it.status === 'done' && it.output);
+    if(!done.length){ toast('No finished outputs yet', 'err'); return; }
+    const used = {};
+    const entries = done.map(it => {
+      const base = String(it.name || 'script.lua').replace(/\.[^.]+$/, '').replace(/[^a-z0-9._-]+/gi, '_').replace(/^_+|_+$/g, '') || 'script';
+      let name = base + '.deob.lua', n = 2;
+      while(used[name]){ name = base + '_' + (n++) + '.deob.lua'; }
+      used[name] = true;
+      return { name, data: new TextEncoder().encode(it.output) };
+    });
+    downloadBlob('oblivion-batch-' + stamp() + '.zip', batchZipBlob(entries));
+    toast('ZIP with ' + entries.length + ' file(s) downloaded', 'ok');
+  }
+  function copyAll(){
+    const done = items.filter(it => it.status === 'done' && it.output);
+    if(!done.length){ toast('No finished outputs yet', 'err'); return; }
+    const text = done.map(it => '-- ' + it.name + '\n' + it.output).join('\n\n');
+    navigator.clipboard.writeText(text).then(()=>toast('Copied ' + done.length + ' output(s)', 'ok')).catch(()=>toast('Clipboard blocked', 'err'));
+  }
+  async function runAll(){
+    if(running) return;
+    const queue = items.filter(it => it.status === 'queued');
+    if(!queue.length){ toast('Add .lua files first (or press Retry on a failed file)', 'err'); return; }
+    running = true; stop = false;
+    const chosen = sel ? (sel.value || 'auto') : 'auto';
+    updateUi(); render();
+    setStatus(status, 'Running batch…', 'live');
+    for(const it of queue){
+      if(stop) break;
+      it.status = 'running'; it.stage = 'Reading file…'; it.error = ''; it.output = ''; it.ms = 0;
+      render(); updateProgress(queue);
+      const t0 = performance.now();
+      try{
+        if(it.content === null || it.content === undefined){
+          if(!it.file) throw new Error('File is no longer available');
+          it.content = await it.file.text();
+          it.bytes = it.content.length;
+        }
+        const script = it.content;
+        if(!String(script || '').trim()) throw new Error('Empty file');
+        let eng = chosen;
+        if(eng === 'auto'){
+          it.stage = 'Detecting…'; render();
+          const d = await api('/detect', { body: { script } });
+          if(!d.ok) throw new Error(d.error || 'Detect failed');
+          const det = d.detection || {};
+          const raw = String(det.type || det.id || det.name || '').trim();
+          if(!raw || /^(unknown|none|unidentified|n\/a|not.?detected|no.?match)$/i.test(raw)) throw new Error('Protector not detected — pick an engine above');
+          eng = raw;
+        }
+        it.stage = 'Deobfuscating…'; render();
+        const j = await api('/deobfuscate', { body: { script, engine: eng } });
+        if(!j.ok) throw new Error(j.error || 'Failed');
+        it.output = String(j.output || '');
+        it.engine = j.engine || eng;
+        it.status = 'done'; it.ms = Math.round(performance.now() - t0); it.stage = '';
+      }catch(e){
+        it.status = 'error'; it.error = String((e && e.message) || e || 'Failed'); it.ms = Math.round(performance.now() - t0); it.stage = '';
+      }
+      render(); updateProgress(queue);
+    }
+    running = false;
+    const ok = queue.filter(x => x.status === 'done').length;
+    const fail = queue.filter(x => x.status === 'error').length;
+    const left = queue.filter(x => x.status === 'queued').length;
+    if(stop && left) setStatus(status, 'Stopped. ' + ok + ' done, ' + fail + ' failed, ' + left + ' left.', left ? 'live' : 'ok');
+    else if(fail) setStatus(status, 'Batch finished: ' + ok + ' done, ' + fail + ' failed.', 'err');
+    else setStatus(status, 'Batch finished: ' + ok + ' file(s) deobfuscated.', 'ok');
+    updateUi(); render();
+  }
+  window.refreshBatchEngines = function(){
+    if(!sel) return;
+    const cur = sel.value || 'auto';
+    const list = Array.isArray(engines) ? engines : [];
+    sel.innerHTML = '<option value="auto">Auto-detect (recommended)</option>' + list.map(e => '<option value="' + esc(e.id) + '">' + esc(e.label || e.id) + '</option>').join('');
+    if(cur && (cur === 'auto' || list.some(e => e.id === cur))) sel.value = cur;
+  };
+  drop.onclick = () => { if(!running) input.click(); };
+  input.onchange = () => { const files = Array.from(input.files || []); input.value = ''; addFiles(files); };
+  ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drop-active'); }));
+  drop.addEventListener('dragleave', e => { if(!drop.contains(e.relatedTarget)) drop.classList.remove('drop-active'); });
+  drop.addEventListener('drop', e => {
+    e.preventDefault(); drop.classList.remove('drop-active');
+    if(!running) addFiles(e.dataTransfer && e.dataTransfer.files);
+  });
+  list.addEventListener('click', e => {
+    const b = e.target.closest ? e.target.closest('[data-bact]') : null; if(!b) return;
+    const it = itemById(Number(b.getAttribute('data-id'))); if(!it) return;
+    const act = b.getAttribute('data-bact');
+    if(act === 'open') openItem(it);
+    else if(act === 'dl') downloadItem(it);
+    else if(act === 'retry'){ if(!running){ it.status = 'queued'; it.error = ''; render(); } }
+    else if(act === 'del'){ if(!(running && it.status === 'running')){ items = items.filter(x => x.id !== it.id); render(); if(!items.length && prog) prog.classList.add('hidden'); } }
+  });
+  if(runBtn) runBtn.onclick = runAll;
+  if(stopBtn) stopBtn.onclick = () => { if(running){ stop = true; stopBtn.disabled = true; setStatus(status, 'Stopping after the current file…', 'live'); } };
+  if(clearBtn) clearBtn.onclick = () => { if(running) return; items = []; stop = false; if(fill) fill.style.width = '0%'; if(summary) summary.textContent = '0 / 0'; if(prog) prog.classList.add('hidden'); setStatus(status, 'Cleared.', ''); render(); };
+  const zipBtn = byId('btnBatchZip'); if(zipBtn) zipBtn.onclick = downloadZip;
+  const copyBtn = byId('btnBatchCopy'); if(copyBtn) copyBtn.onclick = copyAll;
+  render(); updateUi(); window.refreshBatchEngines();
+})();
 
 /* free luraph */
 $('lphDrop').onclick=()=>$('lphFile').click();
@@ -3611,10 +3964,10 @@ function runPaletteAction(id){
   const ann=$('annBar');
   if(ann){
     let dismissed=false;
-    try{ dismissed = localStorage.getItem('oblivion_ann_v1') === '1'; }catch(_){}
+    try{ dismissed = localStorage.getItem('oblivion_ann_v2') === '1'; }catch(_){}
     if(!dismissed) ann.classList.remove('hidden');
     const ac=$('annClose');
-    if(ac) ac.onclick=()=>{ ann.classList.add('hidden'); try{ localStorage.setItem('oblivion_ann_v1','1'); }catch(_){} };
+    if(ac) ac.onclick=()=>{ ann.classList.add('hidden'); try{ localStorage.setItem('oblivion_ann_v2','1'); }catch(_){} };
   }
   const glow=$('cursorGlow');
   const fine=window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -3640,7 +3993,7 @@ function runPaletteAction(id){
   [['btnShortcuts','shortcutsModal'],['drawerShortcuts','shortcutsModal'],['btnWhatsNew','whatsNew'],['drawerWhatsNew','whatsNew']].forEach(([bid,mid])=>{
     const b=$(bid); if(b) b.addEventListener('click', e=>{ e.preventDefault(); $('drawer').classList.remove('open'); openModal(mid); });
   });
-  const tabs=['home','deob','freeluraph','obfuscators','docs','help','guide'];
+  const tabs=['home','deob','freeluraph','obfuscators','docs','help','guide','batch'];
   document.addEventListener('keydown', e=>{
     const t=e.target;
     const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
@@ -3649,7 +4002,7 @@ function runPaletteAction(id){
       if($('drawer').classList.contains('open')){ $('drawer').classList.remove('open'); return; }
       return;
     }
-    if(e.altKey && !e.ctrlKey && !e.metaKey && /^[1-7]$/.test(e.key)){ e.preventDefault(); showTab(tabs[Number(e.key)-1]); return; }
+    if(e.altKey && !e.ctrlKey && !e.metaKey && /^[1-8]$/.test(e.key)){ e.preventDefault(); showTab(tabs[Number(e.key)-1]); return; }
     if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && $('page-deob').classList.contains('active') && !$('deobResultWrap').classList.contains('hidden')){
       e.preventDefault();
       if($('findBar').classList.contains('hidden')) $('btnFind').click();
