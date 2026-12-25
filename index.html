@@ -3520,7 +3520,7 @@ $('btnDeobDl').onclick=()=>{
       while(i < na) rows.push({ type: 'del', left: ln++, right: null, text: A[i++] });
       while(j < nb) rows.push({ type: 'add', left: null, right: rn++, text: B[j++] });
     } else if(na || nb){
-      fallback = true;
+      fallback = !!(na && nb);
       let ln = pre + 1, rn = pre + 1;
       for(let i = 0; i < na; i++) rows.push({ type: 'del', left: ln++, right: null, text: A[i] });
       for(let j = 0; j < nb; j++) rows.push({ type: 'add', left: null, right: rn++, text: B[j] });
@@ -3530,7 +3530,7 @@ $('btnDeobDl').onclick=()=>{
   }
   /* DIFF ENGINE END */
 
-  function splitLines(t){ const s = String(t || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n'); return s === '' ? [] : s.split('\n'); }
+  function splitLines(t){ let s = String(t || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n'); if(s.endsWith('\n')) s = s.slice(0, -1); return s === '' ? [] : s.split('\n'); }
   function escHtml(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
   function meta(){
     if(leftMeta) leftMeta.textContent = left.value.length.toLocaleString('en-US') + ' chars';
