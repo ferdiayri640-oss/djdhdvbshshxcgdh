@@ -2,7 +2,7 @@
 // Edge is used because TurboRouter's Cloudflare filter blocks plain server requests.
 // All keys stay on the server (Vercel environment variables) and are never sent to the browser.
 
-import { EXTERNAL_MODELS, isExternalModel, isExternalModelConfigured, askExternal } from '../ai-providers.js';
+import { EXTERNAL_MODELS, FALLBACK_MODEL, isExternalModel, isExternalModelConfigured, askExternal } from '../ai-providers.js';
 
 export const config = { runtime: 'edge' }
 
@@ -28,7 +28,8 @@ const EXTERNAL_MAX_TOKENS = 2048
 const RATE_LIMIT = 40
 const RATE_WINDOW_MS = 10 * 60 * 1000
 const UPSTREAM_TIMEOUT_MS = 25000
-const EXTERNAL_TIMEOUT_MS = 90000
+const EXTERNAL_TIMEOUT_MS = 120000
+const FALLBACK_TIMEOUT_MS = 60000
 const BOT_URL = process.env.BOT_URL || 'http://fr2.plugged.host:30194'
 const OWNER_ID = '1521702458202525736'
 const MAX_FILES = 5
@@ -249,13 +250,39 @@ export default async function handler(req) {
         controller.enqueue(encoder.encode(' '))
         let payload
         try {
-          const out = await askExternal({
-            model: model.upstream,
-            messages,
-            maxTokens: EXTERNAL_MAX_TOKENS,
-            timeoutMs: EXTERNAL_TIMEOUT_MS,
-          })
-          payload = { ok: true, reply: out.reply, model: model.label, modelId: model.id, upstreamModel: out.upstreamModel }
+          let out
+          let fallbackFrom = ''
+          try {
+            out = await askExternal({
+              model: model.upstream,
+              messages,
+              maxTokens: EXTERNAL_MAX_TOKENS,
+              timeoutMs: EXTERNAL_TIMEOUT_MS,
+            })
+          } catch (firstError) {
+            // Merkium models can be busy or offline. Answer with Typhoon instead and say so in the reply.
+            if (model.id === FALLBACK_MODEL || !isExternalModelConfigured(FALLBACK_MODEL) || (firstError && firstError.status === 400)) throw firstError
+            console.error('AI fallback to', FALLBACK_MODEL, 'for', model.id, ':', firstError && firstError.message)
+            out = await askExternal({
+              model: FALLBACK_MODEL,
+              messages,
+              maxTokens: EXTERNAL_MAX_TOKENS,
+              timeoutMs: FALLBACK_TIMEOUT_MS,
+            })
+            fallbackFrom = model.label
+          }
+          let reply = out.reply
+          if (fallbackFrom) {
+            reply = '*Note: ' + fallbackFrom + ' did not answer (the model is busy or offline). Typhoon 2.5 30B answered instead.*\n\n' + reply
+          }
+          payload = {
+            ok: true,
+            reply,
+            model: model.label,
+            modelId: model.id,
+            upstreamModel: out.upstreamModel,
+            fallbackModel: fallbackFrom ? FALLBACK_MODEL : undefined,
+          }
         } catch (error) {
           console.error('AI external request failed', model.id, error && error.message)
           payload = {
