@@ -1,16 +1,22 @@
-// Free models from OpenTyphoon and Merkium, used by /api/ai (api/ai.js).
+// Free models from OpenTyphoon, Merkium and Kilo AI Gateway, used by /api/ai (api/ai.js).
 // Keys come from environment variables only. They are never sent to the browser.
 // Vercel environment variables: TYPHON_KEY and MERKIUM_KEY (older names are accepted too).
+// Kilo free models work without a key (200 requests per hour per IP). KILO_KEY is optional.
 
 const TYPHOON = { url: 'https://api.opentyphoon.ai/v1/chat/completions', envs: ['TYPHON_KEY', 'TYPHOON_API_KEY', 'TYPHOON_KEY'], minGapMs: 0 };
 // Merkium allows one request every 2 seconds per key. All website users share one key,
 // so requests are spaced out and busy errors (body code 429) are retried after a wait.
 const MERKIUM = { url: 'https://chat.merkium.nl/api/v1/chat/completions', envs: ['MERKIUM_KEY', 'MERKIUM_API_KEY'], minGapMs: 2300 };
+// Kilo free chat models: fast, free, no daily limit published. Anonymous requests need no key.
+const KILO = { url: 'https://ai-gateway.kilo.ai/api/v1/chat/completions', envs: ['KILO_KEY', 'KILO_API_KEY'], keyless: true, minGapMs: 0 };
 
 export const FALLBACK_MODEL = 'typhoon-v2.5-30b-a3b-instruct';
 
 export const EXTERNAL_MODELS = {
   'typhoon-v2.5-30b-a3b-instruct': { label: 'Typhoon 2.5 30B', provider: TYPHOON },
+  'nvidia/nemotron-3.5-lightning:free': { label: 'Nemotron 3.5 Lightning', provider: KILO },
+  'kilo-auto/free': { label: 'Kilo Auto', provider: KILO },
+  'upstage/solar-mini-4-5-free': { label: 'Solar Mini 4.5', provider: KILO },
   'neptune-1.1': { label: 'Neptune 1.1', provider: MERKIUM },
   'charon-1.2': { label: 'Charon 1.2', provider: MERKIUM },
   'charon-1.2-rp': { label: 'Charon 1.2 RP', provider: MERKIUM },
@@ -36,6 +42,7 @@ function providerKey(provider) {
 export function isExternalModelConfigured(id) {
   const model = EXTERNAL_MODELS[id];
   if (!model) return false;
+  if (model.provider.keyless) return true;
   return !!providerKey(model.provider);
 }
 
@@ -86,7 +93,7 @@ export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs
   if (!entry) throw providerError('Unknown model.', 400);
 
   const key = providerKey(entry.provider);
-  if (!key) throw providerError('This model is not set up on the server yet.', 503);
+  if (!key && !entry.provider.keyless) throw providerError('This model is not set up on the server yet.', 503);
 
   const chat = (Array.isArray(messages) ? messages : [])
     .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
@@ -116,7 +123,7 @@ export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs
       response = await fetch(entry.provider.url, {
         method: 'POST',
         headers: {
-          Authorization: 'Bearer ' + key,
+          ...(key ? { Authorization: 'Bearer ' + key } : {}),
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
