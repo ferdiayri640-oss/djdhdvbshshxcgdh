@@ -4787,6 +4787,7 @@ function handleHelp(interaction) {
         '`.l` — **env logger** sandbox run on a script (env loggt by gg/obliviondbf; add `notes` for full analysis)\n' +
         '`.condumper` — extract constants (strings, URLs, keys, webhooks)\n' +
         '`.rename` — rename obfuscated locals (free; needs `tools/renamer`)\n' +
+        '`.ai` — AI chat (pick a model, then ask your question)\n' +
         '`.stats` — bot stats\n' +
         '`.help` — this page\n\n' +
         '**engines**\n' +
@@ -4939,6 +4940,11 @@ async function handleInteraction(interaction) {
         } catch (err) {
             await reportInteractionError(interaction, err);
         }
+        return;
+    }
+
+    if (interaction.isStringSelectMenu() && interaction.customId === 'ai_model') {
+        try { await handleAiModelSelect(interaction); } catch (err) { console.error('ai model select failed:', err && err.message); }
         return;
     }
 
@@ -5418,6 +5424,11 @@ if (interaction.isButton()) {
 
     if (interaction.isModalSubmit()) {
 
+        if (String(interaction.customId || '').startsWith('ai_ask:')) {
+            try { await handleAiQuestion(interaction); } catch (err) { console.error('ai question failed:', err && err.message); }
+            return;
+        }
+
         if (interaction.customId.startsWith('copyModal:') || interaction.customId === 'getcopyModal'
             || interaction.customId === 'dumpcopyModal' || interaction.customId === 'condumpcopyModal'
             ) {
@@ -5434,8 +5445,8 @@ if (interaction.isButton()) {
 // working unchanged (options, defer, reply, edit, follow-up) - the buttons still use real interactions.
 const PREFIX = '.';
 const ADMIN_COMMANDS = new Set(['setdeobf', 'sethome', 'config', 'teamlist', 'test', 'setowner', 'setprem', 'givepremium', 'removepremium', 'givemod', 'removemod', 'setmoderole', 'giveadmin', 'removeadmin', 'setadminrole', 'setwarnrole', 'timeout', 'warn', 'ban', 'stats', 'luraph', 'giveluraph', 'removeluraph', 'setticket', 'lock', 'unlock', 'setvoice', 'setlog', 'ownerstats', 'welcomer', 'maintenance', 'maintaince', 'maintainance', 'giveaway', 'sendsamples', 'sendadmin', 'sendmod', 'sendowner', 'seeserver', 'githubclone', 'apikey', 'giverole']);
-const DM_COMMANDS = new Set(['deob', 'obf', 'get', 'dump', 'l', 'condumper', 'detect', 'help', 'rename']); // what premium users may run in DMs
-const PREFIX_COMMANDS = new Set(['deob', 'obf', 'get', 'dump', 'l', 'condumper', 'detect', 'help', 'rename', ...ADMIN_COMMANDS]);
+const DM_COMMANDS = new Set(['deob', 'obf', 'get', 'dump', 'l', 'condumper', 'detect', 'help', 'rename', 'ai']); // what premium users may run in DMs
+const PREFIX_COMMANDS = new Set(['deob', 'obf', 'get', 'dump', 'l', 'condumper', 'detect', 'help', 'rename', 'ai', ...ADMIN_COMMANDS]);
 const replyOwner = new Map();   // bot reply message id -> user who ran the command
 const replyOrigin = new Map();  // bot reply message id -> id of the command message (cache key)
 
@@ -5869,6 +5880,133 @@ async function handleObfVersionSelect(interaction) {
 
 
 
+// ---------------------------------------------------------------- .ai chat (free models)
+// Asks the Oblivion website AI API. Keys stay on the website server, and the Kilo models
+// (Nemotron, Kilo Auto, Solar Mini) work there without a key.
+const AI_API_URL = process.env.AI_API_URL || 'https://oblivion-deobfuscator.vercel.app/api/ai';
+const AI_MODELS = [
+    { id: 'nvidia/nemotron-3.5-lightning:free', name: 'Nemotron 3.5 Lightning', desc: 'Fast chat, no daily limit' },
+    { id: 'kilo-auto/free', name: 'Kilo Auto', desc: 'Picks a fast free model' },
+    { id: 'upstage/solar-mini-4-5-free', name: 'Solar Mini 4.5', desc: 'Very fast small model' },
+];
+
+function aiModelById(id) {
+    return AI_MODELS.find(m => m.id === id) || null;
+}
+
+function aiClip(text, max) {
+    const s = String(text == null ? '' : text).trim();
+    if (s.length <= max) return s;
+    return s.slice(0, max - 20).replace(/\s+\S*$/, '') + '\n… (shortened)';
+}
+
+async function askOblivionAi(modelId, question) {
+    const res = await fetch(AI_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ model: modelId, messages: [{ role: 'user', content: question }] }),
+        signal: AbortSignal.timeout(120000),
+    });
+    let data = null;
+    try { data = JSON.parse(String(await res.text()).trim()); } catch (_) { data = null; }
+    if (!data) {
+        return { ok: false, error: res.ok ? 'The AI service sent an empty answer.' : `The AI service did not answer (HTTP ${res.status}).` };
+    }
+    if (data.ok && data.reply) {
+        return { ok: true, reply: String(data.reply).trim() };
+    }
+    return { ok: false, error: String(data.error || 'The AI service did not answer.') };
+}
+
+function buildAiPicker() {
+    const select = new StringSelectMenuBuilder()
+        .setCustomId('ai_model')
+        .setPlaceholder('Choose a model')
+        .addOptions(AI_MODELS.map(m => new StringSelectMenuOptionBuilder()
+            .setLabel(m.name)
+            .setDescription(m.desc)
+            .setValue(m.id)));
+    const row = new ActionRowBuilder().addComponents(select);
+    return { content: '### AI chat\nPick a model. Then type your question in the box.', components: [row] };
+}
+
+async function handleAi(ctx) {
+    return safeRespond(ctx, buildAiPicker());
+}
+
+async function handleAiModelSelect(interaction) {
+    const model = aiModelById(String((interaction.values && interaction.values[0]) || ''));
+    if (!model) {
+        return interaction.reply({ content: 'Unknown model. Run `.ai` again.', ephemeral: true }).catch(() => {});
+    }
+    const modal = new ModalBuilder()
+        .setCustomId('ai_ask:' + model.id)
+        .setTitle(('Ask ' + model.name).slice(0, 45));
+    const input = new TextInputBuilder()
+        .setCustomId('question')
+        .setLabel('Your question')
+        .setStyle(TextInputStyle.Paragraph)
+        .setPlaceholder('Type your question here...')
+        .setMaxLength(2000)
+        .setRequired(true);
+    modal.addComponents(new ActionRowBuilder().addComponents(input));
+    await interaction.showModal(modal);
+    // Replace the picker with a short note so the menu cannot be started twice by accident.
+    try {
+        await interaction.message.edit({
+            content: `Model selected: **${model.name}**. Type your question in the box.`,
+            components: [],
+        });
+    } catch (_) {}
+}
+
+async function handleAiQuestion(interaction) {
+    const modelId = String(interaction.customId || '').slice('ai_ask:'.length);
+    const model = aiModelById(modelId);
+    const userId = interaction.user.id;
+    const ping = `<@${userId}>`;
+    if (!model) {
+        return interaction.reply({ content: 'Unknown model. Run `.ai` again.', ephemeral: true }).catch(() => {});
+    }
+    let question = '';
+    try { question = String(interaction.fields.getTextInputValue('question') || '').trim(); } catch (_) { question = ''; }
+    if (!question) {
+        return interaction.reply({ content: 'Please type a question.', ephemeral: true }).catch(() => {});
+    }
+    await interaction.reply({ content: `${E.loading} **${model.name}** IS THINKING...`, allowedMentions: { parse: [] } });
+    let result;
+    try {
+        result = await askOblivionAi(model.id, question);
+    } catch (err) {
+        const name = String((err && err.name) || '');
+        result = {
+            ok: false,
+            error: name === 'TimeoutError' || name === 'AbortError'
+                ? 'The AI service did not answer in time.'
+                : 'The AI service did not answer. Try again in a moment.',
+        };
+        console.error('ai chat failed:', err && err.message);
+    }
+    let payload;
+    if (result.ok) {
+        const reply = aiClip(result.reply, 1700);
+        payload = {
+            content: `### ${E.check} ${model.name}\n${reply}\n\n${ping}`,
+            allowedMentions: { parse: [], users: [userId] },
+        };
+    } else {
+        payload = {
+            content: `${E.error} **${model.name}** could not answer. ${result.error}\n\n${ping}`,
+            allowedMentions: { parse: [], users: [userId] },
+        };
+    }
+    try {
+        await interaction.editReply(payload);
+    } catch (err) {
+        try { await interaction.followUp(payload); } catch (_) {}
+    }
+}
+
 async function handlePrefixCommand(message) {
     if (!message || message.author.bot || message.webhookId) return;
     const raw = message.content || '';
@@ -5947,6 +6085,7 @@ async function handlePrefixCommand(message) {
                     'Rename Unavailable')));
             }
             case 'detect': return await handleDetect(ctx);
+            case 'ai': return await handleAi(ctx);
             case 'help': return await handleHelp(ctx);
         }
     } catch (err) {
