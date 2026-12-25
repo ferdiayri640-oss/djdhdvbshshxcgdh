@@ -949,6 +949,9 @@ body.auth-locked{overflow:hidden}
 .diff-row.same .dc{color:#94a3b8}
 .diff-empty{padding:14px;color:var(--muted2);font:500 .8rem var(--font)}
 @media(max-width:760px){.diff-inputs{grid-template-columns:1fr}}
+/* keep the top bar on one line: secondary tabs fold into the menu on smaller screens */
+@media(max-width:1340px){.topnav .navi.nav2{display:none}}
+@media(max-width:1120px){.topnav{display:none}.burger{display:grid}}
 /* playground code snippets */
 .pg-lang{appearance:none;border:1px solid var(--border);background:#0d0e14;color:var(--text);font:600 .74rem var(--font);padding:8px 10px;border-radius:10px;outline:none;cursor:pointer}
 .pg-lang:focus{border-color:rgba(109,155,255,.5)}
@@ -1104,11 +1107,11 @@ body.auth-locked{overflow:hidden}
       <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
       <button type="button" class="navi" data-tab="batch">Batch</button>
       <button type="button" class="navi" data-tab="diff">Compare</button>
-      <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
-      <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
-      <button type="button" class="navi" data-tab="ai">AI</button>
+      <button type="button" class="navi nav2" data-tab="freeluraph">Free Luraph</button>
+      <button type="button" class="navi nav2" data-tab="obfuscators">Obfuscators</button>
+      <button type="button" class="navi nav2" data-tab="ai">AI</button>
       <button type="button" class="navi" data-tab="docs">API</button>
-      <button type="button" class="navi" data-tab="help">Help</button>
+      <button type="button" class="navi nav2" data-tab="help">Help</button>
       <button type="button" class="navi" data-tab="profile">Profile</button>
       <button type="button" class="navi hidden" data-tab="admin" id="navAdminTop">Admin</button>
       <button type="button" class="navi hidden" data-tab="owner" id="navOwnerTop">Owner</button>
