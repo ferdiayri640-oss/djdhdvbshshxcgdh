@@ -6485,6 +6485,29 @@ function extractApiKey(req, body) {
 }
 
 const WEB_SESSIONS = new Map();
+const WEB_SESSIONS_FILE = process.env.WEB_SESSIONS_FILE || path.join(path.dirname(STATE_FILE), 'web_sessions.json');
+function loadWebSessions() {
+    try {
+        const raw = JSON.parse(fs.readFileSync(WEB_SESSIONS_FILE, 'utf8'));
+        const now = Date.now();
+        let restored = 0;
+        for (const [tok, s] of Object.entries(raw || {})) {
+            if (!tok || !s || typeof s !== 'object' || !s.userId) continue;
+            if (s.exp && now > s.exp) continue;
+            WEB_SESSIONS.set(tok, s); restored++;
+        }
+        if (restored) console.log(`[web] restored ${restored} login session(s)`);
+    } catch (_) {}
+}
+function saveWebSessions() {
+    try {
+        fs.mkdirSync(path.dirname(WEB_SESSIONS_FILE), { recursive: true });
+        const tmp = WEB_SESSIONS_FILE + '.tmp';
+        fs.writeFileSync(tmp, JSON.stringify(Object.fromEntries(WEB_SESSIONS)));
+        fs.renameSync(tmp, WEB_SESSIONS_FILE);
+    } catch (e) { console.warn('[web] session save failed:', e && e.message); }
+}
+loadWebSessions();
 const OAUTH_PENDING = new Map();
 function newToken() { return require('crypto').randomBytes(24).toString('hex'); }
 
@@ -6518,7 +6541,7 @@ function getSession(req, body) {
     if (!tok) return null;
     const s = WEB_SESSIONS.get(tok);
     if (!s) return null;
-    if (s.exp && Date.now() > s.exp) { WEB_SESSIONS.delete(tok); return null; }
+    if (s.exp && Date.now() > s.exp) { WEB_SESSIONS.delete(tok); saveWebSessions(); return null; }
     return { token: tok, ...s };
 }
 
@@ -6868,6 +6891,7 @@ if (require.main === module) {
                     owner: flags.owner,
                     exp: Date.now() + 7 * 86400000,
                 });
+                saveWebSessions();
                 bumpWebStat('logins');
                 // Always send user back to the main site (FRONTEND_URL), with session in query.
                 let destBase = FRONTEND_URL || PUBLIC_BASE || '';
@@ -6908,13 +6932,14 @@ if (require.main === module) {
                 const flags = await resolveDiscordMemberFlags(s.userId);
                 s.premium = flags.premium; s.admin = flags.admin; s.owner = flags.owner;
                 WEB_SESSIONS.set(s.token, s);
+                saveWebSessions();
             } catch (_) {}
             return apiJson(res, 200, { ok: true, user: sessionPublic(s), freeLuraph: !!STATE.freeLuraph });
         }
 
         if (pathOnly === '/api/auth/logout' && req.method === 'POST') {
             const s = getSession(req, {});
-            if (s) WEB_SESSIONS.delete(s.token);
+            if (s) { WEB_SESSIONS.delete(s.token); saveWebSessions(); }
             return apiJson(res, 200, { ok: true });
         }
 
@@ -7051,6 +7076,7 @@ if (require.main === module) {
                 if (!STATE.webBans.includes(uid)) STATE.webBans.push(uid);
                 saveState();
                 for (const [tok, sess] of WEB_SESSIONS) if (sess.userId === uid) WEB_SESSIONS.delete(tok);
+                saveWebSessions();
                 return apiJson(res, 200, { ok: true, banned: uid });
             } catch (e) { return apiJson(res, 500, { ok: false, error: String(e.message || e) }); }
         }

@@ -1946,6 +1946,13 @@ async function api(path, opts={}){
   }
   let j; try{ j = await r.json(); }catch(e){ throw new Error('Bad JSON from API'); }
   if(!r.ok && j && !j.error) j.error = 'HTTP '+r.status;
+  // Session is gone (bot restart, logout elsewhere): ask for a fresh Discord login.
+  if(r.status === 401 && j && /invalid or missing api key|not logged in/i.test(String(j.error||''))){
+    const hadSession = !!session;
+    session=''; localStorage.removeItem('oblivion_session'); localStorage.removeItem(USER_CACHE_KEY); user=null; applyUser();
+    setGate(true, hadSession ? 'Login expired. Sign in with Discord again.' : 'Sign in with Discord to use this.');
+    if(hadSession) toast('Login expired. Sign in again.', 'err');
+  }
   return j;
 }
 
