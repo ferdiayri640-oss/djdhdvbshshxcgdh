@@ -929,6 +929,37 @@ body.auth-locked{overflow:hidden}
 .gate-foot{position:relative;z-index:1;font-size:.74rem;color:var(--muted2);letter-spacing:.04em}
 @media(max-width:520px){.gate-card{padding:28px 20px 22px;border-radius:22px}.gate-checks{grid-template-columns:1fr}.gate{padding:16px}}
 @media(prefers-reduced-motion:reduce){.gate-bg i,.gate-pulse,.gate-card{animation:none}}
+/* compare / diff */
+.diff-inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.diff-inputs textarea{min-height:190px;border-radius:0 0 12px 12px}
+.diff-hint{font:500 .7rem var(--mono);color:var(--muted2);align-self:center}
+.diff-summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.diff-chip{font:600 .72rem var(--mono);padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--muted)}
+.diff-chip.add{color:#6ee7b7;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+.diff-chip.del{color:#fda4af;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.08)}
+.diff-view{margin-top:14px;border:1px solid var(--border);border-radius:12px;background:#0a0b11;font:0.78rem/1.6 var(--mono);overflow:auto;max-height:560px}
+.diff-row{display:flex;min-height:1.6em}
+.diff-row .dn{flex:none;width:42px;text-align:right;padding-right:8px;color:#4d556a;user-select:none;font-size:.72rem}
+.diff-row .ds{flex:none;width:20px;text-align:center;user-select:none;color:#4d556a}
+.diff-row .dc{white-space:pre;padding-right:12px;color:#cbd5e1}
+.diff-row.add{background:rgba(52,211,153,.09)}
+.diff-row.add .ds,.diff-row.add .dc{color:#6ee7b7}
+.diff-row.del{background:rgba(251,113,133,.09)}
+.diff-row.del .ds,.diff-row.del .dc{color:#fda4af}
+.diff-row.same .dc{color:#94a3b8}
+.diff-empty{padding:14px;color:var(--muted2);font:500 .8rem var(--font)}
+@media(max-width:760px){.diff-inputs{grid-template-columns:1fr}}
+/* playground code snippets */
+.pg-lang{appearance:none;border:1px solid var(--border);background:#0d0e14;color:var(--text);font:600 .74rem var(--font);padding:8px 10px;border-radius:10px;outline:none;cursor:pointer}
+.pg-lang:focus{border-color:rgba(109,155,255,.5)}
+.pg-code{margin-top:12px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.03);padding:8px 12px}
+.pg-code summary{cursor:pointer;font:600 .74rem var(--font);color:var(--muted)}
+.pg-code summary:hover{color:var(--text)}
+.pg-code pre{margin:10px 0 2px;font:0.76rem/1.6 var(--mono);color:#cbd5e1;overflow:auto;white-space:pre;max-height:220px}
+/* output text size */
+#deobView{font-size:var(--out-size,0.8rem)}
+/* batch totals */
+.batch-totals{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 /* batch deobfuscator */
 .batch-engine{appearance:none;border:1px solid var(--border);background:#0d0e14;color:var(--text);font:600 .8rem var(--font);padding:9px 12px;border-radius:11px;outline:none;cursor:pointer;max-width:230px}
 .batch-engine:focus{border-color:rgba(109,155,255,.5);box-shadow:0 0 0 3px rgba(109,155,255,.12)}
@@ -992,6 +1023,7 @@ body.auth-locked{overflow:hidden}
     <button type="button" class="navi" data-tab="guide">Guide</button>
     <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
     <button type="button" class="navi" data-tab="batch">Batch</button>
+    <button type="button" class="navi" data-tab="diff">Compare</button>
     <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
     <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
     <button type="button" class="navi" data-tab="ai">AI</button>
@@ -1021,7 +1053,7 @@ body.auth-locked{overflow:hidden}
     <div class="modal-head"><h3>Keyboard shortcuts</h3><button type="button" class="modal-x" data-close="shortcutsModal" aria-label="Close">×</button></div>
     <div class="keyrow"><span>Open quick search</span><kbd>Ctrl K</kbd></div>
     <div class="keyrow"><span>Detect in the editor</span><kbd>Ctrl Enter</kbd></div>
-    <div class="keyrow"><span>Switch pages</span><kbd>Alt 1 – 8</kbd></div>
+    <div class="keyrow"><span>Switch pages</span><kbd>Alt 1 – 9</kbd></div>
     <div class="keyrow"><span>Focus engine search</span><kbd>/</kbd></div>
     <div class="keyrow"><span>Send playground request</span><kbd>Ctrl Enter</kbd></div>
     <div class="keyrow"><span>Find in output</span><kbd>Ctrl F</kbd></div>
@@ -1033,6 +1065,7 @@ body.auth-locked{overflow:hidden}
   <div class="modal-bg" data-close="whatsNew"></div>
   <div class="modal-box" role="dialog" aria-modal="true" aria-label="What's new">
     <div class="modal-head"><h3>What's new</h3><button type="button" class="modal-x" data-close="whatsNew" aria-label="Close">×</button></div>
+    <div class="clog"><span class="clog-ver">v3.0</span><b>Compare, code snippets and more</b><p>New Compare page: paste two scripts or upload both files, then see every added and removed line with line numbers and totals. The deobfuscator has a Compare with input button and text size buttons (A− / A+). The API playground now builds ready-to-copy code for cURL, JavaScript, Node.js, Python and PowerShell. Batch runs show a totals bar, and the home page adds three new feature cards.</p></div>
     <div class="clog"><span class="clog-ver">v2.0</span><b>Batch update</b><p>New Batch page: drop up to 25 scripts at once, let Oblivion detect each protector or pick one engine, then download every result as one ZIP. You can copy all outputs, retry failed files, or open any result in the deobfuscator. New shortcut Alt 8, command palette entry and announcement bar.</p></div>
     <div class="clog"><span class="clog-ver">v1.10</span><b>Free AI models and steady logins</b><p>Oblivion AI lists free models with no daily limit: Nemotron 3.5 Lightning, Kilo Auto and Solar Mini 4.5. Website logins now survive bot restarts, and an expired login opens the Discord login screen.</p></div>
     <div class="clog"><span class="clog-ver">v1.9</span><b>New API endpoints</b><p>The site now uses the new API routes: /engines, /detect, /deobfuscate, /fetch, /rename, /envlogger and /obfuscate. The Free Luraph page now protects scripts through /obfuscate. New Rename and Env Logger buttons sit in the deobfuscator.</p></div>
@@ -1070,6 +1103,7 @@ body.auth-locked{overflow:hidden}
       <button type="button" class="navi active" data-tab="home">Home</button>
       <button type="button" class="navi" data-tab="deob">Deobfuscator</button>
       <button type="button" class="navi" data-tab="batch">Batch</button>
+      <button type="button" class="navi" data-tab="diff">Compare</button>
       <button type="button" class="navi" data-tab="freeluraph">Free Luraph</button>
       <button type="button" class="navi" data-tab="obfuscators">Obfuscators</button>
       <button type="button" class="navi" data-tab="ai">AI</button>
@@ -1090,8 +1124,8 @@ body.auth-locked{overflow:hidden}
 
   <div class="ann-bar hidden" id="annBar">
     <span class="ann-tag">New</span>
-    <span class="ann-text">Batch deobfuscation is here: drop up to 25 scripts and download every result in one ZIP.</span>
-    <button type="button" class="ann-open" data-tab="batch">Open batch →</button>
+    <span class="ann-text">Update v3.0: compare scripts line by line, copy API code in 5 languages, batch totals and output text sizes.</span>
+    <button type="button" class="ann-open" data-tab="diff">Try compare →</button>
     <button type="button" class="ann-x" id="annClose" aria-label="Dismiss announcement">×</button>
   </div>
 
@@ -1180,6 +1214,21 @@ task.<span class="c-fn">wait</span>(<span class="c-num">0.1</span>)
           <div class="ico">✧</div>
           <h3>Discord linked</h3>
           <p>Log in with Discord once. Your premium status and role carry over to the website automatically.</p>
+        </div>
+        <div class="card">
+          <div class="ico">▤</div>
+          <h3>Batch runs</h3>
+          <p>Drop up to 25 scripts at once. Oblivion detects each protector, deobfuscates every file and packs the results into one ZIP.</p>
+        </div>
+        <div class="card">
+          <div class="ico">⇄</div>
+          <h3>Compare &amp; diff</h3>
+          <p>Put the protected input next to the recovered source and see every changed line, marked green for added and red for removed.</p>
+        </div>
+        <div class="card">
+          <div class="ico">✺</div>
+          <h3>Free AI models</h3>
+          <p>Oblivion AI includes free models with no daily limit: Nemotron 3.5 Lightning, Kilo Auto and Solar Mini 4.5, plus more.</p>
         </div>
       </div>
     </div>
@@ -1352,6 +1401,8 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
             <button type="button" class="mini-btn" id="btnFind" title="Find in output">Find</button>
             <button type="button" class="mini-btn" id="btnRaw" title="Toggle raw text">Raw</button>
             <button type="button" class="mini-btn" id="btnWrap" title="Toggle line wrap">No wrap</button>
+            <button type="button" class="mini-btn" id="btnFontDown" title="Smaller text">A−</button>
+            <button type="button" class="mini-btn" id="btnFontUp" title="Bigger text">A+</button>
           </div>
           <textarea id="deobOutput" readonly class="hidden"></textarea>
           <pre id="deobView" class="code-view" tabindex="0"></pre>
@@ -1365,6 +1416,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           <div class="row">
             <button type="button" class="btn btn-solid" id="btnDeobCopy">Copy</button>
             <button type="button" class="btn" id="btnDeobDl">Download</button>
+            <button type="button" class="btn" id="btnDeobCompare">Compare with input</button>
           </div>
         </div>
       </div>
@@ -1396,6 +1448,45 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
     </div>
   </section>
 
+  <!-- ============ COMPARE ============ -->
+  <section class="page" id="page-diff">
+    <span class="eyebrow"><i></i> Tool</span>
+    <h2>Compare Scripts</h2>
+    <p class="sub">See what changed between two scripts line by line — for example the protected input and the deobfuscated output.</p>
+    <div class="panel">
+      <div class="diff-inputs">
+        <div>
+          <div class="editor-bar">
+            <span class="ed-dot"></span><span class="ed-name">original.lua</span>
+            <span class="ed-info" id="diffLeftMeta">0 chars</span>
+            <button type="button" class="mini-btn" id="btnDiffLeftFile">Upload</button>
+          </div>
+          <textarea id="diffLeft" placeholder="Paste the original script here…"></textarea>
+          <input type="file" id="diffLeftFile" class="hidden" accept=".lua,.txt,.luau"/>
+        </div>
+        <div>
+          <div class="editor-bar">
+            <span class="ed-dot"></span><span class="ed-name">modified.lua</span>
+            <span class="ed-info" id="diffRightMeta">0 chars</span>
+            <button type="button" class="mini-btn" id="btnDiffRightFile">Upload</button>
+          </div>
+          <textarea id="diffRight" placeholder="Paste the changed script here…"></textarea>
+          <input type="file" id="diffRightFile" class="hidden" accept=".lua,.txt,.luau"/>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn btn-solid" id="btnDiffRun">Compare</button>
+        <button type="button" class="btn" id="btnDiffSwap">Swap sides</button>
+        <button type="button" class="btn" id="btnDiffCopy">Copy diff</button>
+        <button type="button" class="btn" id="btnDiffClear">Clear</button>
+        <span class="diff-hint">Ctrl+Enter = Compare</span>
+      </div>
+      <div class="status" id="diffStatus">Paste two scripts to compare.</div>
+      <div id="diffSummary" class="diff-summary hidden"></div>
+      <div id="diffView" class="diff-view hidden"></div>
+    </div>
+  </section>
+
   <!-- ============ BATCH ============ -->
   <section class="page" id="page-batch">
     <span class="eyebrow"><i></i> Tool</span>
@@ -1423,6 +1514,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           <button type="button" class="btn btn-solid" id="btnBatchZip">Download all (.zip)</button>
           <button type="button" class="btn" id="btnBatchCopy">Copy all outputs</button>
         </div>
+        <div class="batch-totals hidden" id="batchTotals"></div>
       </div>
       <aside class="side-stack">
         <div class="side-card">
@@ -1625,8 +1717,16 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
           </div>
           <div class="pg-actions">
             <button type="button" class="btn btn-solid" id="pgSend">Send request <kbd>Ctrl ↵</kbd></button>
+            <select id="pgLang" class="pg-lang" aria-label="Code language">
+              <option value="curl">cURL</option>
+              <option value="js">JavaScript</option>
+              <option value="node">Node.js</option>
+              <option value="python">Python</option>
+              <option value="powershell">PowerShell</option>
+            </select>
             <span class="pg-note" id="pgNote">Public · no auth needed</span>
           </div>
+          <details class="pg-code" id="pgCodeWrap"><summary>Generated code</summary><pre id="pgCode"></pre></details>
         </div>
         <div class="pg-res">
           <div class="pg-res-head">
@@ -1635,7 +1735,7 @@ task.<span class="t-fn">wait</span>(<span class="t-num">0.1</span>)
             <button type="button" class="mini-btn" id="pgHeaders">Headers</button>
             <button type="button" class="mini-btn" id="pgDl">Download</button>
             <button type="button" class="mini-btn" id="pgCopy">Copy</button>
-            <button type="button" class="mini-btn" id="pgCurl">Copy cURL</button>
+            <button type="button" class="mini-btn" id="pgCurl">Copy code</button>
           </div>
           <pre class="pg-out" id="pgOut">Pick a route and press Send.</pre>
         </div>
@@ -1947,6 +2047,7 @@ local v1 = string.byte</pre></div>
       <h4>Product</h4>
       <a href="#deob" data-tab="deob">Deobfuscator</a>
       <a href="#batch" data-tab="batch">Batch</a>
+      <a href="#diff" data-tab="diff">Compare</a>
       <a href="#freeluraph" data-tab="freeluraph">Free Luraph</a>
       <a href="#obfuscators" data-tab="obfuscators">Obfuscators</a>
     </div>
@@ -2939,6 +3040,7 @@ function initPalette(){
     ['home','Home','Page','⌂'],
     ['deob','Deobfuscator','Page','⚙'],
     ['batch','Batch Deobfuscator','Page','⧉'],
+    ['diff','Compare scripts','Page','⇄'],
     ['freeluraph','Free Luraph','Page','✦'],
     ['guide','Guide','Page','📖'],
     ['obfuscators','Obfuscators','Page','◈'],
@@ -2956,6 +3058,7 @@ function initPalette(){
     out.push({ type:'act', id:'act-sample', label:'Load sample script', hint:'Action', html:'<span class="p-ico">✦</span>' });
     out.push({ type:'act', id:'act-shortcuts', label:'Keyboard shortcuts', hint:'Action', html:'<span class="p-ico">⌨</span>' });
     out.push({ type:'act', id:'act-whatsnew', label:"What's new", hint:'Action', html:'<span class="p-ico">★</span>' });
+    out.push({ type:'act', id:'act-compare', label:'Compare input with output', hint:'Action', html:'<span class="p-ico">⇄</span>' });
     return out;
   }
   function render(){
@@ -3102,7 +3205,7 @@ $('btnDeobDl').onclick=()=>{
   const byId = id => document.getElementById(id);
   const drop = byId('batchDrop'), input = byId('batchFile'), list = byId('batchList'), status = byId('batchStatus');
   const sel = byId('batchEngine'), runBtn = byId('btnBatchRun'), stopBtn = byId('btnBatchStop'), clearBtn = byId('btnBatchClear');
-  const prog = byId('batchProgress'), fill = byId('batchBarFill'), summary = byId('batchSummary'), actions = byId('batchActions');
+  const prog = byId('batchProgress'), fill = byId('batchBarFill'), summary = byId('batchSummary'), actions = byId('batchActions'), totals = byId('batchTotals');
   const goBatch = byId('btnDeobBatch');
   if(goBatch) goBatch.onclick = () => showTab('batch');
   if(!drop || !input || !list) return;
@@ -3222,6 +3325,20 @@ $('btnDeobDl').onclick=()=>{
       }).join('');
     }
     updateUi();
+    updateTotals();
+  }
+  function updateTotals(){
+    if(!totals) return;
+    const done = items.filter(x => x.status === 'done');
+    const failed = items.filter(x => x.status === 'error');
+    if(!done.length && !failed.length){ totals.classList.add('hidden'); totals.innerHTML = ''; return; }
+    const ms = done.reduce((n, x) => n + (x.ms || 0), 0);
+    const outBytes = done.reduce((n, x) => n + (x.output ? x.output.length : 0), 0);
+    const inBytes = done.reduce((n, x) => n + (x.bytes || 0), 0);
+    const chip = (txt, cls) => '<span class="diff-chip' + (cls ? ' ' + cls : '') + '">' + esc(txt) + '</span>';
+    totals.innerHTML = chip(done.length + ' done', 'add') + (failed.length ? chip(failed.length + ' failed', 'del') : '') +
+      chip((ms/1000).toFixed(2) + 's total') + chip(fmtBytes(inBytes) + ' in → ' + fmtBytes(outBytes) + ' out');
+    totals.classList.remove('hidden');
   }
   function updateProgress(queue){
     const total = queue.length || 0;
@@ -3364,6 +3481,133 @@ $('btnDeobDl').onclick=()=>{
   const zipBtn = byId('btnBatchZip'); if(zipBtn) zipBtn.onclick = downloadZip;
   const copyBtn = byId('btnBatchCopy'); if(copyBtn) copyBtn.onclick = copyAll;
   render(); updateUi(); window.refreshBatchEngines();
+})();
+
+/* compare scripts (diff) */
+(function initCompareTool(){
+  const byId = id => document.getElementById(id);
+  const left = byId('diffLeft'), right = byId('diffRight'), view = byId('diffView'), summary = byId('diffSummary'), status = byId('diffStatus');
+  if(!left || !right || !view) return;
+  const leftMeta = byId('diffLeftMeta'), rightMeta = byId('diffRightMeta');
+  let lastRows = [];
+
+  /* DIFF ENGINE START */
+  function diffLines(a, b){
+    const n = a.length, m = b.length;
+    let pre = 0;
+    while(pre < n && pre < m && a[pre] === b[pre]) pre++;
+    let suf = 0;
+    while(suf < n - pre && suf < m - pre && a[n - 1 - suf] === b[m - 1 - suf]) suf++;
+    const A = a.slice(pre, n - suf), B = b.slice(pre, m - suf);
+    const rows = [];
+    for(let i = 0; i < pre; i++) rows.push({ type: 'same', left: i + 1, right: i + 1, text: a[i] });
+    const na = A.length, nb = B.length;
+    let fallback = false;
+    if(na && nb && na * nb <= 4000000){
+      const w = nb + 1;
+      const dp = new Uint32Array((na + 1) * w);
+      for(let i = na - 1; i >= 0; i--){
+        for(let j = nb - 1; j >= 0; j--){
+          dp[i * w + j] = A[i] === B[j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+        }
+      }
+      let i = 0, j = 0, ln = pre + 1, rn = pre + 1;
+      while(i < na && j < nb){
+        if(A[i] === B[j]){ rows.push({ type: 'same', left: ln++, right: rn++, text: A[i] }); i++; j++; }
+        else if(dp[(i + 1) * w + j] >= dp[i * w + j + 1]){ rows.push({ type: 'del', left: ln++, right: null, text: A[i] }); i++; }
+        else { rows.push({ type: 'add', left: null, right: rn++, text: B[j] }); j++; }
+      }
+      while(i < na) rows.push({ type: 'del', left: ln++, right: null, text: A[i++] });
+      while(j < nb) rows.push({ type: 'add', left: null, right: rn++, text: B[j++] });
+    } else if(na || nb){
+      fallback = true;
+      let ln = pre + 1, rn = pre + 1;
+      for(let i = 0; i < na; i++) rows.push({ type: 'del', left: ln++, right: null, text: A[i] });
+      for(let j = 0; j < nb; j++) rows.push({ type: 'add', left: null, right: rn++, text: B[j] });
+    }
+    for(let k = 0; k < suf; k++) rows.push({ type: 'same', left: n - suf + k + 1, right: m - suf + k + 1, text: a[n - suf + k] });
+    return { rows, fallback };
+  }
+  /* DIFF ENGINE END */
+
+  function splitLines(t){ const s = String(t || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n'); return s === '' ? [] : s.split('\n'); }
+  function escHtml(s){ return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+  function meta(){
+    if(leftMeta) leftMeta.textContent = left.value.length.toLocaleString('en-US') + ' chars';
+    if(rightMeta) rightMeta.textContent = right.value.length.toLocaleString('en-US') + ' chars';
+  }
+  function buildPatchText(rows){
+    const out = ['--- original.lua', '+++ modified.lua'];
+    rows.forEach(r => out.push((r.type === 'add' ? '+' : r.type === 'del' ? '-' : ' ') + r.text));
+    return out.join('\n') + '\n';
+  }
+  function runDiff(){
+    const a = splitLines(left.value), b = splitLines(right.value);
+    if(!a.length && !b.length){ setStatus(status, 'Paste two scripts first.', 'err'); return false; }
+    const res = diffLines(a, b);
+    lastRows = res.rows;
+    let added = 0, removed = 0, same = 0;
+    res.rows.forEach(r => { if(r.type === 'add') added++; else if(r.type === 'del') removed++; else same++; });
+    const limit = 4000;
+    const shown = res.rows.slice(0, limit);
+    view.innerHTML = shown.map(r => {
+      const sign = r.type === 'add' ? '+' : r.type === 'del' ? '−' : ' ';
+      return '<div class="diff-row ' + r.type + '"><span class="dn">' + (r.left || '') + '</span><span class="dn">' + (r.right || '') + '</span><span class="ds">' + sign + '</span><span class="dc">' + (escHtml(r.text) || ' ') + '</span></div>';
+    }).join('') + (res.rows.length > limit ? '<div class="diff-empty">Showing the first ' + limit + ' of ' + res.rows.length + ' lines. Copy diff gets every line.</div>' : '');
+    view.classList.remove('hidden');
+    if(summary){
+      summary.innerHTML = '<span class="diff-chip add">+' + added + ' added</span><span class="diff-chip del">−' + removed + ' removed</span><span class="diff-chip">' + same + ' unchanged</span><span class="diff-chip">' + res.rows.length + ' lines</span>';
+      summary.classList.remove('hidden');
+    }
+    if(!added && !removed) setStatus(status, res.fallback ? 'Compared (simple view for very large files). No differences.' : 'No differences — both scripts are identical.', 'ok');
+    else setStatus(status, 'Compared: +' + added + ' added, −' + removed + ' removed' + (res.fallback ? ' (simple view for very large files)' : '') + '.', 'ok');
+    return true;
+  }
+  function loadCompare(l, r){
+    left.value = String(l || '');
+    right.value = String(r || '');
+    meta();
+    runDiff();
+  }
+  window.oblivionCompare = { load: loadCompare, run: runDiff, diffLines };
+  left.addEventListener('input', meta);
+  right.addEventListener('input', meta);
+  left.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); runDiff(); } });
+  right.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); runDiff(); } });
+  const runBtn = byId('btnDiffRun'); if(runBtn) runBtn.onclick = runDiff;
+  const swap = byId('btnDiffSwap');
+  if(swap) swap.onclick = () => { const t = left.value; left.value = right.value; right.value = t; meta(); if(!view.classList.contains('hidden')) runDiff(); };
+  const clr = byId('btnDiffClear');
+  if(clr) clr.onclick = () => { left.value = ''; right.value = ''; meta(); view.classList.add('hidden'); view.innerHTML = ''; if(summary){ summary.classList.add('hidden'); summary.innerHTML = ''; } lastRows = []; setStatus(status, 'Paste two scripts to compare.', ''); };
+  const copy = byId('btnDiffCopy');
+  if(copy) copy.onclick = async () => { if(!lastRows.length){ toast('Press Compare first', 'err'); return; } try{ await navigator.clipboard.writeText(buildPatchText(lastRows)); toast('Diff copied', 'ok'); }catch(_){ toast('Clipboard blocked', 'err'); } };
+  [['btnDiffLeftFile','diffLeftFile','diffLeft'], ['btnDiffRightFile','diffRightFile','diffRight']].forEach(([bid, iid, tid]) => {
+    const b = byId(bid), inp = byId(iid), ta = byId(tid);
+    if(!b || !inp || !ta) return;
+    b.onclick = () => inp.click();
+    inp.onchange = async () => { const f = inp.files && inp.files[0]; if(!f) return; ta.value = await f.text(); inp.value = ''; meta(); setStatus(status, 'Loaded ' + f.name + '. Press Compare.', 'ok'); };
+  });
+  meta();
+})();
+
+/* deob extras: output text size + compare with input */
+(function initDeobExtras(){
+  const sizes = [0.68, 0.8, 0.92, 1.05, 1.2];
+  let idx = 1;
+  try{ const s = Number(localStorage.getItem('oblivion_out_size')); const i = sizes.indexOf(s); if(i >= 0) idx = i; }catch(_){}
+  const view = $('deobView');
+  function apply(){ if(view) view.style.setProperty('--out-size', sizes[idx] + 'rem'); try{ localStorage.setItem('oblivion_out_size', String(sizes[idx])); }catch(_){} }
+  apply();
+  const dn = $('btnFontDown'), up = $('btnFontUp');
+  if(dn) dn.onclick = () => { idx = Math.max(0, idx - 1); apply(); };
+  if(up) up.onclick = () => { idx = Math.min(sizes.length - 1, idx + 1); apply(); };
+  const cmp = $('btnDeobCompare');
+  if(cmp) cmp.onclick = () => {
+    const out = $('deobOutput'); if(!out || !out.value){ toast('No output yet — run an engine first', 'err'); return; }
+    const input = $('deobInput') ? $('deobInput').value : '';
+    showTab('diff');
+    if(window.oblivionCompare) window.oblivionCompare.load(input, out.value);
+  };
 })();
 
 /* free luraph */
@@ -3745,6 +3989,7 @@ function renderGuideEngines(){
     lastText = ''; lastPretty = ''; lastHeaders = ''; showHeaders = false; lastStatus = 0;
     const hb = $('pgHeaders'); if(hb) hb.textContent = 'Headers';
     updatePgAuth();
+    refreshSnippet();
   }
   function buildCurl(r, rawBody, hasKey){
     let cmd = 'curl -X ' + r.method + ' BASE' + r.path;
@@ -3752,6 +3997,70 @@ function renderGuideEngines(){
     if(r.auth) cmd += ' \\\n  -H "X-API-Key: ' + (hasKey ? '$API_KEY' : 'YOUR_KEY') + '"';
     if(rawBody !== null) cmd += ' \\\n  -d \'' + rawBody.replace(/'/g, "'\\''") + '\'';
     return cmd;
+  }
+  const langSel = $('pgLang'), codeEl = $('pgCode');
+  function buildSnippet(lang, r, rawBody){
+    const base = (API_BASE || location.origin).replace(/\/$/, '');
+    const url = base + r.path;
+    const hdrs = [['Accept', 'application/json']];
+    if(rawBody !== null) hdrs.push(['Content-Type', 'application/json']);
+    if(r.auth) hdrs.push(['X-API-Key', 'YOUR_API_KEY']);
+    const bodyTxt = rawBody !== null ? rawBody : '';
+    if(lang === 'js' || lang === 'node'){
+      const out = [];
+      if(lang === 'node') out.push('// Node.js 18+ (built-in fetch)');
+      out.push('const res = await fetch("' + url + '", {');
+      out.push('  method: "' + r.method + '",');
+      out.push('  headers: {');
+      hdrs.forEach((h, i) => out.push('    "' + h[0] + '": "' + h[1] + '"' + (i < hdrs.length - 1 ? ',' : '')));
+      out.push('  }' + (rawBody !== null ? ',' : ''));
+      if(rawBody !== null) out.push('  body: JSON.stringify(' + rawBody.replace(/\n/g, '\n  ') + ')');
+      out.push('});');
+      out.push('const data = await res.json();');
+      out.push('console.log(data);');
+      return out.join('\n');
+    }
+    if(lang === 'python'){
+      const out = ['import requests', '', 'url = "' + url + '"', 'headers = {'];
+      hdrs.forEach((h, i) => out.push('    "' + h[0] + '": "' + h[1] + '"' + (i < hdrs.length - 1 ? ',' : '')));
+      out.push('}');
+      if(rawBody !== null){
+        out.push('payload = \'\'\'');
+        out.push(bodyTxt);
+        out.push('\'\'\'');
+        out.push('res = requests.request("' + r.method + '", url, headers=headers, data=payload)');
+      } else {
+        out.push('res = requests.request("' + r.method + '", url, headers=headers)');
+      }
+      out.push('print(res.status_code)');
+      out.push('print(res.text)');
+      return out.join('\n');
+    }
+    if(lang === 'powershell'){
+      const out = ['$headers = @{'];
+      hdrs.forEach(h => out.push('  "' + h[0] + '" = "' + h[1] + '"'));
+      out.push('}');
+      if(rawBody !== null){
+        out.push('$body = @\'');
+        out.push(bodyTxt);
+        out.push('\'@');
+        out.push('Invoke-RestMethod -Method ' + r.method + ' -Uri "' + url + '" -Headers $headers -Body $body -ContentType "application/json"');
+      } else {
+        out.push('Invoke-RestMethod -Method ' + r.method + ' -Uri "' + url + '" -Headers $headers');
+      }
+      return out.join('\n');
+    }
+    let cmd = 'curl -X ' + r.method + ' "' + url + '"';
+    hdrs.forEach(h => { cmd += ' \\\n  -H "' + h[0] + ': ' + h[1] + '"'; });
+    if(rawBody !== null) cmd += ' \\\n  -d \'' + rawBody.replace(/'/g, "'\\''") + '\'';
+    return cmd;
+  }
+  function refreshSnippet(){
+    if(!codeEl) return;
+    const r = routes[cur];
+    if(!r){ codeEl.textContent = ''; return; }
+    const rawBody = r.body !== null ? bodyEl.value.trim() : null;
+    codeEl.textContent = buildSnippet(langSel ? langSel.value : 'curl', r, rawBody);
   }
   async function run(){
     const r = routes[cur];
@@ -3795,6 +4104,7 @@ function renderGuideEngines(){
   document.querySelectorAll('#pgRoutes .pg-route').forEach(b => { b.onclick = () => selectRoute(b.getAttribute('data-route')); });
   sendBtn.onclick = run;
   bodyEl.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); run(); } });
+  bodyEl.addEventListener('input', refreshSnippet);
   $('pgCopy').onclick = async () => {
     if(!lastText){ toast('Send a request first','err'); return; }
     try{ await navigator.clipboard.writeText(lastPretty); toast('Response copied','ok'); }catch(_){ toast('Clipboard blocked','err'); }
@@ -3802,7 +4112,10 @@ function renderGuideEngines(){
   $('pgCurl').onclick = async () => {
     const r = routes[cur];
     const rawBody = r.body !== null ? bodyEl.value.trim() : null;
-    try{ await navigator.clipboard.writeText(buildCurl(r, rawBody, !!$('pgKey').value.trim())); toast('cURL copied','ok'); }catch(_){ toast('Clipboard blocked','err'); }
+    const lang = langSel ? langSel.value : 'curl';
+    const code = buildSnippet(lang, r, rawBody);
+    const label = langSel && langSel.options[langSel.selectedIndex] ? langSel.options[langSel.selectedIndex].text : 'cURL';
+    try{ await navigator.clipboard.writeText(code); toast(label + ' code copied','ok'); }catch(_){ toast('Clipboard blocked','err'); }
   };
   function loadPgHist(){ try{ return JSON.parse(localStorage.getItem('oblivion_pg_hist_v1') || '[]'); }catch(_){ return []; } }
   function addPgHistory(route, rawBody, status, ms){
@@ -3830,7 +4143,8 @@ function renderGuideEngines(){
   }
   const rawBtn = $('btnRaw');
   const hdrBtn = $('pgHeaders'), dlBtn = $('pgDl'), keyInp = $('pgKey');
-  if(keyInp) keyInp.addEventListener('input', updatePgAuth);
+  if(keyInp) keyInp.addEventListener('input', () => { updatePgAuth(); refreshSnippet(); });
+  if(langSel) langSel.addEventListener('change', refreshSnippet);
   if(hdrBtn) hdrBtn.onclick = () => {
     if(!lastText){ toast('Send a request first','err'); return; }
     showHeaders = !showHeaders;
@@ -3866,6 +4180,7 @@ function runPaletteAction(id){
   if(id==='act-copy'){ const out=$('deobOutput'); if(!out || !out.value){ showTab('deob'); setStatus($('deobStatus'),'No output yet — run an engine first.','err'); toast('No output yet','err'); return; } showTab('deob'); $('btnDeobCopy').click(); }
   else if(id==='act-download'){ const out=$('deobOutput'); if(!out || !out.value){ showTab('deob'); toast('No output yet','err'); return; } showTab('deob'); $('btnDeobDl').click(); }
   else if(id==='act-sample'){ showTab('deob'); $('btnSample').click(); }
+  else if(id==='act-compare'){ const out=$('deobOutput'); if(!out || !out.value){ showTab('deob'); toast('No output yet — run an engine first.','err'); return; } const inp=$('deobInput'); showTab('diff'); if(window.oblivionCompare) window.oblivionCompare.load(inp ? inp.value : '', out.value); }
   else if(id==='act-shortcuts'){ openModal('shortcutsModal'); }
   else if(id==='act-whatsnew'){ openModal('whatsNew'); }
 }
@@ -3964,10 +4279,10 @@ function runPaletteAction(id){
   const ann=$('annBar');
   if(ann){
     let dismissed=false;
-    try{ dismissed = localStorage.getItem('oblivion_ann_v2') === '1'; }catch(_){}
+    try{ dismissed = localStorage.getItem('oblivion_ann_v3') === '1'; }catch(_){}
     if(!dismissed) ann.classList.remove('hidden');
     const ac=$('annClose');
-    if(ac) ac.onclick=()=>{ ann.classList.add('hidden'); try{ localStorage.setItem('oblivion_ann_v2','1'); }catch(_){} };
+    if(ac) ac.onclick=()=>{ ann.classList.add('hidden'); try{ localStorage.setItem('oblivion_ann_v3','1'); }catch(_){} };
   }
   const glow=$('cursorGlow');
   const fine=window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -3993,7 +4308,7 @@ function runPaletteAction(id){
   [['btnShortcuts','shortcutsModal'],['drawerShortcuts','shortcutsModal'],['btnWhatsNew','whatsNew'],['drawerWhatsNew','whatsNew']].forEach(([bid,mid])=>{
     const b=$(bid); if(b) b.addEventListener('click', e=>{ e.preventDefault(); $('drawer').classList.remove('open'); openModal(mid); });
   });
-  const tabs=['home','deob','freeluraph','obfuscators','docs','help','guide','batch'];
+  const tabs=['home','deob','freeluraph','obfuscators','docs','help','guide','batch','diff'];
   document.addEventListener('keydown', e=>{
     const t=e.target;
     const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
@@ -4002,7 +4317,7 @@ function runPaletteAction(id){
       if($('drawer').classList.contains('open')){ $('drawer').classList.remove('open'); return; }
       return;
     }
-    if(e.altKey && !e.ctrlKey && !e.metaKey && /^[1-8]$/.test(e.key)){ e.preventDefault(); showTab(tabs[Number(e.key)-1]); return; }
+    if(e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)){ e.preventDefault(); showTab(tabs[Number(e.key)-1]); return; }
     if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && $('page-deob').classList.contains('active') && !$('deobResultWrap').classList.contains('hidden')){
       e.preventDefault();
       if($('findBar').classList.contains('hidden')) $('btnFind').click();
