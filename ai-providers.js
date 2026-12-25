@@ -2,8 +2,12 @@
 // Keys come from environment variables only. They are never sent to the browser.
 // Vercel environment variables: TYPHON_KEY and MERKIUM_KEY (older names are accepted too).
 
-const TYPHOON = { url: 'https://api.opentyphoon.ai/v1/chat/completions', envs: ['TYPHON_KEY', 'TYPHOON_API_KEY', 'TYPHOON_KEY'] };
-const MERKIUM = { url: 'https://chat.merkium.nl/api/v1/chat/completions', envs: ['MERKIUM_KEY', 'MERKIUM_API_KEY'] };
+const TYPHOON = { url: 'https://api.opentyphoon.ai/v1/chat/completions', envs: ['TYPHON_KEY', 'TYPHOON_API_KEY', 'TYPHOON_KEY'], minGapMs: 0 };
+// Merkium allows one request every 2 seconds per key. All website users share one key,
+// so requests are spaced out and busy errors (body code 429) are retried after a wait.
+const MERKIUM = { url: 'https://chat.merkium.nl/api/v1/chat/completions', envs: ['MERKIUM_KEY', 'MERKIUM_API_KEY'], minGapMs: 2300 };
+
+export const FALLBACK_MODEL = 'typhoon-v2.5-30b-a3b-instruct';
 
 export const EXTERNAL_MODELS = {
   'typhoon-v2.5-30b-a3b-instruct': { label: 'Typhoon 2.5 30B', provider: TYPHOON },
@@ -57,10 +61,27 @@ function replyFrom(data) {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// Keep a minimum gap between requests to the same provider (per isolate).
+const slots = new WeakMap();
+async function waitForSlot(provider) {
+  const gap = provider.minGapMs || 0;
+  if (!gap) return;
+  const prev = slots.get(provider) || Promise.resolve();
+  let release;
+  const next = new Promise(r => { release = r; });
+  slots.set(provider, next);
+  await prev;
+  const wait = (provider.lastStart || 0) + gap - Date.now();
+  if (wait > 0) await sleep(wait);
+  provider.lastStart = Date.now();
+  release();
+}
+
 // Send a chat to the model's own provider. The model name goes to the provider unchanged,
 // so each model card on the website really uses that model.
-// Merkium sometimes answers 404/5xx when a worker is busy; a short retry fixes that.
-export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs = 90000 }) {
+// Merkium answers 502 with body code 429 when the model is busy or requests come too fast.
+// Wait and retry so the answer still arrives.
+export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs = 120000 }) {
   const entry = EXTERNAL_MODELS[model];
   if (!entry) throw providerError('Unknown model.', 400);
 
@@ -79,14 +100,17 @@ export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs
     max_tokens: maxTokens,
   });
   const deadline = Date.now() + timeoutMs;
+  const maxAttempts = 4;
   let data = null;
   let ok = false;
   let lastStatus = 0;
   let timedOut = false;
+  let busy = false;
 
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const remaining = deadline - Date.now();
     if (remaining < 3000) break;
+    await waitForSlot(entry.provider);
     let response;
     try {
       response = await fetch(entry.provider.url, {
@@ -97,13 +121,14 @@ export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs
           Accept: 'application/json',
         },
         body,
-        signal: AbortSignal.timeout(remaining),
+        signal: AbortSignal.timeout(deadline - Date.now()),
       });
     } catch (error) {
       const name = String((error && error.name) || '');
-      timedOut = name === 'TimeoutError' || name === 'AbortError';
-      console.error('External AI request failed', model, attempt, name || (error && error.message));
-      await sleep(600 * attempt);
+      const message = String((error && error.message) || '');
+      timedOut = name === 'TimeoutError' || name === 'AbortError' || /timeout|abort/i.test(message);
+      console.error('External AI request failed', model, attempt, name || message);
+      await sleep(800 * attempt);
       continue;
     }
 
@@ -113,11 +138,15 @@ export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs
       if (replyFrom(data)) { ok = true; break; }
       console.error('External AI returned no text', model, attempt);
       data = null;
-      await sleep(500 * attempt);
+      await sleep(800 * attempt);
       continue;
     }
 
-    if (response.status === 429) throw providerError('Too many requests. Try again in a minute.', 429);
+    let errBody = '';
+    try { errBody = await response.text(); } catch (_) {}
+    let errCode = 0;
+    try { const j = JSON.parse(errBody); errCode = Number(j && j.code) || 0; } catch (_) {}
+
     if (response.status === 401 || response.status === 403) {
       console.error('External AI key rejected', model, response.status);
       throw providerError('This model is not set up on the server yet.', 503);
@@ -126,14 +155,26 @@ export async function askExternal({ model, messages, maxTokens = 2048, timeoutMs
       console.error('External AI rejected request', model, response.status);
       throw providerError('The AI model rejected the request. Try again or send shorter files.', 400);
     }
+
+    const rateLimited = response.status === 429 || errCode === 429 || /rate limit|suffered an error|busy|overload/i.test(errBody);
+    if (rateLimited) {
+      busy = true;
+      const retryAfter = Number(response.headers.get('retry-after')) || 0;
+      const waitMs = Math.max(2500, retryAfter * 1000) + (attempt * 400);
+      console.error('External AI busy', model, response.status, 'attempt', attempt, 'wait', waitMs);
+      if (remaining - waitMs > 3000) await sleep(waitMs);
+      continue;
+    }
+
     // 404/5xx: the provider worker may be busy. Try again.
     console.error('External AI error', model, response.status, 'attempt', attempt);
-    await sleep(600 * attempt);
+    await sleep(800 * attempt);
   }
 
   if (!ok) {
+    if (busy) throw providerError('The model is busy right now. Please try again in a minute.', 503);
     if (timedOut) throw providerError('The AI service did not answer. Try again in a moment.', 504);
-    throw providerError('The AI service did not answer. Try again in a moment.', lastStatus >= 500 || lastStatus === 404 ? 502 : (lastStatus || 502));
+    throw providerError('The AI service did not answer. Try again in a moment.', lastStatus === 404 || lastStatus >= 500 ? 502 : (lastStatus || 502));
   }
 
   return { reply: replyFrom(data), upstreamModel: (data && data.model) || model };
