@@ -515,8 +515,13 @@
   }
   .dropzone .picked {
     color: var(--success); font-weight: 600; font-size: 13px;
-    word-break: break-all;
+    word-break: break-all; max-height: 140px; overflow-y: auto; text-align: left;
+    width: 100%;
   }
+  .up-summary { font-size: 12.5px; font-weight: 700; margin-bottom: .35rem; }
+  .up-list { max-height: 110px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: .3rem .45rem; background: rgba(5,8,20,.4); }
+  .up-item { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html[data-theme="light"] .up-list { background: #f4f7fe; }
   .dropzone .error { color: var(--danger); font-size: 12px; }
   .file-input-hidden {
     position: absolute;
@@ -891,6 +896,7 @@ html[data-motion="reduced"] .bg-orb { display: none; }
       <button class="btn small" id="newFolderBtn" style="display:none" title="Neuen Ordner erstellen" type="button">📁＋</button>
       <button class="btn primary small" id="uploadBtn" style="display:none" type="button">⬆ Hochladen</button>
       <button class="btn icon-only ghost" id="pickBtn" style="display:none" title="Dateien vom Gerät wählen (Strg+Shift+U)" type="button">📱</button>
+      <button class="btn icon-only ghost" id="folderUpBtn" style="display:none" title="Ordner vom Gerät hochladen (mit allen Unterordnern)" type="button">🗂</button>
       <button class="btn small" id="zipBtn" style="display:none" type="button" title="ZIP entpacken und hochladen">🗜 ZIP</button>
       <button class="btn icon-only ghost" id="zipDownBtn" style="display:none" title="Ordner als ZIP herunterladen" type="button">📦</button>
       <button class="btn icon-only ghost" id="searchBtn" style="display:none" title="Datei suchen (Strg+P)" type="button">🔎</button>
@@ -2797,7 +2803,7 @@ function doLogout(skipConfirm) {
   $('repoList').appendChild(es);
   $('repoCount').textContent = '';
   updateUserChip();
-  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn','newFileBtn','zipDownBtn','pickBtn','searchBtn','branchSelect']
+  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn','newFileBtn','zipDownBtn','pickBtn','folderUpBtn','searchBtn','branchSelect']
     .forEach(function (id) { const n = $(id); if (n) n.style.display = 'none'; });
   clear($('filePane'));
   const es2 = el('div', 'empty-state');
@@ -3047,7 +3053,7 @@ async function selectRepo(repo) {
   } catch (e) {
     $('branchSelect').style.display = 'none';
   }
-  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn','newFileBtn','zipDownBtn','pickBtn','searchBtn']
+  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn','newFileBtn','zipDownBtn','pickBtn','folderUpBtn','searchBtn']
     .forEach(function (id) { const n = $(id); if (n) n.style.display = ''; });
   await loadTree();
 }
@@ -3440,9 +3446,23 @@ function setUploadItems(items) {
   const box = $('uploadFileList');
   if (!v2.uploadItems.length) { box.textContent = ''; return; }
   const total = v2.uploadItems.reduce(function (s, it) { return s + it.file.size; }, 0);
-  const names = v2.uploadItems.slice(0, 4).map(function (it) { return it.rel; }).join(', ');
-  box.textContent = v2.uploadItems.length + ' Datei' + (v2.uploadItems.length === 1 ? '' : 'en') + ' · ' +
-    formatSize(total) + ' — ' + names + (v2.uploadItems.length > 4 ? ', …' : '');
+  const dirs = new Set();
+  v2.uploadItems.forEach(function (it) {
+    const parts = it.rel.split('/');
+    let acc = '';
+    for (let i = 0; i < parts.length - 1; i++) { acc = acc ? acc + '/' + parts[i] : parts[i]; dirs.add(acc); }
+  });
+  clear(box);
+  const summary = el('div', 'up-summary',
+    v2.uploadItems.length + ' Datei' + (v2.uploadItems.length === 1 ? '' : 'en') +
+    (dirs.size ? ' · ' + dirs.size + ' Ordner' : '') + ' · ' + formatSize(total));
+  box.appendChild(summary);
+  const list = el('div', 'up-list');
+  v2.uploadItems.slice(0, 200).forEach(function (it) {
+    list.appendChild(el('div', 'up-item', it.rel + (it.file.size ? '  (' + formatSize(it.file.size) + ')' : '')));
+  });
+  if (v2.uploadItems.length > 200) list.appendChild(el('div', 'up-item', '… und ' + (v2.uploadItems.length - 200) + ' weitere'));
+  box.appendChild(list);
 }
 function setUploadFiles(fileList) {
   const items = Array.prototype.slice.call(fileList || []).map(function (f) {
@@ -3455,8 +3475,47 @@ function openDevicePicker() {
   openUploadModal();
   $('uploadFileInput').click();
 }
+function base64ToFile(b64, name) {
+  const bin = atob(b64 || '');
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new File([bytes], name || 'datei');
+}
+async function pickNativeFolder() {
+  const FP = nativePlugin('FolderPicker');
+  if (!FP || typeof FP.pickFolder !== 'function') return false;
+  const t = showProgressToast('📁 Ordner wird gelesen…');
+  try {
+    const res = await FP.pickFolder();
+    t.done();
+    const items = [];
+    (res && res.files ? res.files : []).forEach(function (f) {
+      const name = String(f.path || '').split('/').pop() || 'datei';
+      items.push({ file: base64ToFile(f.data, name), rel: (res.name ? res.name + '/' : '') + f.path });
+    });
+    if (!items.length) {
+      showToast('Ordner enthält keine Dateien', 'warning');
+      return true;
+    }
+    openUploadModal();
+    setUploadItems(items);
+    if (res.skipped && res.skipped.length) showToast('⚠ ' + res.skipped.length + ' Datei(en) übersprungen (zu groß oder Limit)', 'warning', 4500);
+    return true;
+  } catch (e) {
+    t.done();
+    const msg = String((e && e.message) || e);
+    if (!/abbrechen|cancel/i.test(msg)) showToast('Ordner konnte nicht gelesen werden: ' + msg, 'error', 4500);
+    return true;
+  }
+}
 function openFolderPicker() {
   if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error');
+  if (isNativeApp()) {
+    pickNativeFolder().then(function (handled) {
+      if (!handled) showToast('Ordnerauswahl ist nur in der App verfügbar – bitte Dateien wählen oder ein ZIP hochladen', 'warning', 4000);
+    });
+    return;
+  }
   openUploadModal();
   $('uploadFolderInput').click();
 }
@@ -3503,6 +3562,38 @@ async function handleUploadDrop(ev) {
   }
   setUploadFiles(dt.files);
 }
+/* one commit for many files (folder / multi-file upload) via the Git Data API */
+async function uploadBatchToGit(items, message, onProgress) {
+  const owner = state.currentRepo.owner, repoName = state.currentRepo.name, branch = state.currentBranch;
+  const base = '/repos/' + owner + '/' + repoName;
+  const encBranch = branch.split('/').map(encodeURIComponent).join('/');
+  const ref = await api(base + '/git/ref/heads/' + encBranch);
+  const commitSha = ref.object.sha;
+  const commit = await api(base + '/git/commits/' + commitSha);
+  const baseTree = commit.tree.sha;
+  const entries = [];
+  const seen = new Set();
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const targetPath = state.currentPath ? (state.currentPath + '/' + it.rel) : it.rel;
+    if (seen.has(targetPath)) continue;
+    seen.add(targetPath);
+    if (onProgress) onProgress('Lade hoch: ' + it.rel + ' (' + (i + 1) + ' / ' + items.length + ')…', i, items.length);
+    const b64 = await fileToBase64(it.file);
+    const blob = await api(base + '/git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) });
+    entries.push({ path: targetPath, mode: '100644', type: 'blob', sha: blob.sha });
+  }
+  if (!entries.length) throw new Error('Keine Dateien');
+  if (onProgress) onProgress('Erstelle Commit …', items.length, items.length);
+  const tree = await api(base + '/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: baseTree, tree: entries }) });
+  const newCommit = await api(base + '/git/commits', {
+    method: 'POST',
+    body: JSON.stringify({ message: message + ' (' + entries.length + ' Dateien)', tree: tree.sha, parents: [commitSha] }),
+  });
+  await api(base + '/git/refs/heads/' + encBranch, { method: 'PATCH', body: JSON.stringify({ sha: newCommit.sha }) });
+  return entries.map(function (e) { return e.path; });
+}
+
 async function doUpload() {
   const items = v2.uploadItems;
   if (!items.length) return showToast('Keine Dateien gewählt', 'error');
@@ -3520,31 +3611,70 @@ async function doUpload() {
   let okCount = 0;
   let errCount = 0;
   const addedPaths = [];
+  const confirmBtn = $('uploadConfirm');
+  if (confirmBtn) confirmBtn.disabled = true;
 
-  for (let i = 0; i < total; i++) {
-    const it = items[i];
-    const targetPath = state.currentPath ? (state.currentPath + '/' + it.rel) : it.rel;
-    try {
-      label.textContent = 'Lade ' + it.rel + ' (' + (i + 1) + ' / ' + total + ')…';
-      const b64 = await fileToBase64(it.file);
-      await putFileFast(targetPath, b64, message + ': ' + it.rel);
-      okCount++;
-      treeAdd({ path: targetPath, type: 'blob', sha: '', size: it.file.size });
-      addedPaths.push(targetPath);
-      logEntry(logBox, true, targetPath);
-    } catch (e) {
-      errCount++;
-      logEntry(logBox, false, targetPath + ': ' + e.message);
+  try {
+    if (total > 1) {
+      try {
+        const paths = await uploadBatchToGit(items, message, function (text, done, tot) {
+          label.textContent = text;
+          fill.style.width = (tot ? Math.round((done / tot) * 100) : 0) + '%';
+        });
+        const byPath = new Map();
+        items.forEach(function (it) {
+          const targetPath = state.currentPath ? (state.currentPath + '/' + it.rel) : it.rel;
+          if (!byPath.has(targetPath)) byPath.set(targetPath, it);
+        });
+        paths.forEach(function (p) {
+          const it = byPath.get(p);
+          treeAdd({ path: p, type: 'blob', sha: '', size: it ? it.file.size : 0 });
+          addedPaths.push(p);
+          logEntry(logBox, true, p);
+          okCount++;
+        });
+        fill.style.width = '100%';
+        label.textContent = okCount + ' Datei(en) in 1 Commit hochgeladen';
+        showToast('Upload abgeschlossen: ' + okCount + ' Datei(en), 1 Commit', 'success');
+        $('uploadOverlay').classList.remove('show');
+        v2.uploadItems = [];
+        syncTreeInBackground(addedPaths);
+        return;
+      } catch (e) {
+        console.warn('Sammel-Upload fehlgeschlagen, lade einzeln:', e);
+        logEntry(logBox, false, 'Sammel-Upload fehlgeschlagen (' + e.message + ') – lade einzeln…');
+        fill.style.width = '0%';
+        clear(logBox);
+        logBox.style.display = 'none';
+      }
     }
-    fill.style.width = (((i + 1) / total) * 100) + '%';
-    label.textContent = (i + 1) + ' / ' + total + ' · ' + okCount + ' OK · ' + errCount + ' Fehler';
-  }
 
-  const btn = $('uploadConfirm');
-  if (btn) btn.disabled = false;
-  showToast('Upload abgeschlossen: ' + okCount + ' OK, ' + errCount + ' Fehler', errCount ? 'warning' : 'success');
-  $('uploadOverlay').classList.remove('show');
-  if (okCount > 0) syncTreeInBackground(addedPaths);
+    for (let i = 0; i < total; i++) {
+      const it = items[i];
+      const targetPath = state.currentPath ? (state.currentPath + '/' + it.rel) : it.rel;
+      try {
+        label.textContent = 'Lade ' + it.rel + ' (' + (i + 1) + ' / ' + total + ')…';
+        const b64 = await fileToBase64(it.file);
+        await putFileFast(targetPath, b64, message + ': ' + it.rel);
+        okCount++;
+        treeAdd({ path: targetPath, type: 'blob', sha: '', size: it.file.size });
+        addedPaths.push(targetPath);
+        logEntry(logBox, true, targetPath);
+      } catch (e) {
+        errCount++;
+        logEntry(logBox, false, targetPath + ': ' + e.message);
+      }
+      fill.style.width = (((i + 1) / total) * 100) + '%';
+      label.textContent = (i + 1) + ' / ' + total + ' · ' + okCount + ' OK · ' + errCount + ' Fehler';
+    }
+
+    showToast('Upload abgeschlossen: ' + okCount + ' OK, ' + errCount + ' Fehler', errCount ? 'warning' : 'success');
+    $('uploadOverlay').classList.remove('show');
+    v2.uploadItems = [];
+    if (okCount > 0) syncTreeInBackground(addedPaths);
+  } finally {
+    if (confirmBtn) confirmBtn.disabled = false;
+  }
 }
 
 /* ---------- delete (with undo for single files) ---------- */
@@ -4137,6 +4267,7 @@ $('newRepoName').addEventListener('keydown', function (e) {
 
 /* toolbar */
 $('pickBtn').addEventListener('click', openDevicePicker);
+$('folderUpBtn').addEventListener('click', openFolderPicker);
 $('zipDownBtn').addEventListener('click', downloadFolderZip);
 $('searchBtn').addEventListener('click', function () { openPalette('files'); });
 

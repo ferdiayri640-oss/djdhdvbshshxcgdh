@@ -59,6 +59,9 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
+      - name: Add native folder picker plugin
+        run: node patch-android.mjs
+
       - name: Build debug APK
         run: |
           cd android
@@ -78,5 +81,5 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk nebula-repo-studio.apk
           ls -lh nebula-repo-studio.apk
-          gh release view nebula-apk > /dev/null 2>&1 || gh release create nebula-apk --title "Nebula Repo Studio APK" --notes "Android app for Nebula Repo Studio (github3.html). Manage GitHub repos from your phone: pick files and folders from the device, edit files, download ZIPs, restore commits. Built from /nebula-app by GitHub Actions. Download nebula-repo-studio.apk below." --latest=false
+          gh release view nebula-apk > /dev/null 2>&1 || gh release create nebula-apk --title "Nebula Repo Studio APK" --notes "Android app for Nebula Repo Studio (github3.html). Manage GitHub repos from your phone: pick files and whole folders (with all subfolders) from the device, upload in one commit, edit files, download ZIPs, restore commits. Built from /nebula-app by GitHub Actions. Download nebula-repo-studio.apk below." --latest=false
           gh release upload nebula-apk nebula-repo-studio.apk --clobber
