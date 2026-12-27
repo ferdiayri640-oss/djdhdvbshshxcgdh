@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nebula Repo Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root {
+    --bg-0: #050814;
+    --bg-1: #0a1024;
+    --bg-2: #0f1730;
+    --bg-3: #152046;
+    --border: #1e2b52;
+    --border-hi: #2a3c6e;
+    --text: #e6ecff;
+    --text-dim: #8a9bc8;
+    --text-faint: #56658f;
+    --neon: #2f8fff;
+    --neon-2: #00e5ff;
+    --neon-3: #7c5cff;
+    --neon-glow: rgba(47, 143, 255, .55);
+    --neon-glow-2: rgba(0, 229, 255, .35);
+    --success: #22e3a0;
+    --danger: #ff4d6d;
+    --warning: #ffb547;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --shadow: 0 10px 40px rgba(0,0,0,.55);
+    --shadow-neon: 0 0 24px var(--neon-glow), 0 0 60px var(--neon-glow-2);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg-0);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -2;
+    background:
+      radial-gradient(1000px 600px at 15% -10%, rgba(47,143,255,.18), transparent 60%),
+      radial-gradient(900px 500px at 90% 110%, rgba(124,92,255,.16), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1));
+  }
+  .bg-grid::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(47,143,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(47,143,255,.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%);
+    animation: gridDrift 30s linear infinite;
+  }
+  @keyframes gridDrift {
+    from { background-position: 0 0, 0 0; }
+    to   { background-position: 44px 44px, 44px 44px; }
+  }
+  .bg-orb {
+    position: fixed; border-radius: 50%; filter: blur(70px);
+    opacity: .55; z-index: -1; pointer-events: none;
+    animation: orbFloat 18s ease-in-out infinite;
+  }
+  .bg-orb.one { width: 380px; height: 380px; top: -120px; left: -100px; background: #1b6bff; }
+  .bg-orb.two { width: 320px; height: 320px; bottom: -140px; right: -80px; background: #7c5cff; animation-delay: -6s; }
+  .bg-orb.three { width: 240px; height: 240px; top: 40%; right: 20%; background: #00e5ff; opacity: .25; animation-delay: -12s; }
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(30px, -40px) scale(1.08); }
+  }
+
+  #loginScreen {
+    position: fixed; inset: 0; z-index: 500;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    background: rgba(5, 8, 20, .55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .login-card {
+    width: 100%; max-width: 440px;
+    background: linear-gradient(180deg, rgba(21,32,70,.92), rgba(15,23,48,.92));
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.75rem;
+    box-shadow: var(--shadow), 0 0 60px rgba(47,143,255,.18);
+    position: relative; overflow: hidden;
+    animation: popIn .35s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes popIn {
+    from { transform: translateY(14px) scale(.97); opacity: 0; }
+    to   { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .login-card::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(400px 200px at 50% -20%, rgba(0,229,255,.25), transparent 60%);
+    pointer-events: none;
+  }
+  .login-logo {
+    width: 56px; height: 56px; margin: 0 auto .75rem;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--neon), var(--neon-3));
+    box-shadow: var(--shadow-neon);
+    font-size: 28px;
+  }
+  .login-title {
+    text-align: center; font-size: 20px; font-weight: 800;
+    letter-spacing: .3px; margin: 0 0 .25rem;
+    background: linear-gradient(90deg, #fff, #9ecbff, #00e5ff);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .login-sub { text-align: center; color: var(--text-dim); font-size: 13px; margin: 0 0 1.5rem; }
+
+  .input, select.input {
+    background: rgba(10,16,36,.75);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: .55rem .75rem;
+    border-radius: var(--radius);
+    font-size: 13px; outline: none; width: 100%;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+    font-family: inherit;
+  }
+  .input:focus {
+    border-color: var(--neon);
+    box-shadow: 0 0 0 3px rgba(47,143,255,.18);
+    background: rgba(10,16,36,.95);
+  }
+  .input::placeholder { color: var(--text-faint); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: .45rem;
+    background: rgba(21,32,70,.7);
+    border: 1px solid var(--border-hi);
+    color: var(--text);
+    padding: .55rem .85rem;
+    border-radius: var(--radius);
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: transform .1s, background .15s, border-color .15s, box-shadow .15s;
+    -webkit-tap-highlight-color: transparent;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--bg-3); border-color: var(--neon); }
+  .btn:active { transform: scale(.97); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--neon), var(--neon-3));
+    border-color: transparent; color: #fff;
+    box-shadow: 0 6px 20px rgba(47,143,255,.35);
+  }
+  .btn.primary:hover { box-shadow: 0 8px 28px rgba(47,143,255,.55), 0 0 0 1px var(--neon-2); }
+  .btn.danger { color: var(--danger); border-color: rgba(255,77,109,.4); }
+  .btn.danger:hover { background: rgba(255,77,109,.12); border-color: var(--danger); }
+  .btn.ghost { background: transparent; border-color: var(--border); }
+  .btn.ghost:hover { background: rgba(47,143,255,.08); border-color: var(--neon); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .btn.icon-only { padding: .55rem; font-size: 15px; line-height: 1; }
+  .btn.full { width: 100%; }
+  .btn.small { padding: .3rem .55rem; font-size: 12px; }
+
+  .topbar {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .7rem .9rem;
+    background: linear-gradient(180deg, rgba(15,23,48,.9), rgba(10,16,36,.75));
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0; position: relative; z-index: 60;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .topbar::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--neon), var(--neon-2), var(--neon-3), transparent);
+    opacity: .7;
+  }
+  .brand {
+    display: flex; align-items: center; gap: .55rem;
+    font-weight: 800; font-size: 15px; letter-spacing: .3px;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--neon), var(--neon-3));
+    box-shadow: 0 0 18px rgba(47,143,255,.6);
+    font-size: 16px;
+  }
+  .brand-text {
+    background: linear-gradient(90deg, #fff, #9ecbff);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .topbar .spacer { flex: 1; }
+  .user-chip {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .35rem .7rem .35rem .4rem;
+    background: rgba(21,32,70,.7);
+    border: 1px solid var(--border-hi);
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .user-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--neon-2), var(--neon-3));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .user-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .6; transform: scale(1.25); }
+  }
+
+  .layout { display: flex; flex: 1; min-height: 0; position: relative; }
+  .sidebar {
+    width: 290px;
+    background: linear-gradient(180deg, rgba(15,23,48,.85), rgba(10,16,36,.85));
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+    transition: width .22s cubic-bezier(.4,0,.2,1), border-color .22s;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .sidebar.collapsed { width: 0; border-right-color: transparent; }
+  .sidebar-header {
+    padding: .8rem .9rem; border-bottom: 1px solid var(--border);
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-dim); font-weight: 700;
+    white-space: nowrap;
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  }
+  .sidebar-close {
+    display: none; background: none; border: none;
+    color: var(--text-dim); font-size: 18px; cursor: pointer;
+    padding: 0 .2rem;
+  }
+  .repo-search-wrap { padding: .5rem .7rem; border-bottom: 1px solid var(--border); }
+  .repo-list { overflow-y: auto; flex: 1; }
+  .repo-item {
+    padding: .6rem .9rem; cursor: pointer;
+    border-bottom: 1px solid rgba(30,43,82,.5);
+    transition: background .12s, border-color .12s;
+    white-space: nowrap; overflow: hidden; position: relative;
+  }
+  .repo-item:hover { background: rgba(47,143,255,.08); }
+  .repo-item.active {
+    background: linear-gradient(90deg, rgba(47,143,255,.18), transparent);
+    border-left: 3px solid var(--neon);
+    padding-left: calc(.9rem - 3px);
+    box-shadow: inset 0 0 24px rgba(47,143,255,.12);
+  }
+  .repo-name {
+    font-weight: 700; font-size: 13px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .repo-meta {
+    font-size: 11px; color: var(--text-dim);
+    display: flex; gap: .4rem; margin-top: 3px; align-items: center;
+  }
+  .badge {
+    display: inline-block; padding: 0 .45rem;
+    border-radius: 999px; font-size: 10px;
+    border: 1px solid var(--border);
+    color: var(--text-dim); font-weight: 600;
+  }
+  .badge.private { color: var(--warning); border-color: rgba(255,181,71,.5); }
+  .badge.public { color: var(--success); border-color: rgba(34,227,160,.5); }
+
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .toolbar {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .55rem .8rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15,23,48,.55);
+    flex-wrap: wrap; flex-shrink: 0;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .breadcrumb {
+    display: flex; align-items: center; gap: .25rem;
+    font-size: 13px; flex: 1; min-width: 140px; overflow: hidden;
+  }
+  .breadcrumb a {
+    color: var(--neon-2); text-decoration: none;
+    cursor: pointer; white-space: nowrap;
+    transition: color .15s, text-shadow .15s;
+  }
+  .breadcrumb a:hover { color: #fff; text-shadow: 0 0 12px var(--neon-2); }
+  .breadcrumb .sep { color: var(--text-faint); }
+  .breadcrumb .current { color: var(--text); font-weight: 700; }
+
+  .content { flex: 1; display: flex; min-height: 0; }
+  .file-pane {
+    flex: 1; overflow-y: auto; padding: .4rem 0; min-width: 0;
+  }
+  .file-pane.with-preview { flex: 0 0 50%; border-right: 1px solid var(--border); }
+
+  .file-row {
+    display: flex; align-items: center; gap: .6rem;
+    padding: .55rem 1rem; cursor: pointer;
+    border-bottom: 1px solid transparent;
+    transition: background .12s, border-color .12s, opacity .2s, transform .2s;
+    position: relative;
+  }
+  .file-row.newly-added {
+    animation: rowPop .4s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes rowPop {
+    from { opacity: 0; transform: translateY(-8px); background: rgba(34,227,160,.25); }
+    to   { opacity: 1; transform: translateY(0); background: transparent; }
+  }
+  .file-row.removing {
+    opacity: 0;
+    transform: translateX(-30px);
+    pointer-events: none;
+  }
+  .file-row:hover {
+    background: rgba(47,143,255,.08);
+    border-bottom-color: rgba(47,143,255,.2);
+  }
+  .file-row.selected {
+    background: rgba(47,143,255,.14);
+    border-left: 3px solid var(--neon);
+    padding-left: calc(1rem - 3px);
+  }
+  .file-row .icon { font-size: 16px; flex-shrink: 0; }
+  .file-row.folder .icon { color: var(--neon-2); }
+  .file-row.file .icon { color: var(--text-dim); }
+  .file-row .name {
+    flex: 1; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .file-row .size { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+  .file-row .actions { display: flex; gap: .25rem; opacity: 0; transition: opacity .12s; }
+  .file-row:hover .actions { opacity: 1; }
+  .file-row .actions .btn { padding: .25rem .45rem; font-size: 12px; }
+
+  .empty-state {
+    padding: 3rem 1rem; text-align: center; color: var(--text-dim);
+  }
+  .empty-state .big {
+    font-size: 42px; margin-bottom: .5rem;
+    filter: drop-shadow(0 0 18px rgba(47,143,255,.6));
+  }
+
+  .preview-pane {
+    flex: 1; display: flex; flex-direction: column;
+    min-width: 0; background: rgba(10,16,36,.35);
+  }
+  .preview-header {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15,23,48,.7);
+    flex-shrink: 0;
+  }
+  .preview-header .title {
+    font-weight: 700; flex: 1;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: var(--mono); font-size: 12.5px;
+    color: var(--neon-2);
+  }
+  .preview-body { flex: 1; overflow: auto; padding: 1rem; }
+  .preview-body pre {
+    margin: 0; font-family: var(--mono);
+    font-size: 12.5px; line-height: 1.65;
+    white-space: pre; tab-size: 2;
+    color: #cfe0ff;
+  }
+  .preview-body img {
+    max-width: 100%; height: auto;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-hi);
+    box-shadow: 0 0 30px rgba(47,143,255,.18);
+  }
+  .preview-body iframe {
+    width: 100%; height: 100%;
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+  .preview-body video {
+    max-width: 100%;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-hi);
+  }
+  .preview-meta {
+    font-size: 12px; color: var(--text-dim);
+    padding: .5rem 1rem;
+    border-top: 1px solid var(--border);
+    background: rgba(15,23,48,.7);
+    flex-shrink: 0;
+    display: flex; gap: 1rem; flex-wrap: wrap;
+  }
+  .preview-placeholder {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    color: var(--text-dim); text-align: center; padding: 2rem;
+  }
+
+  .md { line-height: 1.65; font-size: 13.5px; }
+  .md h1, .md h2, .md h3 { margin: .8em 0 .4em; line-height: 1.25; color: #fff; }
+  .md h1 { font-size: 22px; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+  .md h2 { font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: .25em; }
+  .md h3 { font-size: 15px; }
+  .md code {
+    background: rgba(47,143,255,.12);
+    padding: .1em .35em; border-radius: 4px;
+    font-family: var(--mono); font-size: 12.5px;
+    color: var(--neon-2);
+  }
+  .md pre {
+    background: rgba(5,8,20,.9);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .75rem; overflow-x: auto; margin: .6em 0;
+  }
+  .md pre code { background: none; padding: 0; color: #cfe0ff; }
+  .md blockquote {
+    border-left: 3px solid var(--neon);
+    margin: .6em 0; padding: .2em .9em;
+    color: var(--text-dim);
+    background: rgba(47,143,255,.06);
+    border-radius: 0 6px 6px 0;
+  }
+  .md a { color: var(--neon-2); }
+  .md ul, .md ol { padding-left: 1.5em; }
+  .md table { border-collapse: collapse; margin: .6em 0; }
+  .md th, .md td { border: 1px solid var(--border); padding: .35em .6em; }
+  .md th { background: rgba(47,143,255,.1); }
+
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(5,8,20,.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100; padding: 1rem;
+    animation: fadeIn .18s ease;
+  }
+  .overlay.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: linear-gradient(180deg, rgba(21,32,70,.98), rgba(15,23,48,.98));
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow), 0 0 60px rgba(47,143,255,.15);
+    max-width: 620px; width: 100%; max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    animation: popIn .25s cubic-bezier(.2,.9,.3,1.1);
+  }
+  .modal-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,16,36,.5);
+  }
+  .modal-body { padding: 1.25rem; overflow-y: auto; flex: 1; }
+  .modal-footer {
+    padding: .8rem 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: .5rem;
+    flex-shrink: 0; background: rgba(10,16,36,.4);
+  }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label {
+    display: block; font-size: 12px; color: var(--text-dim);
+    margin-bottom: .35rem; font-weight: 600;
+  }
+  .form-group .hint { font-size: 12px; color: var(--text-dim); margin-top: .35rem; }
+  .dropzone {
+    border: 2px dashed var(--border-hi);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.25rem;
+    text-align: center; color: var(--text-dim);
+    transition: border-color .15s, background .15s, box-shadow .15s;
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+  }
+  .dropzone.dragover {
+    border-color: var(--neon-2);
+    background: rgba(0,229,255,.08);
+    box-shadow: 0 0 24px rgba(0,229,255,.25);
+  }
+  .dropzone .big {
+    font-size: 34px;
+    filter: drop-shadow(0 0 12px rgba(47,143,255,.6));
+  }
+  .dropzone .picked {
+    color: var(--success); font-weight: 600; font-size: 13px;
+    word-break: break-all;
+  }
+  .dropzone .error { color: var(--danger); font-size: 12px; }
+  .file-input-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    opacity: 0; pointer-events: none; overflow: hidden;
+  }
+
+  .toast-container {
+    position: fixed; bottom: 1rem; right: 1rem;
+    display: flex; flex-direction: column; gap: .5rem;
+    z-index: 600; max-width: calc(100vw - 2rem);
+  }
+  .toast {
+    background: linear-gradient(180deg, rgba(21,32,70,.98), rgba(15,23,48,.98));
+    border: 1px solid var(--border-hi);
+    border-left: 3px solid var(--neon);
+    padding: .7rem .95rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    font-size: 13px; max-width: 380px;
+    animation: slideIn .25s cubic-bezier(.2,.9,.3,1.1);
+    word-break: break-word;
+  }
+  .toast.success { border-left-color: var(--success); box-shadow: 0 0 24px rgba(34,227,160,.18); }
+  .toast.error { border-left-color: var(--danger); box-shadow: 0 0 24px rgba(255,77,109,.18); }
+  .toast.warning { border-left-color: var(--warning); }
+  @keyframes slideIn {
+    from { transform: translateX(120%); opacity: 0; }
+    to   { transform: translateX(0); opacity: 1; }
+  }
+
+  .progress-bar {
+    height: 6px; background: rgba(10,16,36,.8);
+    border-radius: 3px; overflow: hidden; margin-top: .5rem;
+    border: 1px solid var(--border);
+  }
+  .progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon), var(--neon-2), var(--neon-3));
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+    transition: width .2s;
+    box-shadow: 0 0 12px var(--neon-glow);
+  }
+  @keyframes shimmer {
+    from { background-position: 0 0; }
+    to   { background-position: 200% 0; }
+  }
+  .progress-label {
+    font-size: 12px; color: var(--text-dim);
+    margin-top: .4rem; text-align: center;
+    font-family: var(--mono);
+  }
+
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(47,143,255,.25);
+    border-top-color: var(--neon-2);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: inline-block;
+    box-shadow: 0 0 12px rgba(0,229,255,.4);
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .sidebar-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(5,8,20,.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 45;
+  }
+  .sidebar-backdrop.show { display: block; }
+
+  .log-list {
+    max-height: 200px; overflow-y: auto; margin-top: .6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: rgba(5,8,20,.7);
+    font-family: var(--mono); font-size: 11.5px;
+  }
+  .log-entry {
+    padding: .3rem .6rem;
+    border-bottom: 1px solid rgba(30,43,82,.4);
+    display: flex; gap: .5rem; align-items: center;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-entry .st { flex-shrink: 0; }
+  .log-entry.ok .st { color: var(--success); }
+  .log-entry.err .st { color: var(--danger); }
+  .log-entry .msg {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  .history-item {
+    padding: .6rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-item .msg {
+    font-weight: 600; margin-bottom: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .history-item .meta {
+    font-size: 12px; color: var(--text-dim);
+  }
+  .history-item .sha {
+    font-family: var(--mono); color: var(--neon-2);
+  }
+
+  .sync-indicator {
+    display: none;
+    align-items: center;
+    gap: .4rem;
+    font-size: 11px;
+    color: var(--text-dim);
+    padding: 0 .5rem;
+  }
+  .sync-indicator.show { display: flex; }
+
+  @media (max-width: 768px) {
+    .topbar { flex-wrap: nowrap; gap: .35rem; padding: .5rem; }
+    .brand-text { display: none; }
+    .sidebar {
+      position: fixed; left: -300px; top: 0; bottom: 0;
+      z-index: 50;
+      transition: left .22s cubic-bezier(.4,0,.2,1);
+      width: 290px;
+      box-shadow: 8px 0 40px rgba(0,0,0,.6);
+    }
+    .sidebar.open { left: 0; }
+    .sidebar.collapsed { width: 290px; left: -300px; }
+    .sidebar-close { display: block; }
+    .file-pane.with-preview { flex: 1; border-right: none; }
+    .preview-pane { position: fixed; inset: 0; z-index: 40; display: none; }
+    .preview-pane.open { display: flex; }
+    .file-row .actions { opacity: 1; }
+    .modal-footer .btn { flex: 1; }
+    .user-name { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orb one"></div>
+<div class="bg-orb two"></div>
+<div class="bg-orb three"></div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">🌌</div>
+    <h1 class="login-title">Nebula Repo Studio</h1>
+    <p class="login-sub">GitHub-Token eingeben und loslegen</p>
+
+    <div class="form-group">
+      <label for="loginToken">Personal Access Token (Scope: repo)</label>
+      <input class="input" id="loginToken" type="password" placeholder="ghp_…" autocomplete="off">
+      <div class="hint">
+        Erstelle einen Token auf
+        <a href="https://github.com/settings/tokens" target="_blank" rel="noopener" style="color:var(--neon-2)">github.com/settings/tokens</a>
+        mit dem Scope <code>repo</code>.
+      </div>
+    </div>
+    <button class="btn primary full" id="loginBtn" type="button">Verbinden</button>
+    <div class="hint" style="text-align:center; margin-top:1rem; font-size:12px; color:var(--text-dim)">
+      Der Token bleibt nur in dieser Sitzung (sessionStorage).
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="btn icon-only ghost" id="menuToggle" title="Sidebar (Strg+B)" type="button">☰</button>
+  <div class="brand">
+    <div class="brand-mark">🌌</div>
+    <span class="brand-text">Nebula Repo Studio</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="sync-indicator" id="syncIndicator">
+    <span class="spinner" style="width:12px;height:12px;border-width:2px"></span>
+    <span>Synchronisiere…</span>
+  </div>
+  <div class="user-chip" id="userChip" title="GitHub-Konto">
+    <div class="user-avatar" id="userAvatar">?</div>
+    <span class="user-name" id="userName">–</span>
+    <span class="dot"></span>
+  </div>
+  <button class="btn icon-only ghost" id="logoutBtn" title="Abmelden" type="button">⏻</button>
+</div>
+
+<!-- SIDEBAR BACKDROP -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span>Repositories <span id="repoCount"></span></span>
+      <button class="sidebar-close" id="sidebarClose" title="Schließen" type="button">✕</button>
+    </div>
+    <div class="repo-search-wrap">
+      <input class="input" id="repoSearch" placeholder="🔍 Repos filtern…" autocomplete="off">
+    </div>
+    <div class="repo-list" id="repoList">
+      <div class="empty-state">
+        <div class="big">🔑</div>
+        Token eingeben und verbinden
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <button class="btn icon-only ghost" id="backBtn" style="display:none" title="Zurück (Alt+←)" type="button">←</button>
+      <button class="btn icon-only ghost" id="forwardBtn" style="display:none" title="Vorwärts (Alt+→)" type="button">→</button>
+      <button class="btn icon-only ghost" id="upBtn" style="display:none" title="Übergeordneter Ordner (Alt+↑)" type="button">↑</button>
+      <div class="breadcrumb" id="breadcrumb">
+        <span class="current">Kein Repository geladen</span>
+      </div>
+      <select class="input" id="branchSelect" style="width:auto; display:none" title="Branch"></select>
+      <button class="btn icon-only ghost" id="newBranchBtn" style="display:none" title="Neuen Branch erstellen" type="button">＋</button>
+      <button class="btn icon-only ghost" id="refreshBtn" style="display:none" title="Neu laden (F5)" type="button">↻</button>
+      <button class="btn small" id="newFolderBtn" style="display:none" title="Neuen Ordner erstellen" type="button">📁＋</button>
+      <button class="btn primary small" id="uploadBtn" style="display:none" type="button">⬆ Hochladen</button>
+      <button class="btn small" id="zipBtn" style="display:none" type="button">🗜 ZIP</button>
+      <button class="btn icon-only ghost" id="historyBtn" style="display:none" title="Commit-Historie" type="button">🕘</button>
+    </div>
+
+    <div class="content">
+      <div class="file-pane" id="filePane">
+        <div class="empty-state">
+          <div class="big">📁</div>
+          Wähle links ein Repository aus
+        </div>
+      </div>
+
+      <div class="preview-pane" id="previewPane" style="display:none">
+        <div class="preview-header">
+          <span class="title" id="previewTitle"></span>
+          <button class="btn small" id="downloadBtn" title="Herunterladen" type="button">⬇</button>
+          <button class="btn small" id="renameBtn" title="Umbenennen" type="button">✏️</button>
+          <button class="btn icon-only ghost" id="previewClose" title="Schließen (Esc)" type="button">✕</button>
+        </div>
+        <div class="preview-body" id="previewBody"></div>
+        <div class="preview-meta" id="previewMeta"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- UPLOAD MODAL -->
+<div class="overlay" id="uploadOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Dateien hochladen</span>
+      <button class="btn icon-only ghost" id="uploadCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Zielordner</label>
+        <input class="input" id="uploadTarget" readonly>
+      </div>
+      <div class="dropzone" id="uploadDropzone">
+        <div class="big">📤</div>
+        <div>Dateien hierher ziehen</div>
+        <button class="btn primary" type="button" id="uploadPickBtn">Dateien auswählen</button>
+        <div class="picked" id="uploadFileList"></div>
+      </div>
+      <input type="file" id="uploadFileInput" class="file-input-hidden" multiple>
+      <div class="form-group" style="margin-top:1rem">
+        <label for="uploadMessage">Commit-Nachricht</label>
+        <input class="input" id="uploadMessage" placeholder="Upload via Nebula Studio">
+      </div>
+      <div class="progress-bar" id="uploadProgress" style="display:none"><div class="fill" id="uploadFill" style="width:0%"></div></div>
+      <div class="progress-label" id="uploadProgressLabel"></div>
+      <div class="log-list" id="uploadLog" style="display:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="uploadCancel" type="button">Abbrechen</button>
+      <button class="btn primary" id="uploadConfirm" type="button">Hochladen</button>
+    </div>
+  </div>
+</div>
+
+<!-- ZIP MODAL -->
+<div class="overlay" id="zipOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span>ZIP entpacken & hochladen</span>
+      <button class="btn icon-only ghost" id="zipCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Zielordner</label>
+        <input class="input" id="zipTarget" readonly>
+      </div>
+      <div class="dropzone" id="zipDropzone">
+        <div class="big">🗜</div>
+        <div>ZIP-Datei hierher ziehen</div>
+        <button class="btn primary" type="button" id="zipPickBtn">ZIP-Datei auswählen</button>
+        <div class="picked" id="zipFileList"></div>
+        <div class="error" id="zipError"></div>
+      </div>
+      <input type="file" id="zipFileInput" class="file-input-hidden" accept=".zip,application/zip,application/x-zip-compressed">
+      <div class="form-group" style="margin-top:1rem">
+        <label for="zipMessage">Commit-Nachricht</label>
+        <input class="input" id="zipMessage" placeholder="ZIP-Upload via Nebula Studio">
+      </div>
+      <div class="progress-bar" id="zipProgress" style="display:none"><div class="fill" id="zipFill" style="width:0%"></div></div>
+      <div class="progress-label" id="zipProgressLabel"></div>
+      <div class="log-list" id="zipLog" style="display:none"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="zipCancel" type="button">Abbrechen</button>
+      <button class="btn primary" id="zipConfirm" type="button">Entpacken & hochladen</button>
+    </div>
+  </div>
+</div>
+
+<!-- BRANCH MODAL -->
+<div class="overlay" id="branchOverlay">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span>Neuen Branch erstellen</span>
+      <button class="btn icon-only ghost" id="branchCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="newBranchName">Branch-Name</label>
+        <input class="input" id="newBranchName" placeholder="feature/neuer-branch">
+        <div class="hint">Basiert auf dem aktuell gewählten Branch.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="branchCancel" type="button">Abbrechen</button>
+      <button class="btn primary" id="createBranchBtn" type="button">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME MODAL -->
+<div class="overlay" id="renameOverlay">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span>Datei umbenennen</span>
+      <button class="btn icon-only ghost" id="renameCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="renamePath">Neuer Pfad</label>
+        <input class="input" id="renamePath" placeholder="pfad/zur/datei.txt">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="renameCancel" type="button">Abbrechen</button>
+      <button class="btn primary" id="renameConfirmBtn" type="button">Umbenennen</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW FOLDER MODAL -->
+<div class="overlay" id="folderOverlay">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span>Neuen Ordner erstellen</span>
+      <button class="btn icon-only ghost" id="folderCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="newFolderName">Ordner-Name</label>
+        <input class="input" id="newFolderName" placeholder="mein-ordner">
+        <div class="hint">
+          Es wird eine kleine <code>.gitkeep</code>-Datei angelegt, damit GitHub den Ordner speichert. Du kannst sie später jederzeit löschen.
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="folderCancel" type="button">Abbrechen</button>
+      <button class="btn primary" id="createFolderBtn" type="button">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY MODAL -->
+<div class="overlay" id="historyOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span>Letzte Commits</span>
+      <button class="btn icon-only ghost" id="historyCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body" id="historyBody">
+      <div class="empty-state">Noch nicht geladen</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+/* ============================================================
+   GLOBAL ERROR HANDLER
+   ============================================================ */
+window.addEventListener('error', function (e) {
+  console.error('Globaler Fehler:', e.error || e.message);
+  try { showToast('Fehler: ' + (e.message || 'unbekannt'), 'error', 5000); } catch (_) {}
+});
+window.addEventListener('unhandledrejection', function (e) {
+  console.error('Unbehandelte Promise-Ablehnung:', e.reason);
+  try {
+    showToast('Fehler: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)), 'error', 5000);
+  } catch (_) {}
+});
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const API = 'https://api.github.com';
+const SS_TOKEN = 'nebula_token';
+
+const state = {
+  token: '',
+  ghUser: null,
+  repos: [],
+  currentRepo: null,
+  currentBranch: '',
+  currentPath: '',
+  tree: [],
+  treeByPath: new Map(),
+  selectedFile: null,
+  uploadFiles: [],
+  zipFile: null,
+  navHistory: [{ path: '' }],
+  navIndex: 0,
+  repoFilter: '',
+  renameTarget: null,
+  pendingSync: 0,
+};
+
+/* ============================================================
+   DOM HELPERS
+   ============================================================ */
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function clear(node) {
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function showToast(msg, type, duration) {
+  const container = $('toastContainer');
+  if (!container) return;
+  const t = el('div', 'toast' + (type ? ' ' + type : ''), msg);
+  container.appendChild(t);
+  const dur = duration || 3500;
+  setTimeout(function () {
+    t.style.opacity = '0';
+    t.style.transition = 'opacity .3s';
+    setTimeout(function () {
+      if (t.parentNode) t.parentNode.removeChild(t);
+    }, 300);
+  }, dur);
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+function formatSize(bytes) {
+  if (bytes === undefined || bytes === null || isNaN(bytes)) return '';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+}
+
+/* ============================================================
+   SYNC INDICATOR
+   ============================================================ */
+function beginSync() {
+  state.pendingSync++;
+  $('syncIndicator').classList.add('show');
+}
+function endSync() {
+  state.pendingSync = Math.max(0, state.pendingSync - 1);
+  if (state.pendingSync === 0) $('syncIndicator').classList.remove('show');
+}
+
+/* ============================================================
+   GITHUB API
+   ============================================================ */
+async function api(path, options) {
+  options = options || {};
+  const res = await fetch(API + path, {
+    method: options.method || 'GET',
+    body: options.body,
+    headers: Object.assign({
+      'Authorization': 'Bearer ' + state.token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json',
+    }, options.headers || {}),
+  });
+  if (res.status === 204) return null;
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+  if (!res.ok) {
+    const msg = (data && data.message) ? data.message : ('HTTP ' + res.status);
+    const err = new Error(msg);
+    err.status = res.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+/* ============================================================
+   CONNECT
+   ============================================================ */
+async function connectGithub(token) {
+  state.token = token;
+  state.ghUser = await api('/user');
+  sessionStorage.setItem(SS_TOKEN, token);
+  await loadRepos();
+}
+
+/* ============================================================
+   REPOS
+   ============================================================ */
+async function loadRepos() {
+  const list = $('repoList');
+  clear(list);
+  const loading = el('div', 'empty-state');
+  loading.appendChild(el('span', 'spinner'));
+  loading.appendChild(document.createTextNode(' Lade Repositories…'));
+  list.appendChild(loading);
+
+  try {
+    let all = [];
+    for (let page = 1; page <= 5; page++) {
+      const batch = await api('/user/repos?type=all&per_page=100&page=' + page + '&sort=updated');
+      if (!Array.isArray(batch)) break;
+      all = all.concat(batch);
+      if (batch.length < 100) break;
+    }
+    state.repos = all;
+    $('repoCount').textContent = '(' + all.length + ')';
+    renderRepoList();
+  } catch (e) {
+    clear(list);
+    list.appendChild(el('div', 'empty-state', 'Fehler: ' + e.message));
+    showToast('Repos konnten nicht geladen werden: ' + e.message, 'error');
+  }
+}
+
+function renderRepoList() {
+  const list = $('repoList');
+  clear(list);
+  const filter = state.repoFilter.trim().toLowerCase();
+  const repos = filter
+    ? state.repos.filter(function (r) {
+        return (r.full_name || '').toLowerCase().indexOf(filter) !== -1 ||
+               (r.language || '').toLowerCase().indexOf(filter) !== -1;
+      })
+    : state.repos;
+
+  if (!repos.length) {
+    list.appendChild(el('div', 'empty-state', 'Keine Repositories gefunden'));
+    return;
+  }
+  repos.forEach(function (r) {
+    const item = el('div', 'repo-item');
+    item.dataset.fullName = r.full_name;
+    if (state.currentRepo && state.currentRepo.full_name === r.full_name) {
+      item.classList.add('active');
+    }
+    item.appendChild(el('div', 'repo-name', r.name));
+    const meta = el('div', 'repo-meta');
+    meta.appendChild(el('span', 'badge ' + (r.private ? 'private' : 'public'), r.private ? 'privat' : 'public'));
+    if (r.language) meta.appendChild(el('span', '', r.language));
+    item.appendChild(meta);
+    item.addEventListener('click', function () {
+      selectRepo(r);
+      if (window.innerWidth <= 768) closeMobileSidebar();
+    });
+    list.appendChild(item);
+  });
+}
+
+/* ============================================================
+   SELECT REPO
+   ============================================================ */
+async function selectRepo(repo) {
+  state.currentRepo = {
+    owner: repo.owner.login,
+    name: repo.name,
+    full_name: repo.full_name,
+    default_branch: repo.default_branch || 'main',
+  };
+  state.currentBranch = state.currentRepo.default_branch;
+  state.currentPath = '';
+  state.selectedFile = null;
+  state.navHistory = [{ path: '' }];
+  state.navIndex = 0;
+  closePreview();
+
+  document.querySelectorAll('.repo-item').forEach(function (i) {
+    i.classList.toggle('active', i.dataset.fullName === repo.full_name);
+  });
+
+  try {
+    const branches = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name + '/branches?per_page=100');
+    const sel = $('branchSelect');
+    clear(sel);
+    if (Array.isArray(branches)) {
+      branches.forEach(function (b) {
+        const o = el('option');
+        o.value = b.name;
+        o.textContent = b.name;
+        sel.appendChild(o);
+      });
+    }
+    sel.value = state.currentBranch;
+    sel.style.display = '';
+  } catch (e) {
+    $('branchSelect').style.display = 'none';
+  }
+
+  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn']
+    .forEach(function (id) { $(id).style.display = ''; });
+
+  await loadTree();
+}
+
+/* ============================================================
+   TREE (laden)
+   ============================================================ */
+async function loadTree() {
+  if (!state.currentRepo) return;
+  const pane = $('filePane');
+  clear(pane);
+  const loading = el('div', 'empty-state');
+  loading.appendChild(el('span', 'spinner'));
+  loading.appendChild(document.createTextNode(' Lade Dateibaum…'));
+  pane.appendChild(loading);
+
+  try {
+    const data = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+      '/git/trees/' + encodeURIComponent(state.currentBranch) + '?recursive=1');
+    if (data.truncated) showToast('Dateibaum wurde abgeschnitten (zu viele Dateien)', 'warning', 5000);
+    state.tree = (data.tree || []).map(function (e) {
+      return { path: e.path, type: e.type, sha: e.sha, size: e.size };
+    });
+    state.treeByPath = new Map(state.tree.map(function (e) { return [e.path, e]; }));
+    renderBreadcrumb();
+    renderFileList();
+    updateNavButtons();
+  } catch (e) {
+    clear(pane);
+    pane.appendChild(el('div', 'empty-state', 'Fehler: ' + e.message));
+    showToast('Baum konnte nicht geladen werden: ' + e.message, 'error');
+  }
+}
+
+/* ============================================================
+   OPTIMISTISCHE TREE-UPDATES
+   ============================================================ */
+function treeAdd(entry) {
+  // Entfernt einen evtl. vorhandenen Eintrag mit gleichem Pfad, fügt neuen hinzu
+  state.tree = state.tree.filter(function (e) { return e.path !== entry.path; });
+  state.tree.push(entry);
+  state.treeByPath.set(entry.path, entry);
+  renderFileList();
+}
+
+function treeRemove(pathPrefix) {
+  // Entfernt Datei oder rekursiv alle Einträge unter einem Ordner
+  state.tree = state.tree.filter(function (e) {
+    if (e.path === pathPrefix) return false;
+    if (e.path.indexOf(pathPrefix + '/') === 0) return false;
+    return true;
+  });
+  state.treeByPath = new Map(state.tree.map(function (e) { return [e.path, e]; }));
+  renderFileList();
+}
+
+function treeRemoveExact(path) {
+  state.tree = state.tree.filter(function (e) { return e.path !== path; });
+  state.treeByPath.delete(path);
+  renderFileList();
+}
+
+/* ============================================================
+   BREADCRUMB & NAVIGATION
+   ============================================================ */
+function navigateTo(path, pushHistory) {
+  if (pushHistory === undefined) pushHistory = true;
+  state.currentPath = path;
+  if (pushHistory) {
+    state.navHistory = state.navHistory.slice(0, state.navIndex + 1);
+    state.navHistory.push({ path: path });
+    state.navIndex = state.navHistory.length - 1;
+  }
+  updateNavButtons();
+  renderBreadcrumb();
+  renderFileList();
+  closePreview();
+}
+
+function updateNavButtons() {
+  const back = $('backBtn');
+  const forward = $('forwardBtn');
+  if (back) back.disabled = state.navIndex <= 0;
+  if (forward) forward.disabled = state.navIndex >= state.navHistory.length - 1;
+}
+
+function renderBreadcrumb() {
+  const bc = $('breadcrumb');
+  clear(bc);
+  if (!state.currentRepo) {
+    bc.appendChild(el('span', 'current', 'Kein Repository geladen'));
+    return;
+  }
+  const repoLink = el('a', '', state.currentRepo.full_name);
+  repoLink.addEventListener('click', function () { navigateTo(''); });
+  bc.appendChild(repoLink);
+
+  if (state.currentPath) {
+    const parts = state.currentPath.split('/');
+    let acc = '';
+    parts.forEach(function (part, idx) {
+      acc = acc ? (acc + '/' + part) : part;
+      bc.appendChild(el('span', 'sep', '/'));
+      if (idx === parts.length - 1) {
+        bc.appendChild(el('span', 'current', part));
+      } else {
+        const link = el('a', '', part);
+        const target = acc;
+        link.addEventListener('click', function () { navigateTo(target); });
+        bc.appendChild(link);
+      }
+    });
+  }
+}
+
+/* ============================================================
+   FILE LIST
+   ============================================================ */
+function renderFileList(newlyAddedPaths) {
+  const pane = $('filePane');
+  clear(pane);
+  if (!state.currentRepo) {
+    const es = el('div', 'empty-state');
+    es.appendChild(el('div', 'big', '📁'));
+    es.appendChild(document.createTextNode('Wähle links ein Repository aus'));
+    pane.appendChild(es);
+    return;
+  }
+
+  const addedSet = new Set(newlyAddedPaths || []);
+  const prefix = state.currentPath ? state.currentPath + '/' : '';
+  const folders = new Map();
+  const files = [];
+
+  for (let i = 0; i < state.tree.length; i++) {
+    const entry = state.tree[i];
+    if (entry.path.indexOf(prefix) !== 0) continue;
+    const rest = entry.path.slice(prefix.length);
+    if (!rest) continue;
+    const slash = rest.indexOf('/');
+    if (slash === -1) {
+      if (entry.type === 'blob') files.push({ name: rest, entry: entry });
+    } else {
+      const folderName = rest.slice(0, slash);
+      if (!folders.has(folderName)) folders.set(folderName, true);
+    }
+  }
+
+  if (state.currentPath) {
+    const back = el('div', 'file-row folder');
+    back.appendChild(el('span', 'icon', '↩'));
+    back.appendChild(el('span', 'name', '..'));
+    back.addEventListener('click', function () {
+      const up = state.currentPath.split('/').slice(0, -1).join('/');
+      navigateTo(up);
+    });
+    pane.appendChild(back);
+  }
+
+  const folderArr = Array.from(folders.keys()).sort(function (a, b) { return a.localeCompare(b); });
+  files.sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+  folderArr.forEach(function (folderName) {
+    const fullFolder = state.currentPath ? (state.currentPath + '/' + folderName) : folderName;
+    const row = el('div', 'file-row folder');
+    if (addedSet.has(fullFolder)) row.classList.add('newly-added');
+    row.dataset.folderPath = fullFolder;
+    row.appendChild(el('span', 'icon', '📁'));
+    row.appendChild(el('span', 'name', folderName));
+    const actions = el('div', 'actions');
+    const delBtn = el('button', 'btn danger small', '🗑');
+    delBtn.type = 'button';
+    delBtn.title = 'Ordner rekursiv löschen';
+    delBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      deleteFolder(fullFolder, row);
+    });
+    actions.appendChild(delBtn);
+    row.appendChild(actions);
+    row.addEventListener('click', function () {
+      navigateTo(fullFolder);
+    });
+    pane.appendChild(row);
+  });
+
+  files.forEach(function (f) {
+    const row = el('div', 'file-row file');
+    if (addedSet.has(f.entry.path)) row.classList.add('newly-added');
+    row.dataset.path = f.entry.path;
+    row.appendChild(el('span', 'icon', fileIcon(f.name)));
+    row.appendChild(el('span', 'name', f.name));
+    row.appendChild(el('span', 'size', formatSize(f.entry.size)));
+
+    const actions = el('div', 'actions');
+    const renBtn = el('button', 'btn small', '✏️');
+    renBtn.type = 'button';
+    renBtn.title = 'Umbenennen';
+    renBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      openRenameModal(f.entry);
+    });
+    const delBtn = el('button', 'btn danger small', '🗑');
+    delBtn.type = 'button';
+    delBtn.title = 'Löschen';
+    delBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      deleteFile(f.entry.path, row);
+    });
+    actions.appendChild(renBtn);
+    actions.appendChild(delBtn);
+    row.appendChild(actions);
+
+    row.addEventListener('click', function () { openFile(f.entry); });
+    pane.appendChild(row);
+  });
+
+  if (!folders.size && !files.length) {
+    const es = el('div', 'empty-state');
+    es.appendChild(el('div', 'big', '📭'));
+    es.appendChild(document.createTextNode(state.currentPath ? 'Ordner ist leer' : 'Repository ist leer'));
+    pane.appendChild(es);
+  }
+}
+
+function fileIcon(name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  const map = {
+    md: '📝', txt: '📄', js: '🟨', mjs: '🟨', cjs: '🟨', ts: '🟦', jsx: '⚛️', tsx: '⚛️',
+    py: '🐍', html: '🌐', htm: '🌐', css: '🎨', scss: '🎨', less: '🎨', json: '📦',
+    yml: '⚙️', yaml: '⚙️', xml: '📑', sh: '💻', bash: '💻', zsh: '💻',
+    zip: '🗜', rar: '🗜', tar: '🗜', gz: '🗜',
+    png: '🖼', jpg: '🖼', jpeg: '🖼', gif: '🖼', svg: '🖼', webp: '🖼', ico: '🖼',
+    pdf: '📕', mp4: '🎬', webm: '🎬', mov: '🎬', mp3: '🎵', wav: '🎵',
+    go: '🐹', rs: '🦀', c: '🔧', cpp: '🔧', h: '🔧', hpp: '🔧',
+    java: '☕', kt: '🟣', rb: '💎', php: '🐘',
+  };
+  return map[ext] || '📄';
+}
+
+/* ============================================================
+   PREVIEW
+   ============================================================ */
+const IMAGE_EXT = ['png','jpg','jpeg','gif','svg','webp','bmp','ico'];
+const VIDEO_EXT = ['mp4','webm','mov'];
+const MAX_PREVIEW_SIZE = 2 * 1024 * 1024;
+
+async function openFile(entry) {
+  const preview = $('previewPane');
+  const body = $('previewBody');
+  const title = $('previewTitle');
+  const meta = $('previewMeta');
+
+  state.selectedFile = entry;
+  preview.style.display = 'flex';
+  if (window.innerWidth <= 768) preview.classList.add('open');
+  else $('filePane').classList.add('with-preview');
+
+  title.textContent = entry.path;
+  clear(body);
+  const ph = el('div', 'preview-placeholder');
+  ph.appendChild(el('span', 'spinner'));
+  ph.appendChild(document.createTextNode(' Lade…'));
+  body.appendChild(ph);
+  meta.textContent = '';
+
+  const ext = (entry.path.split('.').pop() || '').toLowerCase();
+
+  if (entry.size > MAX_PREVIEW_SIZE) {
+    clear(body);
+    body.appendChild(el('div', 'preview-placeholder', 'Datei zu groß für Vorschau (' + formatSize(entry.size) + ')'));
+    return;
+  }
+
+  try {
+    const data = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+      '/contents/' + encodeURIComponent(entry.path) + '?ref=' + encodeURIComponent(state.currentBranch));
+    const content = data.content || '';
+    const binary = atob(content.replace(/\n/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    clear(body);
+    if (IMAGE_EXT.indexOf(ext) !== -1) {
+      const blob = new Blob([bytes], { type: 'image/' + (ext === 'svg' ? 'svg+xml' : ext) });
+      const url = URL.createObjectURL(blob);
+      const img = el('img');
+      img.src = url;
+      body.appendChild(img);
+      meta.textContent = formatSize(entry.size) + ' · ' + ext.toUpperCase();
+    } else if (VIDEO_EXT.indexOf(ext) !== -1) {
+      const blob = new Blob([bytes], { type: 'video/' + ext });
+      const url = URL.createObjectURL(blob);
+      const v = el('video');
+      v.src = url;
+      v.controls = true;
+      body.appendChild(v);
+      meta.textContent = formatSize(entry.size) + ' · ' + ext.toUpperCase();
+    } else if (ext === 'pdf') {
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const iframe = el('iframe');
+      iframe.src = url;
+      body.appendChild(iframe);
+      meta.textContent = formatSize(entry.size) + ' · PDF';
+    } else {
+      let text = null;
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch (_) { text = null; }
+      if (text === null) {
+        body.appendChild(el('div', 'preview-placeholder', 'Binärdatei – keine Vorschau möglich'));
+        meta.textContent = formatSize(entry.size);
+      } else if (ext === 'md' || ext === 'markdown') {
+        const md = el('div', 'md');
+        md.innerHTML = renderMarkdown(text);
+        body.appendChild(md);
+        meta.textContent = formatSize(entry.size) + ' · Markdown · ' + text.split('\n').length + ' Zeilen';
+      } else {
+        const pre = el('pre');
+        pre.textContent = text;
+        body.appendChild(pre);
+        meta.textContent = formatSize(entry.size) + ' · ' + text.split('\n').length + ' Zeilen';
+      }
+    }
+  } catch (e) {
+    clear(body);
+    body.appendChild(el('div', 'preview-placeholder', 'Fehler: ' + e.message));
+  }
+}
+
+function renderMarkdown(src) {
+  let html = escapeHtml(src);
+  html = html.replace(/```(\w*)\n([\s\S]*?)```/g, function (m, lang, code) {
+    return '<pre><code>' + code + '</code></pre>';
+  });
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  html = html.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+  html = html.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  html = html.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  html = html.replace(/^\s*[-*] (.*)$/gm, '<li>$1</li>');
+  html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
+function closePreview() {
+  const preview = $('previewPane');
+  preview.style.display = 'none';
+  preview.classList.remove('open');
+  $('filePane').classList.remove('with-preview');
+  state.selectedFile = null;
+}
+
+/* ============================================================
+   DOWNLOAD
+   ============================================================ */
+async function downloadSelected() {
+  if (!state.selectedFile) return;
+  const entry = state.selectedFile;
+  try {
+    const data = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+      '/contents/' + encodeURIComponent(entry.path) + '?ref=' + encodeURIComponent(state.currentBranch));
+    const content = data.content || '';
+    const binary = atob(content.replace(/\n/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const blob = new Blob([bytes]);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = entry.path.split('/').pop();
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('⬇ ' + a.download + ' heruntergeladen', 'success');
+  } catch (e) {
+    showToast('Download fehlgeschlagen: ' + e.message, 'error');
+  }
+}
+
+/* ============================================================
+   UPLOAD MODAL (normale Dateien, sequenziell, sofort sichtbar)
+   ============================================================ */
+function openUploadModal() {
+  if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error');
+  state.uploadFiles = [];
+  $('uploadFileInput').value = '';
+  $('uploadFileList').textContent = '';
+  $('uploadTarget').value = '/' + state.currentRepo.full_name + '/' + state.currentPath;
+  $('uploadMessage').value = 'Upload via Nebula Studio';
+  $('uploadProgress').style.display = 'none';
+  $('uploadFill').style.width = '0%';
+  $('uploadProgressLabel').textContent = '';
+  $('uploadLog').style.display = 'none';
+  clear($('uploadLog'));
+  $('uploadOverlay').classList.add('show');
+}
+
+function setUploadFiles(fileList) {
+  state.uploadFiles = Array.prototype.slice.call(fileList || []);
+  if (!state.uploadFiles.length) {
+    $('uploadFileList').textContent = '';
+    return;
+  }
+  const names = state.uploadFiles.map(function (f) { return f.name; });
+  const total = state.uploadFiles.reduce(function (s, f) { return s + f.size; }, 0);
+  $('uploadFileList').textContent =
+    state.uploadFiles.length + ' Datei(en) · ' + formatSize(total) + ' — ' + names.join(', ');
+}
+
+function logEntry(container, ok, msg) {
+  container.style.display = '';
+  const row = el('div', 'log-entry ' + (ok ? 'ok' : 'err'));
+  row.appendChild(el('span', 'st', ok ? '✓' : '✗'));
+  row.appendChild(el('span', 'msg', msg));
+  container.appendChild(row);
+  container.scrollTop = container.scrollHeight;
+}
+
+async function doUpload() {
+  const files = state.uploadFiles;
+  if (!files.length) return showToast('Keine Dateien gewählt', 'error');
+
+  const message = $('uploadMessage').value.trim() || 'Upload via Nebula Studio';
+  const progress = $('uploadProgress');
+  const fill = $('uploadFill');
+  const label = $('uploadProgressLabel');
+  const logBox = $('uploadLog');
+  progress.style.display = '';
+  fill.style.width = '0%';
+  clear(logBox);
+  logBox.style.display = 'none';
+
+  const total = files.length;
+  let okCount = 0;
+  let errCount = 0;
+  const addedPaths = [];
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const targetPath = state.currentPath ? (state.currentPath + '/' + file.name) : file.name;
+    try {
+      label.textContent = 'Lade ' + file.name + ' (' + (i + 1) + ' / ' + total + ')…';
+      const b64 = await fileToBase64(file);
+      await putFileFast(targetPath, b64, message + ': ' + file.name);
+      okCount++;
+      // SOFORT lokal sichtbar
+      treeAdd({ path: targetPath, type: 'blob', sha: '', size: file.size });
+      addedPaths.push(targetPath);
+      logEntry(logBox, true, targetPath);
+    } catch (e) {
+      errCount++;
+      logEntry(logBox, false, targetPath + ': ' + e.message);
+    }
+    fill.style.width = (((i + 1) / total) * 100) + '%';
+    label.textContent = (i + 1) + ' / ' + total + ' · ' + okCount + ' OK · ' + errCount + ' Fehler';
+  }
+
+  showToast('Upload abgeschlossen: ' + okCount + ' OK, ' + errCount + ' Fehler',
+    errCount ? 'warning' : 'success');
+  $('uploadOverlay').classList.remove('show');
+
+  // Hintergrund-Sync für echte SHAs
+  if (okCount > 0) syncTreeInBackground(addedPaths);
+}
+
+/* ============================================================
+   ZIP MODAL (sequenziell, sofort sichtbar)
+   ============================================================ */
+function openZipModal() {
+  if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error');
+  state.zipFile = null;
+  $('zipFileInput').value = '';
+  $('zipFileList').textContent = '';
+  $('zipError').textContent = '';
+  $('zipTarget').value = '/' + state.currentRepo.full_name + '/' + state.currentPath;
+  $('zipMessage').value = 'ZIP-Upload via Nebula Studio';
+  $('zipProgress').style.display = 'none';
+  $('zipFill').style.width = '0%';
+  $('zipProgressLabel').textContent = '';
+  $('zipLog').style.display = 'none';
+  clear($('zipLog'));
+  $('zipOverlay').classList.add('show');
+}
+
+async function setZipFile(file) {
+  $('zipError').textContent = '';
+  $('zipFileList').textContent = '';
+  if (!file) { state.zipFile = null; return; }
+
+  const name = file.name.toLowerCase();
+  const isZip = name.endsWith('.zip') ||
+    file.type === 'application/zip' ||
+    file.type === 'application/x-zip-compressed';
+  if (!isZip) {
+    state.zipFile = null;
+    $('zipError').textContent = 'Datei ist keine ZIP-Datei.';
+    return;
+  }
+  state.zipFile = file;
+
+  try {
+    const zip = await JSZip.loadAsync(file);
+    let count = 0;
+    zip.forEach(function (path, entry) { if (!entry.dir) count++; });
+    $('zipFileList').textContent = '✓ ' + file.name + ' (' + formatSize(file.size) + ' · ' + count + ' Dateien)';
+  } catch (e) {
+    $('zipFileList').textContent = '✓ ' + file.name + ' (' + formatSize(file.size) + ')';
+    $('zipError').textContent = 'Warnung: ZIP konnte nicht gelesen werden – eventuell beschädigt.';
+  }
+}
+
+async function doZipUpload() {
+  const file = state.zipFile;
+  if (!file) return showToast('Keine ZIP gewählt', 'error');
+
+  const message = $('zipMessage').value.trim() || 'ZIP-Upload via Nebula Studio';
+  const progress = $('zipProgress');
+  const fill = $('zipFill');
+  const label = $('zipProgressLabel');
+  const logBox = $('zipLog');
+  progress.style.display = '';
+  fill.style.width = '0%';
+  clear(logBox);
+  logBox.style.display = 'none';
+
+  let zip;
+  try { zip = await JSZip.loadAsync(file); }
+  catch (e) { return showToast('ZIP konnte nicht gelesen werden: ' + e.message, 'error'); }
+
+  const entries = [];
+  zip.forEach(function (zipPath, entry) {
+    if (!entry.dir) entries.push({ zipPath: zipPath, entry: entry });
+  });
+  showToast(entries.length + ' Dateien im ZIP', 'info', 2000);
+
+  const total = entries.length;
+  let okCount = 0;
+  let errCount = 0;
+  const addedPaths = [];
+
+  for (let i = 0; i < entries.length; i++) {
+    const e = entries[i];
+    const clean = e.zipPath.replace(/^\/+/, '').split('/')
+      .filter(function (p) { return p && p !== '..' && p !== '.'; }).join('/');
+    if (!clean) continue;
+    const targetPath = state.currentPath ? (state.currentPath + '/' + clean) : clean;
+    try {
+      label.textContent = 'Lade ' + clean + ' (' + (i + 1) + ' / ' + total + ')…';
+      const b64 = await e.entry.async('base64');
+      await putFileFast(targetPath, b64, message + ': ' + clean);
+      okCount++;
+      // SOFORT sichtbar
+      treeAdd({ path: targetPath, type: 'blob', sha: '', size: 0 });
+      addedPaths.push(targetPath);
+      logEntry(logBox, true, targetPath);
+    } catch (err) {
+      errCount++;
+      logEntry(logBox, false, targetPath + ': ' + err.message);
+    }
+    fill.style.width = (((i + 1) / total) * 100) + '%';
+    label.textContent = (i + 1) + ' / ' + total + ' · ' + okCount + ' OK · ' + errCount + ' Fehler';
+  }
+
+  showToast('ZIP-Upload abgeschlossen: ' + okCount + ' OK, ' + errCount + ' Fehler',
+    errCount ? 'warning' : 'success');
+  $('zipOverlay').classList.remove('show');
+
+  if (okCount > 0) syncTreeInBackground(addedPaths);
+}
+
+/* ============================================================
+   PUT FILE
+   ============================================================ */
+async function putFileFast(path, base64Content, message) {
+  const owner = state.currentRepo.owner;
+  const repoName = state.currentRepo.name;
+  const branch = state.currentBranch;
+  const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+  const url = '/repos/' + owner + '/' + repoName + '/contents/' + encodedPath;
+
+  let sha = null;
+  const treeEntry = state.treeByPath.get(path);
+  if (treeEntry && treeEntry.sha) {
+    sha = treeEntry.sha;
+  } else {
+    try {
+      const existing = await api(url + '?ref=' + encodeURIComponent(branch));
+      if (existing && existing.sha) sha = existing.sha;
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
+  }
+
+  const body = { message: message, content: base64Content, branch: branch };
+  if (sha) body.sha = sha;
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await api(url, { method: 'PUT', body: JSON.stringify(body) });
+      // Tree-Eintrag aktualisieren – SHA leeren, damit nächster Upload frisch holt
+      if (state.treeByPath.has(path)) {
+        state.treeByPath.delete(path);
+      }
+      return;
+    } catch (e) {
+      if (e.status === 429 || e.status === 403) {
+        await new Promise(function (r) { setTimeout(r, 1500 * (attempt + 1)); });
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw new Error('Rate-Limit – Upload abgebrochen');
+}
+
+/* ============================================================
+   NEUER ORDNER (sofort sichtbar!)
+   ============================================================ */
+async function doCreateFolder() {
+  const name = $('newFolderName').value.trim();
+  if (!name) return showToast('Ordner-Name fehlt', 'error');
+  if (name.indexOf('/') !== -1) return showToast('Ordnername darf kein "/" enthalten', 'error');
+
+  const folderPath = state.currentPath ? (state.currentPath + '/' + name) : name;
+  const placeholderPath = folderPath + '/.gitkeep';
+  const message = 'Create folder ' + folderPath + ' via Nebula Studio';
+
+  // Prüfen, ob Ordner schon existiert
+  const existing = state.tree.some(function (e) {
+    return e.path === folderPath || e.path.indexOf(folderPath + '/') === 0;
+  });
+  if (existing) {
+    showToast('Ordner existiert bereits', 'warning');
+    $('folderOverlay').classList.remove('show');
+    return;
+  }
+
+  // SCHLIESSEN + SOFORT SICHTBAR (optimistisch)
+  $('folderOverlay').classList.remove('show');
+  treeAdd({ path: placeholderPath, type: 'blob', sha: '', size: 0 });
+  renderFileList([folderPath]);
+  showToast('📁 Ordner "' + name + '" wird erstellt…', 'info', 2000);
+
+  try {
+    await putFileFast(placeholderPath, '', message);
+    showToast('📁 Ordner "' + name + '" erstellt', 'success');
+  } catch (e) {
+    // Rollback bei Fehler
+    treeRemoveExact(placeholderPath);
+    showToast('Ordner konnte nicht erstellt werden: ' + e.message, 'error');
+  }
+}
+
+/* ============================================================
+   LÖSCHEN (sofort sichtbar!)
+   ============================================================ */
+function animateRemoveRow(row, cb) {
+  if (!row) { if (cb) cb(); return; }
+  row.classList.add('removing');
+  setTimeout(function () {
+    if (cb) cb();
+  }, 200);
+}
+
+async function deleteFile(path, row) {
+  if (!confirm('Datei wirklich löschen?\n\n' + path)) return;
+
+  // SOFORT entfernen (optimistisch) + Animation
+  animateRemoveRow(row, function () {
+    treeRemoveExact(path);
+  });
+  showToast('🗑 Lösche ' + path + '…', 'info', 1500);
+
+  const owner = state.currentRepo.owner;
+  const repoName = state.currentRepo.name;
+  const branch = state.currentBranch;
+  const encodedPath = path.split('/').map(encodeURIComponent).join('/');
+  const url = '/repos/' + owner + '/' + repoName + '/contents/' + encodedPath;
+  try {
+    const existing = await api(url + '?ref=' + encodeURIComponent(branch));
+    await api(url, {
+      method: 'DELETE',
+      body: JSON.stringify({
+        message: 'Delete ' + path + ' via Nebula Studio',
+        sha: existing.sha,
+        branch: branch,
+      }),
+    });
+    if (state.selectedFile && state.selectedFile.path === path) closePreview();
+    showToast('🗑 ' + path + ' gelöscht', 'success');
+  } catch (e) {
+    // Rollback: Tree neu laden, damit Datei wieder erscheint
+    showToast('Löschen fehlgeschlagen: ' + e.message, 'error');
+    await loadTree();
+  }
+}
+
+async function deleteFolder(folderPath, row) {
+  const files = state.tree.filter(function (e) {
+    return e.type === 'blob' && e.path.indexOf(folderPath + '/') === 0;
+  });
+  if (!files.length) return showToast('Ordner enthält keine Dateien', 'warning');
+  if (!confirm('Ordner "' + folderPath + '" mit ' + files.length + ' Datei(en) wirklich löschen?')) return;
+
+  // SOFORT entfernen (optimistisch) + Animation
+  animateRemoveRow(row, function () {
+    treeRemove(folderPath);
+  });
+  showToast('🗑 Lösche Ordner "' + folderPath + '"…', 'info', 2000);
+
+  const owner = state.currentRepo.owner;
+  const repoName = state.currentRepo.name;
+  const branch = state.currentBranch;
+  let ok = 0, err = 0;
+
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    const encodedPath = f.path.split('/').map(encodeURIComponent).join('/');
+    const url = '/repos/' + owner + '/' + repoName + '/contents/' + encodedPath;
+    try {
+      const existing = await api(url + '?ref=' + encodeURIComponent(branch));
+      await api(url, {
+        method: 'DELETE',
+        body: JSON.stringify({
+          message: 'Delete ' + f.path + ' via Nebula Studio',
+          sha: existing.sha,
+          branch: branch,
+        }),
+      });
+      ok++;
+    } catch (e) { err++; }
+  }
+
+  if (err === 0) {
+    showToast('🗑 Ordner "' + folderPath + '" gelöscht (' + ok + ' Dateien)', 'success');
+    if (state.selectedFile && state.selectedFile.path.indexOf(folderPath + '/') === 0) closePreview();
+  } else {
+    showToast('Ordner teilweise gelöscht: ' + ok + ' OK, ' + err + ' Fehler', 'warning');
+    await loadTree();
+  }
+}
+
+/* ============================================================
+   RENAME (optimistisch)
+   ============================================================ */
+function openRenameModal(entry) {
+  state.renameTarget = entry;
+  $('renamePath').value = entry.path;
+  $('renameOverlay').classList.add('show');
+}
+
+async function doRename() {
+  const entry = state.renameTarget;
+  if (!entry) return;
+  const newPath = $('renamePath').value.trim().replace(/^\/+/, '');
+  if (!newPath) return showToast('Neuer Pfad fehlt', 'error');
+  if (newPath === entry.path) return showToast('Pfad unverändert', 'info');
+
+  $('renameOverlay').classList.remove('show');
+
+  // Optimistisch: alten Pfad entfernen, neuen hinzufügen
+  const oldEntry = state.treeByPath.get(entry.path) || entry;
+  treeRemoveExact(entry.path);
+  treeAdd({ path: newPath, type: 'blob', sha: oldEntry.sha, size: oldEntry.size });
+  renderFileList([newPath]);
+
+  const owner = state.currentRepo.owner;
+  const repoName = state.currentRepo.name;
+  const branch = state.currentBranch;
+
+  try {
+    const srcPathEnc = entry.path.split('/').map(encodeURIComponent).join('/');
+    const srcUrl = '/repos/' + owner + '/' + repoName + '/contents/' + srcPathEnc;
+    const srcData = await api(srcUrl + '?ref=' + encodeURIComponent(branch));
+    const b64 = (srcData.content || '').replace(/\n/g, '');
+
+    const dstPathEnc = newPath.split('/').map(encodeURIComponent).join('/');
+    const dstUrl = '/repos/' + owner + '/' + repoName + '/contents/' + dstPathEnc;
+
+    await api(dstUrl, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: 'Rename ' + entry.path + ' → ' + newPath,
+        content: b64,
+        branch: branch,
+      }),
+    });
+
+    await api(srcUrl, {
+      method: 'DELETE',
+      body: JSON.stringify({
+        message: 'Rename ' + entry.path + ' → ' + newPath,
+        sha: srcData.sha,
+        branch: branch,
+      }),
+    });
+
+    showToast('Umbenannt: ' + newPath, 'success');
+    if (state.selectedFile && state.selectedFile.path === entry.path) closePreview();
+  } catch (e) {
+    showToast('Umbenennen fehlgeschlagen: ' + e.message, 'error');
+    await loadTree();
+  }
+}
+
+/* ============================================================
+   NEW BRANCH
+   ============================================================ */
+async function doCreateBranch() {
+  const name = $('newBranchName').value.trim();
+  if (!name) return showToast('Branch-Name fehlt', 'error');
+  const owner = state.currentRepo.owner;
+  const repoName = state.currentRepo.name;
+  const branch = state.currentBranch;
+
+  try {
+    const ref = await api('/repos/' + owner + '/' + repoName + '/git/ref/heads/' + encodeURIComponent(branch));
+    const sha = ref.object.sha;
+
+    await api('/repos/' + owner + '/' + repoName + '/git/refs', {
+      method: 'POST',
+      body: JSON.stringify({ ref: 'refs/heads/' + name, sha: sha }),
+    });
+
+    showToast('Branch "' + name + '" erstellt', 'success');
+    $('branchOverlay').classList.remove('show');
+
+    const branches = await api('/repos/' + owner + '/' + repoName + '/branches?per_page=100');
+    const sel = $('branchSelect');
+    clear(sel);
+    if (Array.isArray(branches)) {
+      branches.forEach(function (b) {
+        const o = el('option');
+        o.value = b.name;
+        o.textContent = b.name;
+        sel.appendChild(o);
+      });
+    }
+    sel.value = name;
+    state.currentBranch = name;
+    state.currentPath = '';
+    await loadTree();
+  } catch (e) {
+    showToast('Branch konnte nicht erstellt werden: ' + e.message, 'error');
+  }
+}
+
+/* ============================================================
+   HISTORY
+   ============================================================ */
+async function openHistory() {
+  $('historyOverlay').classList.add('show');
+  const body = $('historyBody');
+  clear(body);
+  const ph = el('div', 'empty-state');
+  ph.appendChild(el('span', 'spinner'));
+  ph.appendChild(document.createTextNode(' Lade Commits…'));
+  body.appendChild(ph);
+
+  const owner = state.currentRepo.owner;
+  const repoName = state.currentRepo.name;
+  const branch = state.currentBranch;
+
+  try {
+    const commits = await api('/repos/' + owner + '/' + repoName +
+      '/commits?sha=' + encodeURIComponent(branch) + '&per_page=30');
+    clear(body);
+    if (!Array.isArray(commits) || !commits.length) {
+      body.appendChild(el('div', 'empty-state', 'Keine Commits'));
+      return;
+    }
+    commits.forEach(function (c) {
+      const row = el('div', 'history-item');
+      const msg = (c.commit && c.commit.message ? c.commit.message.split('\n')[0] : '');
+      row.appendChild(el('div', 'msg', msg));
+      const meta = el('div', 'meta');
+      const author = c.commit && c.commit.author ? c.commit.author.name : '';
+      const dateStr = c.commit && c.commit.author && c.commit.author.date
+        ? new Date(c.commit.author.date).toLocaleString('de-DE') : '';
+      meta.appendChild(document.createTextNode(author + ' · ' + dateStr + ' · '));
+      meta.appendChild(el('span', 'sha', (c.sha || '').slice(0, 7)));
+      row.appendChild(meta);
+      body.appendChild(row);
+    });
+  } catch (e) {
+    clear(body);
+    body.appendChild(el('div', 'empty-state', 'Fehler: ' + e.message));
+  }
+}
+
+/* ============================================================
+   BACKGROUND SYNC (nur SHAs holen, ohne UI zu blockieren)
+   ============================================================ */
+async function syncTreeInBackground(newlyAddedPaths) {
+  if (!state.currentRepo) return;
+  beginSync();
+  try {
+    const data = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+      '/git/trees/' + encodeURIComponent(state.currentBranch) + '?recursive=1');
+    // Nur die neuen Einträge übernehmen, nicht die gesamte UI neu rendern
+    const freshTree = (data.tree || []).map(function (e) {
+      return { path: e.path, type: e.type, sha: e.sha, size: e.size };
+    });
+    const freshMap = new Map(freshTree.map(function (e) { return [e.path, e]; }));
+
+    // Für alle neu hinzugefügten Pfade die echte SHA + Größe holen
+    (newlyAddedPaths || []).forEach(function (p) {
+      const fresh = freshMap.get(p);
+      if (fresh) {
+        state.treeByPath.set(p, fresh);
+        // Auch im state.tree den Eintrag aktualisieren (für Größe in der Anzeige)
+        for (let i = 0; i < state.tree.length; i++) {
+          if (state.tree[i].path === p) {
+            state.tree[i].sha = fresh.sha;
+            state.tree[i].size = fresh.size;
+            break;
+          }
+        }
+      }
+    });
+
+    // Falls es Ordner gibt, die durch neue Dateien entstanden sind, aber noch nicht im Tree waren:
+    // Ordner werden nicht als Einträge im Tree geführt, sondern implizit durch Dateipfade.
+    // Deshalb reicht es, die neuen Dateien in state.tree zu haben.
+
+    // Optional: UI still aktualisieren, ohne Animation (nur wenn neue Ordner nötig wären)
+    // Wir rendern nicht neu, damit die Animationen nicht flackern.
+  } catch (e) {
+    console.warn('Hintergrund-Sync fehlgeschlagen:', e);
+  } finally {
+    endSync();
+  }
+}
+
+/* ============================================================
+   UTIL
+   ============================================================ */
+function fileToBase64(file) {
+  return new Promise(function (resolve, reject) {
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const result = reader.result;
+        const idx = String(result).indexOf(',');
+        resolve(String(result).slice(idx + 1));
+      } catch (e) { reject(e); }
+    };
+    reader.onerror = function () { reject(new Error('Datei konnte nicht gelesen werden')); };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============================================================
+   MOBILE SIDEBAR
+   ============================================================ */
+function openMobileSidebar() {
+  $('sidebar').classList.add('open');
+  $('sidebarBackdrop').classList.add('show');
+}
+function closeMobileSidebar() {
+  $('sidebar').classList.remove('open');
+  $('sidebarBackdrop').classList.remove('show');
+}
+function toggleSidebar() {
+  if (window.innerWidth <= 768) {
+    if ($('sidebar').classList.contains('open')) closeMobileSidebar();
+    else openMobileSidebar();
+  } else {
+    $('sidebar').classList.toggle('collapsed');
+  }
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+$('loginBtn').addEventListener('click', async function () {
+  const token = $('loginToken').value.trim();
+  if (!token) return showToast('Token fehlt', 'error');
+  try {
+    showToast('Verbinde…', 'info', 1500);
+    await connectGithub(token);
+    $('loginScreen').style.display = 'none';
+    showToast('Verbunden als ' + state.ghUser.login, 'success');
+    updateUserChip();
+  } catch (e) {
+    showToast('Verbindung fehlgeschlagen: ' + e.message, 'error');
+  }
+});
+
+$('loginToken').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') $('loginBtn').click();
+});
+
+$('logoutBtn').addEventListener('click', function () {
+  if (!confirm('Wirklich abmelden?')) return;
+  sessionStorage.removeItem(SS_TOKEN);
+  state.token = '';
+  state.ghUser = null;
+  state.repos = [];
+  state.currentRepo = null;
+  state.tree = [];
+  state.treeByPath = new Map();
+  $('loginScreen').style.display = 'flex';
+  $('loginToken').value = '';
+  clear($('repoList'));
+  const es = el('div', 'empty-state');
+  es.appendChild(el('div', 'big', '🔑'));
+  es.appendChild(document.createTextNode('Token eingeben und verbinden'));
+  $('repoList').appendChild(es);
+  $('repoCount').textContent = '';
+  updateUserChip();
+  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn','branchSelect']
+    .forEach(function (id) { $(id).style.display = 'none'; });
+  clear($('filePane'));
+  const es2 = el('div', 'empty-state');
+  es2.appendChild(el('div', 'big', '📁'));
+  es2.appendChild(document.createTextNode('Wähle links ein Repository aus'));
+  $('filePane').appendChild(es2);
+  closePreview();
+  updateBreadcrumbEmpty();
+});
+
+function updateBreadcrumbEmpty() {
+  const bc = $('breadcrumb');
+  clear(bc);
+  bc.appendChild(el('span', 'current', 'Kein Repository geladen'));
+}
+
+function updateUserChip() {
+  if (state.ghUser) {
+    $('userName').textContent = state.ghUser.login;
+    $('userAvatar').textContent = state.ghUser.login[0].toUpperCase();
+  } else {
+    $('userName').textContent = '–';
+    $('userAvatar').textContent = '?';
+  }
+}
+
+/* ============================================================
+   EVENT WIRING
+   ============================================================ */
+$('repoSearch').addEventListener('input', function (e) {
+  state.repoFilter = e.target.value;
+  renderRepoList();
+});
+
+$('branchSelect').addEventListener('change', async function (e) {
+  state.currentBranch = e.target.value;
+  state.currentPath = '';
+  state.navHistory = [{ path: '' }];
+  state.navIndex = 0;
+  closePreview();
+  await loadTree();
+});
+
+$('refreshBtn').addEventListener('click', function () { loadTree(); });
+$('historyBtn').addEventListener('click', function () { openHistory(); });
+$('newBranchBtn').addEventListener('click', function () {
+  $('newBranchName').value = '';
+  $('branchOverlay').classList.add('show');
+});
+$('createBranchBtn').addEventListener('click', doCreateBranch);
+
+$('newFolderBtn').addEventListener('click', function () {
+  $('newFolderName').value = '';
+  $('folderOverlay').classList.add('show');
+});
+$('createFolderBtn').addEventListener('click', doCreateFolder);
+$('newFolderName').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') doCreateFolder();
+});
+
+$('backBtn').addEventListener('click', function () {
+  if (state.navIndex > 0) {
+    state.navIndex--;
+    navigateTo(state.navHistory[state.navIndex].path, false);
+  }
+});
+$('forwardBtn').addEventListener('click', function () {
+  if (state.navIndex < state.navHistory.length - 1) {
+    state.navIndex++;
+    navigateTo(state.navHistory[state.navIndex].path, false);
+  }
+});
+$('upBtn').addEventListener('click', function () {
+  if (state.currentPath) {
+    const up = state.currentPath.split('/').slice(0, -1).join('/');
+    navigateTo(up);
+  }
+});
+
+$('uploadBtn').addEventListener('click', openUploadModal);
+$('zipBtn').addEventListener('click', openZipModal);
+$('previewClose').addEventListener('click', closePreview);
+$('downloadBtn').addEventListener('click', downloadSelected);
+$('renameBtn').addEventListener('click', function () {
+  if (state.selectedFile) openRenameModal(state.selectedFile);
+});
+$('renameConfirmBtn').addEventListener('click', doRename);
+
+/* Upload modal */
+$('uploadCloseX').addEventListener('click', function () { $('uploadOverlay').classList.remove('show'); });
+$('uploadCancel').addEventListener('click', function () { $('uploadOverlay').classList.remove('show'); });
+$('uploadConfirm').addEventListener('click', doUpload);
+$('uploadPickBtn').addEventListener('click', function (e) {
+  e.stopPropagation();
+  $('uploadFileInput').click();
+});
+$('uploadFileInput').addEventListener('change', function (e) { setUploadFiles(e.target.files); });
+$('uploadDropzone').addEventListener('dragover', function (e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('dragover');
+});
+$('uploadDropzone').addEventListener('dragleave', function (e) {
+  e.currentTarget.classList.remove('dragover');
+});
+$('uploadDropzone').addEventListener('drop', function (e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  setUploadFiles(e.dataTransfer.files);
+});
+
+/* ZIP modal */
+$('zipCloseX').addEventListener('click', function () { $('zipOverlay').classList.remove('show'); });
+$('zipCancel').addEventListener('click', function () { $('zipOverlay').classList.remove('show'); });
+$('zipConfirm').addEventListener('click', doZipUpload);
+$('zipPickBtn').addEventListener('click', function (e) {
+  e.stopPropagation();
+  $('zipFileInput').click();
+});
+$('zipFileInput').addEventListener('change', async function (e) {
+  await setZipFile(e.target.files[0] || null);
+});
+$('zipDropzone').addEventListener('dragover', function (e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('dragover');
+});
+$('zipDropzone').addEventListener('dragleave', function (e) {
+  e.currentTarget.classList.remove('dragover');
+});
+$('zipDropzone').addEventListener('drop', async function (e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  await setZipFile(e.dataTransfer.files[0] || null);
+});
+
+/* Branch modal */
+$('branchCloseX').addEventListener('click', function () { $('branchOverlay').classList.remove('show'); });
+$('branchCancel').addEventListener('click', function () { $('branchOverlay').classList.remove('show'); });
+
+/* Rename modal */
+$('renameCloseX').addEventListener('click', function () { $('renameOverlay').classList.remove('show'); });
+$('renameCancel').addEventListener('click', function () { $('renameOverlay').classList.remove('show'); });
+
+/* Folder modal */
+$('folderCloseX').addEventListener('click', function () { $('folderOverlay').classList.remove('show'); });
+$('folderCancel').addEventListener('click', function () { $('folderOverlay').classList.remove('show'); });
+
+/* History modal */
+$('historyCloseX').addEventListener('click', function () { $('historyOverlay').classList.remove('show'); });
+
+/* Sidebar */
+$('menuToggle').addEventListener('click', toggleSidebar);
+$('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+$('sidebarClose').addEventListener('click', closeMobileSidebar);
+
+/* Overlay backdrop close */
+document.querySelectorAll('.overlay').forEach(function (o) {
+  o.addEventListener('click', function (e) {
+    if (e.target === o) o.classList.remove('show');
+  });
+});
+
+/* Keyboard */
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.overlay.show').forEach(function (o) { o.classList.remove('show'); });
+    if (state.selectedFile) closePreview();
+    return;
+  }
+  if (e.key === 'F5' && state.currentRepo) {
+    e.preventDefault();
+    loadTree();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+    e.preventDefault();
+    toggleSidebar();
+    return;
+  }
+  if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); $('backBtn').click(); }
+  if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); $('forwardBtn').click(); }
+  if (e.altKey && e.key === 'ArrowUp') { e.preventDefault(); $('upBtn').click(); }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot() {
+  updateUserChip();
+  updateBreadcrumbEmpty();
+
+  const saved = sessionStorage.getItem(SS_TOKEN);
+  if (saved) {
+    try {
+      state.token = saved;
+      state.ghUser = await api('/user');
+      $('loginScreen').style.display = 'none';
+      updateUserChip();
+      await loadRepos();
+      return;
+    } catch (e) {
+      sessionStorage.removeItem(SS_TOKEN);
+      state.token = '';
+      state.ghUser = null;
+    }
+  }
+  $('loginScreen').style.display = 'flex';
+})();
+</script>
+</body>
+</html>
