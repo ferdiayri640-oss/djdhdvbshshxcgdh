@@ -1,0 +1,21 @@
+{
+  "name": "nebula-repo-studio-app",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Nebula Repo Studio — GitHub file manager Android app",
+  "scripts": {
+    "build:www": "node prepare.mjs",
+    "sync": "cap sync android",
+    "apk": "node prepare.mjs && cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/filesystem": "7.1.9",
+    "@capacitor/share": "7.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

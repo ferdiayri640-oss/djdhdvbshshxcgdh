@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nebula Repo Studio</title>
+<script>
+(function(){try{var s=JSON.parse(localStorage.getItem('nebula_settings_v1')||'{}');var d=document.documentElement;if(s.accent&&s.accent!=='blue')d.setAttribute('data-accent',s.accent);if(s.theme)d.setAttribute('data-theme',s.theme);if(s.motion==='reduced')d.setAttribute('data-motion','reduced');if(s.density==='compact')d.setAttribute('data-density','compact');if(s.fontSize)d.style.setProperty('--code-size',s.fontSize+'px');}catch(_){}})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
   :root {
@@ -653,6 +656,139 @@
     .modal-footer .btn { flex: 1; }
     .user-name { display: none; }
   }
+/* ================= v2 additions ================= */
+html[data-accent="violet"] { --neon:#7c5cff; --neon-2:#b39bff; --neon-3:#ff5ce1; --neon-glow:rgba(124,92,255,.55); --neon-glow-2:rgba(179,155,255,.35); }
+html[data-accent="emerald"] { --neon:#0ea968; --neon-2:#34d399; --neon-3:#0ea5e9; --neon-glow:rgba(14,169,104,.5); --neon-glow-2:rgba(52,211,153,.32); }
+html[data-accent="amber"] { --neon:#e08a00; --neon-2:#fbbf24; --neon-3:#f97316; --neon-glow:rgba(224,138,0,.5); --neon-glow-2:rgba(251,191,36,.3); }
+html[data-accent="rose"] { --neon:#e11d48; --neon-2:#fb7185; --neon-3:#a855f7; --neon-glow:rgba(225,29,72,.5); --neon-glow-2:rgba(251,113,133,.3); }
+
+html[data-theme="light"] {
+  --bg-0:#eef2fb; --bg-1:#f5f7fd; --bg-2:#ffffff; --bg-3:#e6ecfa;
+  --border:#d3dcf0; --border-hi:#b9c5e6;
+  --text:#101a33; --text-dim:#50608a; --text-faint:#8492b8;
+  --shadow: 0 10px 34px rgba(20,32,80,.16);
+}
+html[data-theme="light"] body { background:#eef2fb; }
+html[data-theme="light"] .bg-grid { opacity:.4; }
+html[data-theme="light"] .bg-orb { opacity:.22; }
+html[data-theme="light"] .topbar { background: rgba(255,255,255,.92); }
+html[data-theme="light"] .sidebar { background: rgba(255,255,255,.94); }
+html[data-theme="light"] .toolbar { background: rgba(255,255,255,.72); }
+html[data-theme="light"] .preview-pane { background: rgba(255,255,255,.6); }
+html[data-theme="light"] .preview-header, html[data-theme="light"] .preview-meta { background: rgba(255,255,255,.9); }
+html[data-theme="light"] .modal { background: linear-gradient(180deg,#ffffff,#f3f6fd); }
+html[data-theme="light"] .modal-header { background: rgba(238,242,251,.8); }
+html[data-theme="light"] .modal-footer { background: rgba(238,242,251,.6); }
+html[data-theme="light"] .toast { background: #ffffff; }
+html[data-theme="light"] .input, html[data-theme="light"] select.input { background:#ffffff; }
+html[data-theme="light"] .input:focus { background:#ffffff; }
+html[data-theme="light"] .btn:not(.primary):not(.danger) { background:#eef2fb; }
+html[data-theme="light"] .btn:not(.primary):not(.danger):hover { background:#e2e9f9; }
+html[data-theme="light"] .btn.ghost { background: transparent; }
+html[data-theme="light"] .preview-body pre, html[data-theme="light"] .code-editor, html[data-theme="light"] .md pre code { color:#1b2a4e; }
+html[data-theme="light"] .md pre, html[data-theme="light"] .log-list { background:#f1f4fc; }
+html[data-theme="light"] .md h1, html[data-theme="light"] .md h2, html[data-theme="light"] .md h3 { color:#0f1a33; }
+html[data-theme="light"] .login-title, html[data-theme="light"] .brand-text { background: linear-gradient(90deg,#101a33,#1d4ed8,#0891b2); -webkit-background-clip:text; background-clip:text; color:transparent; }
+html[data-theme="light"] .overlay { background: rgba(208,218,240,.72); }
+html[data-theme="light"] .login-card { background: linear-gradient(180deg,#ffffff,#f3f6fd); }
+html[data-theme="light"] .user-chip, html[data-theme="light"] .repo-item.active { background: rgba(47,143,255,.1); }
+html[data-theme="light"] .file-row:hover, html[data-theme="light"] .repo-item:hover { background: rgba(47,143,255,.08); }
+html[data-theme="light"] .breadcrumb a:hover { color:#0b3bb5; text-shadow:none; }
+html[data-theme="light"] .file-row.selected { background: rgba(47,143,255,.12); }
+html[data-theme="light"] .progress-bar { background:#dde4f5; }
+html[data-theme="light"] .empty-state .big { filter:none; }
+
+html[data-density="compact"] .file-row { padding-top:.28rem; padding-bottom:.28rem; }
+html[data-density="compact"] .repo-item { padding-top:.4rem; padding-bottom:.4rem; }
+html[data-density="compact"] .history-item { padding-top:.4rem; padding-bottom:.4rem; }
+
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }
+html[data-motion="reduced"] .bg-orb { display: none; }
+
+.rate-chip { font-size: 11px; font-family: var(--mono); color: var(--text-dim); padding: 0 .3rem; white-space: nowrap; }
+.rate-chip.low { color: var(--warning); }
+.rate-chip.zero { color: var(--danger); }
+
+.repo-section { padding: .5rem .9rem .25rem; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-faint); font-weight: 700; }
+.repo-pin { position:absolute; right:.5rem; top:.5rem; background:transparent; border:none; color:var(--text-faint); font-size:14px; cursor:pointer; padding:0 .15rem; line-height:1; }
+.repo-pin:hover, .repo-pin.on { color: var(--warning); }
+.repo-item { padding-right: 2rem; }
+
+.sel-bar { display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; padding:.4rem .8rem; border-bottom:1px solid var(--border); background: rgba(47,143,255,.1); font-size:12px; flex-shrink:0; }
+.sel-count { font-weight:700; margin-right:.3rem; }
+
+.file-row .chk { width:16px; height:16px; flex-shrink:0; accent-color: var(--neon); cursor:pointer; margin:0; }
+.file-row.sel-on { background: rgba(47,143,255,.1); }
+
+.edit-bar { display:flex; gap:.5rem; align-items:center; padding:.5rem .75rem; border-top:1px solid var(--border); background: rgba(15,23,48,.75); flex-shrink:0; }
+.edit-bar .input { flex:1; min-width:80px; }
+.code-editor { width:100%; min-height:320px; height:100%; resize:none; border:1px solid var(--border-hi); border-radius: var(--radius); background: rgba(5,8,20,.65); color:#cfe0ff; font-family: var(--mono); font-size: var(--code-size, 13px); line-height:1.6; padding:.75rem; outline:none; tab-size:2; }
+.code-editor:focus { border-color: var(--neon); box-shadow: 0 0 0 3px rgba(47,143,255,.18); }
+
+.newfile-area { min-height:180px; resize:vertical; font-family: var(--mono); font-size: var(--code-size, 13px); line-height:1.55; white-space:pre; }
+
+.palette-modal { max-width: 600px; align-self: flex-start; margin-top: 8vh; }
+.palette-input-wrap { display:flex; align-items:center; gap:.6rem; padding:.85rem 1rem; border-bottom:1px solid var(--border); }
+.palette-input { flex:1; background:transparent; border:none; outline:none; color:var(--text); font-size:15px; font-family:inherit; min-width:0; }
+.palette-list { max-height: 52vh; overflow-y:auto; padding:.35rem; }
+.pal-item { display:flex; align-items:center; gap:.6rem; padding:.55rem .7rem; border-radius: var(--radius); cursor:pointer; }
+.pal-item.active { background: rgba(47,143,255,.16); }
+.pal-icon { width:1.4rem; text-align:center; flex-shrink:0; }
+.pal-text { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+.pal-hint { font-size:11px; color:var(--text-dim); white-space:nowrap; }
+.palette-foot { display:flex; gap:1rem; padding:.5rem 1rem; border-top:1px solid var(--border); font-size:11px; color:var(--text-dim); flex-wrap:wrap; }
+.kbd { display:inline-block; padding:0 .35rem; border:1px solid var(--border-hi); border-radius:4px; font-family:var(--mono); font-size:10.5px; background: rgba(21,32,70,.6); }
+
+.swatches { display:flex; gap:.55rem; flex-wrap:wrap; }
+.swatch { width:34px; height:34px; border-radius:50%; border:2px solid transparent; cursor:pointer; background: var(--sw); box-shadow: 0 0 0 2px var(--border); }
+.swatch.active { border-color:#fff; box-shadow: 0 0 0 2px var(--neon), 0 0 14px var(--neon-glow); }
+.seg { display:flex; gap:.4rem; }
+.seg-btn { flex:1; padding:.5rem; border-radius:var(--radius); border:1px solid var(--border-hi); background:transparent; color:var(--text); cursor:pointer; font-weight:600; font-size:13px; font-family:inherit; }
+.seg-btn.active { border-color: var(--neon); background: rgba(47,143,255,.16); }
+.switch-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.55rem 0; border-bottom:1px solid var(--border); font-size:13px; cursor:pointer; }
+.switch-row:last-child { border-bottom:none; }
+.switch-row input[type="checkbox"] { width:18px; height:18px; accent-color: var(--neon); flex-shrink:0; }
+.sc-row { display:flex; justify-content:space-between; gap:1rem; padding:.45rem 0; border-bottom:1px solid var(--border); font-size:13px; }
+.sc-row:last-child { border-bottom:none; }
+.h-left { display:flex; align-items:center; gap:.4rem; }
+
+.toast { display:flex; align-items:center; gap:.7rem; }
+.toast .t-act { margin-left:auto; background: rgba(47,143,255,.2); border:1px solid var(--neon); color:var(--text); border-radius:6px; padding:.25rem .55rem; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; font-family:inherit; }
+.toast .t-act:hover { background: rgba(47,143,255,.35); }
+
+.history-item.clickable { cursor:pointer; transition: background .12s; }
+.history-item.clickable:hover { background: rgba(47,143,255,.08); }
+.commit-head { padding: 1rem; border-bottom: 1px solid var(--border); }
+.commit-msg { font-weight:700; font-size:14px; margin-bottom:.35rem; }
+.commit-meta { font-size:12px; color:var(--text-dim); margin-bottom:.6rem; }
+.commit-meta .sha { font-family:var(--mono); color:var(--neon-2); }
+.commit-actions { display:flex; gap:.4rem; flex-wrap:wrap; }
+.commit-file { display:flex; align-items:center; gap:.6rem; padding:.55rem 1rem; border-bottom:1px solid var(--border); cursor:pointer; font-size:12.5px; }
+.commit-file:hover { background: rgba(47,143,255,.08); }
+.cf-st { width:1.2rem; text-align:center; font-weight:800; font-family:var(--mono); flex-shrink:0; }
+.cf-st.cf-added { color: var(--success); }
+.cf-st.cf-removed { color: var(--danger); }
+.cf-st.cf-modified, .cf-st.cf-renamed { color: var(--warning); }
+.cf-name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--mono); }
+.cf-stat { display:flex; gap:.4rem; font-family:var(--mono); font-size:11.5px; flex-shrink:0; }
+.cf-stat .add { color: var(--success); }
+.cf-stat .del { color: var(--danger); }
+.commit-hint { padding:.7rem 1rem; font-size:11.5px; color:var(--text-dim); }
+
+@media (max-width: 768px) {
+  .rate-chip { display:none; }
+  .sync-indicator .sync-label { display:none; }
+  .palette-modal { margin-top: 4vh; }
+  .edit-bar { flex-wrap:wrap; }
+  .edit-bar .input { flex-basis:100%; }
+  .preview-header .btn.small { padding:.3rem .4rem; }
+  .toolbar { gap:.35rem; padding:.5rem; }
+  .toolbar .btn.small { padding:.3rem .45rem; }
+  .sel-bar { padding:.4rem .5rem; }
+  html[data-theme] .preview-pane { background: var(--bg-1); }
+  .preview-pane { padding-top: calc(50px + env(safe-area-inset-top, 0px)); }
+  .preview-header { position: relative; z-index: 1; }
+}
 </style>
 </head>
 <body>
@@ -678,9 +814,10 @@
         mit dem Scope <code>repo</code>.
       </div>
     </div>
+    <label class="switch-row" style="margin-bottom:.9rem"><span>Auf diesem Gerät angemeldet bleiben</span><input type="checkbox" id="loginRemember" checked></label>
     <button class="btn primary full" id="loginBtn" type="button">Verbinden</button>
     <div class="hint" style="text-align:center; margin-top:1rem; font-size:12px; color:var(--text-dim)">
-      Der Token bleibt nur in dieser Sitzung (sessionStorage).
+      Der Token wird nur auf diesem Gerät gespeichert.
     </div>
   </div>
 </div>
@@ -693,15 +830,18 @@
     <span class="brand-text">Nebula Repo Studio</span>
   </div>
   <div class="spacer"></div>
+  <div class="rate-chip" id="rateChip" title="GitHub API Rate-Limit">API –</div>
   <div class="sync-indicator" id="syncIndicator">
     <span class="spinner" style="width:12px;height:12px;border-width:2px"></span>
-    <span>Synchronisiere…</span>
+    <span class="sync-label">Synchronisiere…</span>
   </div>
   <div class="user-chip" id="userChip" title="GitHub-Konto">
     <div class="user-avatar" id="userAvatar">?</div>
     <span class="user-name" id="userName">–</span>
     <span class="dot"></span>
   </div>
+  <button class="btn icon-only ghost" id="themeBtn" title="Hell / Dunkel" type="button">🌓</button>
+  <button class="btn icon-only ghost" id="settingsBtn" title="Einstellungen" type="button">⚙</button>
   <button class="btn icon-only ghost" id="logoutBtn" title="Abmelden" type="button">⏻</button>
 </div>
 
@@ -713,7 +853,10 @@
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <span>Repositories <span id="repoCount"></span></span>
-      <button class="sidebar-close" id="sidebarClose" title="Schließen" type="button">✕</button>
+      <span style="display:flex;align-items:center;gap:.3rem">
+        <button class="btn small ghost" id="newRepoBtn" title="Neues Repository erstellen" type="button">＋ Repo</button>
+        <button class="sidebar-close" id="sidebarClose" title="Schließen" type="button">✕</button>
+      </span>
     </div>
     <div class="repo-search-wrap">
       <input class="input" id="repoSearch" placeholder="🔍 Repos filtern…" autocomplete="off">
@@ -737,10 +880,21 @@
       <select class="input" id="branchSelect" style="width:auto; display:none" title="Branch"></select>
       <button class="btn icon-only ghost" id="newBranchBtn" style="display:none" title="Neuen Branch erstellen" type="button">＋</button>
       <button class="btn icon-only ghost" id="refreshBtn" style="display:none" title="Neu laden (F5)" type="button">↻</button>
+      <button class="btn small" id="newFileBtn" style="display:none" title="Neue Datei erstellen (Strg+Shift+N)" type="button">＋ Datei</button>
       <button class="btn small" id="newFolderBtn" style="display:none" title="Neuen Ordner erstellen" type="button">📁＋</button>
       <button class="btn primary small" id="uploadBtn" style="display:none" type="button">⬆ Hochladen</button>
-      <button class="btn small" id="zipBtn" style="display:none" type="button">🗜 ZIP</button>
+      <button class="btn icon-only ghost" id="pickBtn" style="display:none" title="Dateien vom Gerät wählen (Strg+Shift+U)" type="button">📱</button>
+      <button class="btn small" id="zipBtn" style="display:none" type="button" title="ZIP entpacken und hochladen">🗜 ZIP</button>
+      <button class="btn icon-only ghost" id="zipDownBtn" style="display:none" title="Ordner als ZIP herunterladen" type="button">📦</button>
+      <button class="btn icon-only ghost" id="searchBtn" style="display:none" title="Datei suchen (Strg+P)" type="button">🔎</button>
       <button class="btn icon-only ghost" id="historyBtn" style="display:none" title="Commit-Historie" type="button">🕘</button>
+    </div>
+    <div class="sel-bar" id="selBar" style="display:none">
+      <span class="sel-count" id="selCount">0 ausgewählt</span>
+      <button class="btn small" id="selZipBtn" type="button">📦 ZIP</button>
+      <button class="btn small" id="selCopyBtn" type="button">⧉ Pfade</button>
+      <button class="btn danger small" id="selDelBtn" type="button">🗑 Löschen</button>
+      <button class="btn ghost small" id="selClearBtn" type="button" title="Auswahl aufheben">✕</button>
     </div>
 
     <div class="content">
@@ -754,11 +908,20 @@
       <div class="preview-pane" id="previewPane" style="display:none">
         <div class="preview-header">
           <span class="title" id="previewTitle"></span>
-          <button class="btn small" id="downloadBtn" title="Herunterladen" type="button">⬇</button>
-          <button class="btn small" id="renameBtn" title="Umbenennen" type="button">✏️</button>
+          <button class="btn small" id="editBtn" title="Bearbeiten (Strg+E)" type="button" style="display:none">📝 Bearbeiten</button>
+          <button class="btn small icon-only" id="copyPathBtn" title="Pfad kopieren" type="button">⧉</button>
+          <button class="btn small icon-only" id="rawBtn" title="Raw-URL kopieren" type="button">📋</button>
+          <button class="btn small icon-only" id="ghBtn" title="Auf GitHub öffnen" type="button">🔗</button>
+          <button class="btn small icon-only" id="downloadBtn" title="Herunterladen" type="button">⬇</button>
+          <button class="btn small icon-only" id="renameBtn" title="Umbenennen" type="button">✏️</button>
           <button class="btn icon-only ghost" id="previewClose" title="Schließen (Esc)" type="button">✕</button>
         </div>
         <div class="preview-body" id="previewBody"></div>
+        <div class="edit-bar" id="editBar" style="display:none">
+          <input class="input" id="editMessage" placeholder="Commit-Nachricht">
+          <button class="btn small" id="editCancelBtn" type="button">Abbrechen</button>
+          <button class="btn primary small" id="editSaveBtn" type="button">💾 Speichern</button>
+        </div>
         <div class="preview-meta" id="previewMeta"></div>
       </div>
     </div>
@@ -780,10 +943,13 @@
       <div class="dropzone" id="uploadDropzone">
         <div class="big">📤</div>
         <div>Dateien hierher ziehen</div>
-        <button class="btn primary" type="button" id="uploadPickBtn">Dateien auswählen</button>
+        <button class="btn primary" type="button" id="uploadPickBtn">📱 Dateien vom Gerät wählen</button>
+        <button class="btn" type="button" id="uploadFolderPickBtn">🗂 Ordner wählen</button>
+        <div class="hint" style="font-size:11.5px">Mehrere Dateien und ganze Ordner möglich.</div>
         <div class="picked" id="uploadFileList"></div>
       </div>
       <input type="file" id="uploadFileInput" class="file-input-hidden" multiple>
+      <input type="file" id="uploadFolderInput" class="file-input-hidden" webkitdirectory multiple>
       <div class="form-group" style="margin-top:1rem">
         <label for="uploadMessage">Commit-Nachricht</label>
         <input class="input" id="uploadMessage" placeholder="Upload via Nebula Studio">
@@ -902,11 +1068,158 @@
 <div class="overlay" id="historyOverlay">
   <div class="modal">
     <div class="modal-header">
-      <span>Letzte Commits</span>
+      <span class="h-left"><button class="btn icon-only ghost" id="historyBackBtn" style="display:none" title="Zurück zur Liste" type="button">←</button> <span id="historyTitle">Letzte Commits</span></span>
       <button class="btn icon-only ghost" id="historyCloseX" type="button">✕</button>
     </div>
     <div class="modal-body" id="historyBody">
       <div class="empty-state">Noch nicht geladen</div>
+    </div>
+  </div>
+</div>
+
+<!-- NEW FILE MODAL -->
+<div class="overlay" id="newFileOverlay">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <span>Neue Datei erstellen</span>
+      <button class="btn icon-only ghost" id="newFileCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="newFileName">Pfad im Repository</label>
+        <input class="input" id="newFileName" placeholder="ordner/datei.lua" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="form-group">
+        <label for="newFileContent">Inhalt</label>
+        <textarea class="input newfile-area" id="newFileContent" spellcheck="false" placeholder="// Inhalt der neuen Datei"></textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label for="newFileMessage">Commit-Nachricht</label>
+        <input class="input" id="newFileMessage" placeholder="Neue Datei via Nebula Studio">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="newFileCancel" type="button">Abbrechen</button>
+      <button class="btn primary" id="createFileBtn" type="button">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW REPO MODAL -->
+<div class="overlay" id="newRepoOverlay">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span>Neues Repository erstellen</span>
+      <button class="btn icon-only ghost" id="newRepoCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="newRepoName">Name</label>
+        <input class="input" id="newRepoName" placeholder="mein-neues-repo" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="form-group">
+        <label for="newRepoDesc">Beschreibung (optional)</label>
+        <input class="input" id="newRepoDesc" placeholder="Kurze Beschreibung">
+      </div>
+      <label class="switch-row"><span>Privates Repository</span><input type="checkbox" id="newRepoPrivate" checked></label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="newRepoCancel" type="button">Abbrechen</button>
+      <button class="btn primary" id="createRepoBtn" type="button">Erstellen</button>
+    </div>
+  </div>
+</div>
+
+<!-- PALETTE -->
+<div class="overlay" id="paletteOverlay">
+  <div class="modal palette-modal">
+    <div class="palette-input-wrap">
+      <span id="paletteIcon">⌘</span>
+      <input class="palette-input" id="paletteInput" placeholder="Befehl suchen…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <span id="paletteTitle" style="font-size:11px;color:var(--text-dim);white-space:nowrap"></span>
+    </div>
+    <div class="palette-list" id="paletteList"></div>
+    <div class="palette-foot">
+      <span><span class="kbd">↑</span> <span class="kbd">↓</span> wählen</span>
+      <span><span class="kbd">Enter</span> öffnen</span>
+      <span><span class="kbd">Esc</span> schließen</span>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-header">
+      <span>Einstellungen</span>
+      <button class="btn icon-only ghost" id="settingsCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Akzentfarbe</label>
+        <div class="swatches">
+          <button class="swatch" data-accent-pick="blue" style="--sw:#2f8fff" title="Blau" type="button"></button>
+          <button class="swatch" data-accent-pick="violet" style="--sw:#7c5cff" title="Violett" type="button"></button>
+          <button class="swatch" data-accent-pick="emerald" style="--sw:#10b981" title="Smaragd" type="button"></button>
+          <button class="swatch" data-accent-pick="amber" style="--sw:#f59e0b" title="Bernstein" type="button"></button>
+          <button class="swatch" data-accent-pick="rose" style="--sw:#f43f5e" title="Rosé" type="button"></button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Design</label>
+        <div class="seg">
+          <button class="seg-btn" data-theme-pick="dark" type="button">🌙 Dunkel</button>
+          <button class="seg-btn" data-theme-pick="light" type="button">☀️ Hell</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:1rem">
+        <label class="switch-row"><span>Animationen reduzieren</span><input type="checkbox" id="setMotion"></label>
+        <label class="switch-row"><span>Kompakte Listen</span><input type="checkbox" id="setCompact"></label>
+        <label class="switch-row"><span>Versteckte Dateien anzeigen (.gitignore usw.)</span><input type="checkbox" id="setHidden"></label>
+        <label class="switch-row"><span>Auf diesem Gerät angemeldet bleiben</span><input type="checkbox" id="setRemember"></label>
+      </div>
+      <div class="form-group">
+        <label for="setFontSize">Editor-Schriftgröße</label>
+        <select class="input" id="setFontSize">
+          <option value="12">12 px</option>
+          <option value="13">13 px</option>
+          <option value="14">14 px</option>
+          <option value="15">15 px</option>
+          <option value="16">16 px</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label for="setCommitMsg">Standard-Commit-Nachricht</label>
+        <input class="input" id="setCommitMsg" placeholder="Upload via Nebula Studio">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" id="setShortcutsBtn" type="button">⌨ Tastenkürzel</button>
+      <button class="btn primary" id="settingsDoneBtn" type="button">Fertig</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHORTCUTS -->
+<div class="overlay" id="shortcutsOverlay">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <span>Tastenkürzel</span>
+      <button class="btn icon-only ghost" id="shortcutsCloseX" type="button">✕</button>
+    </div>
+    <div class="modal-body" id="shortcutsBody">
+      <div class="sc-row"><span>Befehls-Palette</span><span><span class="kbd">Strg</span> <span class="kbd">K</span></span></div>
+      <div class="sc-row"><span>Datei suchen</span><span><span class="kbd">Strg</span> <span class="kbd">P</span></span></div>
+      <div class="sc-row"><span>Datei bearbeiten</span><span><span class="kbd">Strg</span> <span class="kbd">E</span></span></div>
+      <div class="sc-row"><span>Editor speichern</span><span><span class="kbd">Strg</span> <span class="kbd">S</span></span></div>
+      <div class="sc-row"><span>Neue Datei</span><span><span class="kbd">Strg</span> <span class="kbd">Shift</span> <span class="kbd">N</span></span></div>
+      <div class="sc-row"><span>Dateien vom Gerät wählen</span><span><span class="kbd">Strg</span> <span class="kbd">Shift</span> <span class="kbd">U</span></span></div>
+      <div class="sc-row"><span>Datei umbenennen</span><span><span class="kbd">F2</span></span></div>
+      <div class="sc-row"><span>Seitenleiste</span><span><span class="kbd">Strg</span> <span class="kbd">B</span></span></div>
+      <div class="sc-row"><span>Zurück / Vorwärts / Hoch</span><span><span class="kbd">Alt</span> + <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">↑</span></span></div>
+      <div class="sc-row"><span>Neu laden</span><span><span class="kbd">F5</span></span></div>
+      <div class="sc-row"><span>Schließen</span><span><span class="kbd">Esc</span></span></div>
+      <div class="sc-row"><span>Diese Hilfe</span><span><span class="kbd">?</span></span></div>
     </div>
   </div>
 </div>
@@ -1030,12 +1343,15 @@ async function api(path, options) {
       'Content-Type': 'application/json',
     }, options.headers || {}),
   });
+  try { if (typeof noteRate === 'function') noteRate(res); } catch (_) {}
   if (res.status === 204) return null;
   const text = await res.text();
   let data = null;
   try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
   if (!res.ok) {
-    const msg = (data && data.message) ? data.message : ('HTTP ' + res.status);
+    if (res.status === 401 && state.token) { try { if (typeof sessionExpired === 'function') sessionExpired(); } catch (_) {} }
+    let msg = (data && data.message) ? data.message : ('HTTP ' + res.status);
+    if ((res.status === 403 || res.status === 429) && window.__nebulaRate === 0) msg = 'GitHub Rate-Limit erreicht. Bitte später erneut versuchen.';
     const err = new Error(msg);
     err.status = res.status;
     err.data = data;
@@ -1050,7 +1366,13 @@ async function api(path, options) {
 async function connectGithub(token) {
   state.token = token;
   state.ghUser = await api('/user');
-  sessionStorage.setItem(SS_TOKEN, token);
+  if (v2.settings.remember) {
+    try { localStorage.setItem(LS_TOKEN, token); } catch (_) {}
+    sessionStorage.removeItem(SS_TOKEN);
+  } else {
+    sessionStorage.setItem(SS_TOKEN, token);
+    try { localStorage.removeItem(LS_TOKEN); } catch (_) {}
+  }
   await loadRepos();
 }
 
@@ -2156,34 +2478,7 @@ $('loginToken').addEventListener('keydown', function (e) {
   if (e.key === 'Enter') $('loginBtn').click();
 });
 
-$('logoutBtn').addEventListener('click', function () {
-  if (!confirm('Wirklich abmelden?')) return;
-  sessionStorage.removeItem(SS_TOKEN);
-  state.token = '';
-  state.ghUser = null;
-  state.repos = [];
-  state.currentRepo = null;
-  state.tree = [];
-  state.treeByPath = new Map();
-  $('loginScreen').style.display = 'flex';
-  $('loginToken').value = '';
-  clear($('repoList'));
-  const es = el('div', 'empty-state');
-  es.appendChild(el('div', 'big', '🔑'));
-  es.appendChild(document.createTextNode('Token eingeben und verbinden'));
-  $('repoList').appendChild(es);
-  $('repoCount').textContent = '';
-  updateUserChip();
-  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn','branchSelect']
-    .forEach(function (id) { $(id).style.display = 'none'; });
-  clear($('filePane'));
-  const es2 = el('div', 'empty-state');
-  es2.appendChild(el('div', 'big', '📁'));
-  es2.appendChild(document.createTextNode('Wähle links ein Repository aus'));
-  $('filePane').appendChild(es2);
-  closePreview();
-  updateBreadcrumbEmpty();
-});
+$('logoutBtn').addEventListener('click', function () { doLogout(); });
 
 function updateBreadcrumbEmpty() {
   const bc = $('breadcrumb');
@@ -2254,10 +2549,10 @@ $('upBtn').addEventListener('click', function () {
   }
 });
 
-$('uploadBtn').addEventListener('click', openUploadModal);
+$('uploadBtn').addEventListener('click', function () { openUploadModal(); });
 $('zipBtn').addEventListener('click', openZipModal);
-$('previewClose').addEventListener('click', closePreview);
-$('downloadBtn').addEventListener('click', downloadSelected);
+$('previewClose').addEventListener('click', function () { closePreview(); });
+$('downloadBtn').addEventListener('click', function () { downloadSelected(); });
 $('renameBtn').addEventListener('click', function () {
   if (state.selectedFile) openRenameModal(state.selectedFile);
 });
@@ -2266,7 +2561,7 @@ $('renameConfirmBtn').addEventListener('click', doRename);
 /* Upload modal */
 $('uploadCloseX').addEventListener('click', function () { $('uploadOverlay').classList.remove('show'); });
 $('uploadCancel').addEventListener('click', function () { $('uploadOverlay').classList.remove('show'); });
-$('uploadConfirm').addEventListener('click', doUpload);
+$('uploadConfirm').addEventListener('click', function () { doUpload(); });
 $('uploadPickBtn').addEventListener('click', function (e) {
   e.stopPropagation();
   $('uploadFileInput').click();
@@ -2365,7 +2660,7 @@ document.addEventListener('keydown', function (e) {
   updateUserChip();
   updateBreadcrumbEmpty();
 
-  const saved = sessionStorage.getItem(SS_TOKEN);
+  const saved = localStorage.getItem('nebula_token') || sessionStorage.getItem(SS_TOKEN);
   if (saved) {
     try {
       state.token = saved;
@@ -2376,12 +2671,1596 @@ document.addEventListener('keydown', function (e) {
       return;
     } catch (e) {
       sessionStorage.removeItem(SS_TOKEN);
+      try { localStorage.removeItem('nebula_token'); } catch (_) {}
       state.token = '';
       state.ghUser = null;
     }
   }
   $('loginScreen').style.display = 'flex';
 })();
+</script>
+<script>
+/* ============================================================
+   NEBULA REPO STUDIO v2 — extra features
+   ============================================================ */
+const SETTINGS_KEY = 'nebula_settings_v1';
+const LS_TOKEN = 'nebula_token';
+const PINS_KEY = 'nebula_pins_v1';
+const RECENT_KEY = 'nebula_recent_v1';
+const EDITABLE_SKIP = ['png','jpg','jpeg','gif','svg','webp','bmp','ico','mp4','webm','mov','pdf','zip','rar','tar','gz','jar','apk','exe','dll','so','bin','wasm','mp3','wav','ogg','ttf','woff','woff2','eot','class','pyc'];
+
+const v2 = {
+  settings: { accent: 'blue', theme: 'dark', motion: 'full', density: 'comfy', showHidden: false, remember: true, fontSize: 13, commitMsg: 'Upload via Nebula Studio' },
+  pins: [],
+  recents: [],
+  editing: null,
+  selectedText: null,
+  historyPage: 0,
+  historySha: null,
+  uploadItems: [],
+  paletteIndex: 0,
+  paletteResults: [],
+  paletteMode: 'commands',
+};
+
+Object.assign(state, { selected: new Set() });
+
+/* ---------- settings ---------- */
+function loadSettings() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+    v2.settings = Object.assign({}, v2.settings, raw);
+  } catch (_) {}
+  try { v2.pins = JSON.parse(localStorage.getItem(PINS_KEY) || '[]'); } catch (_) { v2.pins = []; }
+  try { v2.recents = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (_) { v2.recents = []; }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(v2.settings)); } catch (_) {}
+}
+function applySettings() {
+  const s = v2.settings;
+  const d = document.documentElement;
+  if (s.accent && s.accent !== 'blue') d.setAttribute('data-accent', s.accent);
+  else d.removeAttribute('data-accent');
+  d.setAttribute('data-theme', s.theme === 'light' ? 'light' : 'dark');
+  if (s.motion === 'reduced') d.setAttribute('data-motion', 'reduced'); else d.removeAttribute('data-motion');
+  if (s.density === 'compact') d.setAttribute('data-density', 'compact'); else d.removeAttribute('data-density');
+  d.style.setProperty('--code-size', (s.fontSize || 13) + 'px');
+  document.querySelectorAll('[data-accent-pick]').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.accentPick === s.accent);
+  });
+  document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.themePick === s.theme);
+  });
+  const set = function (id, val) { const n = $(id); if (n) n.checked = !!val; };
+  set('setMotion', s.motion === 'reduced');
+  set('setCompact', s.density === 'compact');
+  set('setHidden', s.showHidden);
+  set('setRemember', s.remember);
+  set('loginRemember', s.remember);
+  const fs = $('setFontSize'); if (fs) fs.value = String(s.fontSize || 13);
+  const cm = $('setCommitMsg');
+  if (cm && document.activeElement !== cm) cm.value = s.commitMsg || '';
+  const tb = $('themeBtn');
+  if (tb) tb.title = s.theme === 'light' ? 'Zu dunklem Design wechseln' : 'Zu hellem Design wechseln';
+}
+
+/* ---------- rate limit ---------- */
+let rateInfo = { remaining: null, limit: null, reset: null };
+function noteRate(res) {
+  try {
+    const rem = res.headers.get('x-ratelimit-remaining');
+    const lim = res.headers.get('x-ratelimit-limit');
+    const rst = res.headers.get('x-ratelimit-reset');
+    if (rem !== null) rateInfo.remaining = parseInt(rem, 10);
+    if (lim !== null) rateInfo.limit = parseInt(lim, 10);
+    if (rst !== null) rateInfo.reset = parseInt(rst, 10);
+    window.__nebulaRate = rateInfo.remaining;
+    const chip = $('rateChip');
+    if (!chip || rateInfo.remaining === null) return;
+    chip.textContent = 'API ' + rateInfo.remaining + (rateInfo.limit ? '/' + rateInfo.limit : '');
+    chip.classList.toggle('low', rateInfo.remaining <= Math.max(100, (rateInfo.limit || 5000) * 0.1));
+    chip.classList.toggle('zero', rateInfo.remaining === 0);
+    chip.title = 'GitHub API Aufrufe übrig: ' + rateInfo.remaining +
+      (rateInfo.reset ? ' · Reset um ' + new Date(rateInfo.reset * 1000).toLocaleTimeString('de-DE') : '');
+  } catch (_) {}
+}
+
+/* ---------- logout / session ---------- */
+function sessionExpired() {
+  if (!state.ghUser) return;
+  showToast('Sitzung abgelaufen – bitte neu anmelden', 'error', 4500);
+  doLogout(true);
+}
+function doLogout(skipConfirm) {
+  if (!skipConfirm && !confirm('Wirklich abmelden?')) return;
+  localStorage.removeItem(LS_TOKEN);
+  sessionStorage.removeItem(SS_TOKEN);
+  state.token = ''; state.ghUser = null; state.repos = []; state.currentRepo = null;
+  state.tree = []; state.treeByPath = new Map(); state.currentBranch = ''; state.currentPath = '';
+  state.selected = new Set();
+  v2.editing = null; v2.selectedText = null;
+  $('loginScreen').style.display = 'flex';
+  $('loginToken').value = '';
+  $('rateChip').textContent = 'API –';
+  clear($('repoList'));
+  const es = el('div', 'empty-state');
+  es.appendChild(el('div', 'big', '🔑'));
+  es.appendChild(el('div', '', 'Token eingeben und verbinden'));
+  $('repoList').appendChild(es);
+  $('repoCount').textContent = '';
+  updateUserChip();
+  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn','newFileBtn','zipDownBtn','pickBtn','searchBtn','branchSelect']
+    .forEach(function (id) { const n = $(id); if (n) n.style.display = 'none'; });
+  clear($('filePane'));
+  const es2 = el('div', 'empty-state');
+  es2.appendChild(el('div', 'big', '📁'));
+  es2.appendChild(el('div', '', 'Wähle links ein Repository aus'));
+  $('filePane').appendChild(es2);
+  closePreview();
+  updateSelBar();
+  const bc = $('breadcrumb'); clear(bc); bc.appendChild(el('span', 'current', 'Kein Repository geladen'));
+  closeMobileSidebar();
+}
+
+/* ---------- toast (with action button) ---------- */
+function showToast(msg, type, duration, action) {
+  const container = $('toastContainer');
+  if (!container) return;
+  const t = el('div', 'toast' + (type ? ' ' + type : ''), msg);
+  if (action && action.label && typeof action.run === 'function') {
+    const b = el('button', 't-act', action.label);
+    b.type = 'button';
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      b.disabled = true;
+      try { action.run(); } catch (_) {}
+      if (t.parentNode) t.parentNode.removeChild(t);
+    });
+    t.appendChild(b);
+  }
+  container.appendChild(t);
+  const dur = duration || 3500;
+  setTimeout(function () {
+    t.style.opacity = '0';
+    t.style.transition = 'opacity .3s';
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 300);
+  }, dur);
+}
+function showProgressToast(msg) {
+  const container = $('toastContainer');
+  const t = el('div', 'toast info', msg);
+  if (container) container.appendChild(t);
+  return {
+    set: function (m) { t.textContent = m; },
+    done: function () { if (t.parentNode) t.parentNode.removeChild(t); },
+  };
+}
+
+/* ---------- native helpers ---------- */
+function isNativeApp() {
+  try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (_) { return false; }
+}
+function nativePlugin(name) {
+  try {
+    if (!window.Capacitor) return null;
+    if (window.Capacitor.registerPlugin) return window.Capacitor.registerPlugin(name);
+    if (window.Capacitor.Plugins) return window.Capacitor.Plugins[name] || null;
+  } catch (_) {}
+  return null;
+}
+function openExternal(url) {
+  try {
+    if (isNativeApp()) window.open(url, '_system');
+    else window.open(url, '_blank', 'noopener');
+  } catch (_) {}
+}
+function blobToBase64(blob) {
+  return new Promise(function (resolve, reject) {
+    const r = new FileReader();
+    r.onload = function () { const s = String(r.result); resolve(s.slice(s.indexOf(',') + 1)); };
+    r.onerror = function () { reject(new Error('Datei konnte nicht gelesen werden')); };
+    r.readAsDataURL(blob);
+  });
+}
+function downloadBlob(name, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+async function saveFile(name, blob) {
+  const safe = String(name || 'datei').replace(/[\\/:*?"<>|]+/g, '_');
+  if (isNativeApp()) {
+    try {
+      const FS = nativePlugin('Filesystem');
+      if (FS) {
+        const b64 = await blobToBase64(blob);
+        const res = await FS.writeFile({ path: 'Nebula/' + safe, data: b64, directory: 'CACHE', recursive: true });
+        const uri = res && res.uri;
+        const Share = nativePlugin('Share');
+        if (Share && uri) {
+          try { await Share.share({ title: safe, files: [uri], dialogTitle: 'Speichern oder teilen' }); } catch (_) {}
+        }
+        showToast('💾 ' + safe + ' gespeichert', 'success', 3000);
+        return true;
+      }
+    } catch (e) { console.warn('Native save failed:', e); }
+  }
+  downloadBlob(safe, blob);
+  showToast('⬇ ' + safe + ' heruntergeladen', 'success', 2500);
+  return true;
+}
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+    else throw new Error('no clipboard');
+  } catch (_) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    } catch (__) {}
+  }
+  showToast(okMsg || 'Kopiert', 'success', 1800);
+}
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin);
+}
+function updateUserChip() {
+  const av = $('userAvatar');
+  if (state.ghUser) {
+    $('userName').textContent = state.ghUser.login;
+    if (state.ghUser.avatar_url) {
+      av.textContent = '';
+      av.style.backgroundImage = 'url("' + state.ghUser.avatar_url + '")';
+      av.style.backgroundSize = 'cover';
+      av.style.backgroundPosition = 'center';
+    } else {
+      av.style.backgroundImage = '';
+      av.textContent = state.ghUser.login[0].toUpperCase();
+    }
+  } else {
+    $('userName').textContent = '–';
+    av.style.backgroundImage = '';
+    av.textContent = '?';
+  }
+}
+/* ---------- repositories (pins / recents / sections) ---------- */
+function togglePin(fullName, ev) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  const i = v2.pins.indexOf(fullName);
+  if (i === -1) v2.pins.unshift(fullName); else v2.pins.splice(i, 1);
+  try { localStorage.setItem(PINS_KEY, JSON.stringify(v2.pins)); } catch (_) {}
+  renderRepoList();
+}
+function addRecent(fullName) {
+  v2.recents = [fullName].concat(v2.recents.filter(function (x) { return x !== fullName; })).slice(0, 6);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(v2.recents)); } catch (_) {}
+}
+function renderRepoList() {
+  const list = $('repoList');
+  clear(list);
+  const filter = state.repoFilter.trim().toLowerCase();
+  const repos = filter
+    ? state.repos.filter(function (r) {
+        return (r.full_name || '').toLowerCase().indexOf(filter) !== -1 ||
+               (r.language || '').toLowerCase().indexOf(filter) !== -1 ||
+               (r.description || '').toLowerCase().indexOf(filter) !== -1;
+      })
+    : state.repos;
+  if (!repos.length) {
+    list.appendChild(el('div', 'empty-state', 'Keine Repositories gefunden'));
+    return;
+  }
+  const byName = new Map(repos.map(function (r) { return [r.full_name, r]; }));
+  const shown = new Set();
+
+  function addItem(r) {
+    const item = el('div', 'repo-item');
+    item.dataset.fullName = r.full_name;
+    if (state.currentRepo && state.currentRepo.full_name === r.full_name) item.classList.add('active');
+    item.appendChild(el('div', 'repo-name', r.name));
+    const meta = el('div', 'repo-meta');
+    meta.appendChild(el('span', 'badge ' + (r.private ? 'private' : 'public'), r.private ? 'privat' : 'public'));
+    if (r.language) meta.appendChild(el('span', '', r.language));
+    if (r.stargazers_count > 0) meta.appendChild(el('span', '', '★ ' + r.stargazers_count));
+    item.appendChild(meta);
+    const pinned = v2.pins.indexOf(r.full_name) !== -1;
+    const pin = el('button', 'repo-pin' + (pinned ? ' on' : ''), pinned ? '★' : '☆');
+    pin.type = 'button';
+    pin.title = pinned ? 'Anpinnen entfernen' : 'Anpinnen';
+    pin.addEventListener('click', function (ev) { togglePin(r.full_name, ev); });
+    item.appendChild(pin);
+    item.addEventListener('click', function () {
+      selectRepo(r);
+      if (window.innerWidth <= 768) closeMobileSidebar();
+    });
+    list.appendChild(item);
+  }
+  function section(title, names) {
+    const items = names.map(function (n) { return byName.get(n); })
+      .filter(function (r) { return r && !shown.has(r.full_name); });
+    if (!items.length) return;
+    list.appendChild(el('div', 'repo-section', title));
+    items.forEach(function (r) { shown.add(r.full_name); addItem(r); });
+  }
+
+  if (filter) {
+    repos.forEach(function (r) { shown.add(r.full_name); addItem(r); });
+    return;
+  }
+  section('📌 Angepinnt', v2.pins);
+  section('🕘 Zuletzt geöffnet', v2.recents);
+  const rest = repos.filter(function (r) { return !shown.has(r.full_name); });
+  if (shown.size && rest.length) list.appendChild(el('div', 'repo-section', 'Alle Repositories'));
+  rest.forEach(function (r) { shown.add(r.full_name); addItem(r); });
+}
+
+async function selectRepo(repo) {
+  state.currentRepo = {
+    owner: repo.owner.login,
+    name: repo.name,
+    full_name: repo.full_name,
+    default_branch: repo.default_branch || 'main',
+  };
+  state.currentBranch = state.currentRepo.default_branch;
+  state.currentPath = '';
+  state.selectedFile = null;
+  state.selected = new Set();
+  state.navHistory = [{ path: '' }];
+  state.navIndex = 0;
+  v2.editing = null; v2.selectedText = null;
+  addRecent(repo.full_name);
+  closePreview();
+  updateSelBar();
+  renderRepoList();
+  document.querySelectorAll('.repo-item').forEach(function (i) {
+    i.classList.toggle('active', i.dataset.fullName === repo.full_name);
+  });
+  try {
+    const branches = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name + '/branches?per_page=100');
+    const sel = $('branchSelect');
+    clear(sel);
+    if (Array.isArray(branches)) {
+      branches.forEach(function (b) {
+        const o = el('option');
+        o.value = b.name;
+        o.textContent = b.name;
+        sel.appendChild(o);
+      });
+    }
+    sel.value = state.currentBranch;
+    sel.style.display = '';
+  } catch (e) {
+    $('branchSelect').style.display = 'none';
+  }
+  ['backBtn','forwardBtn','upBtn','refreshBtn','uploadBtn','zipBtn','historyBtn','newBranchBtn','newFolderBtn','newFileBtn','zipDownBtn','pickBtn','searchBtn']
+    .forEach(function (id) { const n = $(id); if (n) n.style.display = ''; });
+  await loadTree();
+}
+
+async function loadTree() {
+  if (!state.currentRepo) return;
+  const pane = $('filePane');
+  clear(pane);
+  const loading = el('div', 'empty-state');
+  loading.appendChild(el('span', 'spinner'));
+  loading.appendChild(document.createTextNode(' Lade Dateibaum…'));
+  pane.appendChild(loading);
+  try {
+    const data = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+      '/git/trees/' + encodeURIComponent(state.currentBranch) + '?recursive=1');
+    if (data.truncated) showToast('Dateibaum wurde abgeschnitten (zu viele Dateien)', 'warning', 5000);
+    state.tree = (data.tree || []).map(function (e) {
+      return { path: e.path, type: e.type, sha: e.sha, size: e.size };
+    });
+    state.treeByPath = new Map(state.tree.map(function (e) { return [e.path, e]; }));
+    const valid = new Set(state.tree.filter(function (e) { return e.type === 'blob'; }).map(function (e) { return e.path; }));
+    state.selected.forEach(function (p) { if (!valid.has(p)) state.selected.delete(p); });
+    updateSelBar();
+    renderBreadcrumb();
+    renderFileList();
+    updateNavButtons();
+  } catch (e) {
+    clear(pane);
+    pane.appendChild(el('div', 'empty-state', 'Fehler: ' + e.message));
+    showToast('Baum konnte nicht geladen werden: ' + e.message, 'error');
+  }
+}
+
+/* ---------- hidden files & selection ---------- */
+function isHiddenPath(p) {
+  const parts = String(p).split('/');
+  for (let i = 0; i < parts.length; i++) {
+    if (parts[i].charAt(0) === '.' && parts[i] !== '.gitkeep') return true;
+  }
+  return false;
+}
+function descendantBlobs(folderPath) {
+  const prefix = folderPath + '/';
+  return state.tree.filter(function (e) {
+    return e.type === 'blob' && e.path.indexOf(prefix) === 0 && !isHiddenPath(e.path);
+  });
+}
+function updateSelBar() {
+  const bar = $('selBar');
+  if (!bar) return;
+  const n = state.selected.size;
+  bar.style.display = n ? 'flex' : 'none';
+  const c = $('selCount');
+  if (c) c.textContent = n + ' Datei' + (n === 1 ? '' : 'en') + ' ausgewählt';
+}
+function clearSelection() {
+  state.selected = new Set();
+  updateSelBar();
+  renderFileList();
+}
+
+function renderFileList(newlyAddedPaths) {
+  const pane = $('filePane');
+  clear(pane);
+  if (!state.currentRepo) {
+    const es = el('div', 'empty-state');
+    es.appendChild(el('div', 'big', '📁'));
+    es.appendChild(document.createTextNode('Wähle links ein Repository aus'));
+    pane.appendChild(es);
+    return;
+  }
+  const addedSet = new Set(newlyAddedPaths || []);
+  const prefix = state.currentPath ? state.currentPath + '/' : '';
+  const folders = new Map();
+  const files = [];
+  const showHidden = !!v2.settings.showHidden;
+
+  for (let i = 0; i < state.tree.length; i++) {
+    const entry = state.tree[i];
+    if (entry.path.indexOf(prefix) !== 0) continue;
+    const rest = entry.path.slice(prefix.length);
+    if (!rest) continue;
+    if (!showHidden && isHiddenPath(rest)) continue;
+    const slash = rest.indexOf('/');
+    if (slash === -1) {
+      if (entry.type === 'blob') files.push({ name: rest, entry: entry });
+    } else {
+      const folderName = rest.slice(0, slash);
+      if (!folders.has(folderName)) folders.set(folderName, true);
+    }
+  }
+
+  if (state.currentPath) {
+    const back = el('div', 'file-row folder');
+    back.appendChild(el('span', 'icon', '↩'));
+    back.appendChild(el('span', 'name', '..'));
+    back.addEventListener('click', function () {
+      navigateTo(state.currentPath.split('/').slice(0, -1).join('/'));
+    });
+    pane.appendChild(back);
+  }
+
+  const folderArr = Array.from(folders.keys()).sort(function (a, b) { return a.localeCompare(b); });
+  files.sort(function (a, b) { return a.name.localeCompare(b.name); });
+
+  folderArr.forEach(function (folderName) {
+    const fullFolder = state.currentPath ? (state.currentPath + '/' + folderName) : folderName;
+    const row = el('div', 'file-row folder');
+    if (addedSet.has(fullFolder)) row.classList.add('newly-added');
+    row.dataset.folderPath = fullFolder;
+
+    const chk = el('input', 'chk');
+    chk.type = 'checkbox';
+    const desc = descendantBlobs(fullFolder).map(function (e) { return e.path; });
+    const selCount = desc.filter(function (p) { return state.selected.has(p); }).length;
+    chk.checked = desc.length > 0 && selCount === desc.length;
+    chk.indeterminate = selCount > 0 && selCount < desc.length;
+    chk.title = 'Alle Dateien im Ordner auswählen';
+    chk.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    chk.addEventListener('change', function () {
+      if (chk.checked) desc.forEach(function (p) { state.selected.add(p); });
+      else desc.forEach(function (p) { state.selected.delete(p); });
+      pane.querySelectorAll('.file-row.file').forEach(function (r) {
+        const cb = r.querySelector('.chk');
+        if (cb) { cb.checked = state.selected.has(r.dataset.path); r.classList.toggle('sel-on', cb.checked); }
+      });
+      updateSelBar();
+    });
+    row.appendChild(chk);
+    row.appendChild(el('span', 'icon', '📁'));
+    row.appendChild(el('span', 'name', folderName));
+    const actions = el('div', 'actions');
+    const delBtn = el('button', 'btn danger small', '🗑');
+    delBtn.type = 'button';
+    delBtn.title = 'Ordner rekursiv löschen';
+    delBtn.addEventListener('click', function (ev) { ev.stopPropagation(); deleteFolder(fullFolder, row); });
+    actions.appendChild(delBtn);
+    row.appendChild(actions);
+    row.addEventListener('click', function () { navigateTo(fullFolder); });
+    pane.appendChild(row);
+  });
+
+  files.forEach(function (f) {
+    const row = el('div', 'file-row file');
+    if (addedSet.has(f.entry.path)) row.classList.add('newly-added');
+    row.dataset.path = f.entry.path;
+    const isSel = state.selected.has(f.entry.path);
+    if (isSel) row.classList.add('sel-on');
+    const chk = el('input', 'chk');
+    chk.type = 'checkbox';
+    chk.checked = isSel;
+    chk.title = 'Auswählen';
+    chk.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    chk.addEventListener('change', function () {
+      if (chk.checked) state.selected.add(f.entry.path); else state.selected.delete(f.entry.path);
+      row.classList.toggle('sel-on', chk.checked);
+      updateSelBar();
+    });
+    row.appendChild(chk);
+    row.appendChild(el('span', 'icon', fileIcon(f.name)));
+    row.appendChild(el('span', 'name', f.name));
+    row.appendChild(el('span', 'size', formatSize(f.entry.size)));
+
+    const actions = el('div', 'actions');
+    const renBtn = el('button', 'btn small', '✏️');
+    renBtn.type = 'button';
+    renBtn.title = 'Umbenennen';
+    renBtn.addEventListener('click', function (ev) { ev.stopPropagation(); openRenameModal(f.entry); });
+    const delBtn = el('button', 'btn danger small', '🗑');
+    delBtn.type = 'button';
+    delBtn.title = 'Löschen';
+    delBtn.addEventListener('click', function (ev) { ev.stopPropagation(); deleteFile(f.entry.path, row); });
+    actions.appendChild(renBtn);
+    actions.appendChild(delBtn);
+    row.appendChild(actions);
+    row.addEventListener('click', function () { openFile(f.entry); });
+    pane.appendChild(row);
+  });
+
+  if (!folders.size && !files.length) {
+    const es = el('div', 'empty-state');
+    es.appendChild(el('div', 'big', '📭'));
+    es.appendChild(document.createTextNode(state.currentPath ? 'Ordner ist leer' : 'Repository ist leer'));
+    pane.appendChild(es);
+  }
+}
+/* ---------- preview + editor ---------- */
+async function openFile(entry) {
+  const preview = $('previewPane');
+  const body = $('previewBody');
+  const title = $('previewTitle');
+  const meta = $('previewMeta');
+  state.selectedFile = entry;
+  v2.editing = null;
+  v2.selectedText = null;
+  $('editBar').style.display = 'none';
+  $('editBtn').style.display = 'none';
+  preview.style.display = 'flex';
+  if (window.innerWidth <= 768) preview.classList.add('open');
+  else $('filePane').classList.add('with-preview');
+  title.textContent = entry.path;
+  clear(body);
+  const ph = el('div', 'preview-placeholder');
+  ph.appendChild(el('span', 'spinner'));
+  ph.appendChild(document.createTextNode(' Lade…'));
+  body.appendChild(ph);
+  meta.textContent = '';
+
+  const ext = (entry.path.split('.').pop() || '').toLowerCase();
+  if (entry.size > MAX_PREVIEW_SIZE) {
+    clear(body);
+    const box = el('div', 'preview-placeholder');
+    box.style.flexDirection = 'column';
+    box.appendChild(el('div', '', 'Datei zu groß für die Vorschau (' + formatSize(entry.size) + ').'));
+    const dl = el('button', 'btn small', '⬇ Herunterladen');
+    dl.type = 'button';
+    dl.style.marginTop = '.6rem';
+    dl.addEventListener('click', downloadSelected);
+    box.appendChild(dl);
+    body.appendChild(box);
+    return;
+  }
+
+  try {
+    const data = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+      '/contents/' + encodeURIComponent(entry.path) + '?ref=' + encodeURIComponent(state.currentBranch));
+    if (state.selectedFile !== entry) return;
+    const content = data.content || '';
+    const binary = atob(content.replace(/\n/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    clear(body);
+    if (IMAGE_EXT.indexOf(ext) !== -1) {
+      const blob = new Blob([bytes], { type: 'image/' + (ext === 'svg' ? 'svg+xml' : ext) });
+      const url = URL.createObjectURL(blob);
+      const img = el('img');
+      img.src = url;
+      body.appendChild(img);
+      meta.textContent = formatSize(entry.size) + ' · ' + ext.toUpperCase();
+    } else if (VIDEO_EXT.indexOf(ext) !== -1) {
+      const blob = new Blob([bytes], { type: 'video/' + ext });
+      const url = URL.createObjectURL(blob);
+      const v = el('video');
+      v.src = url;
+      v.controls = true;
+      body.appendChild(v);
+      meta.textContent = formatSize(entry.size) + ' · ' + ext.toUpperCase();
+    } else if (ext === 'pdf') {
+      if (isNativeApp()) {
+        body.appendChild(el('div', 'preview-placeholder', 'PDF-Vorschau ist in der App nicht verfügbar. Nutze ⬇ zum Herunterladen.'));
+      } else {
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const iframe = el('iframe');
+        iframe.src = url;
+        body.appendChild(iframe);
+      }
+      meta.textContent = formatSize(entry.size) + ' · PDF';
+    } else {
+      let text = null;
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch (_) { text = null; }
+      if (text === null) {
+        body.appendChild(el('div', 'preview-placeholder', 'Binärdatei – keine Vorschau möglich'));
+        meta.textContent = formatSize(entry.size);
+      } else {
+        v2.selectedText = text;
+        if (ext === 'md' || ext === 'markdown') {
+          const md = el('div', 'md');
+          md.innerHTML = renderMarkdown(text);
+          body.appendChild(md);
+          meta.textContent = formatSize(entry.size) + ' · Markdown · ' + text.split('\n').length + ' Zeilen';
+        } else {
+          const pre = el('pre');
+          pre.textContent = text;
+          body.appendChild(pre);
+          meta.textContent = formatSize(entry.size) + ' · ' + text.split('\n').length + ' Zeilen';
+        }
+        if (EDITABLE_SKIP.indexOf(ext) === -1 && text.length < 1000000) $('editBtn').style.display = '';
+      }
+    }
+    if (data.sha) {
+      entry.sha = data.sha;
+      state.treeByPath.set(entry.path, entry);
+    }
+    meta.textContent += (meta.textContent ? ' · ' : '') + 'SHA ' + (data.sha || entry.sha || '').slice(0, 7);
+  } catch (e) {
+    clear(body);
+    body.appendChild(el('div', 'preview-placeholder', 'Fehler: ' + e.message));
+  }
+}
+
+function openEditor() {
+  if (!state.selectedFile || v2.selectedText === null) return showToast('Diese Datei kann nicht bearbeitet werden', 'warning');
+  v2.editing = { entry: state.selectedFile, original: v2.selectedText };
+  const body = $('previewBody');
+  clear(body);
+  const ta = el('textarea', 'code-editor');
+  ta.id = 'codeEditor';
+  ta.spellcheck = false;
+  ta.value = v2.selectedText;
+  ta.setAttribute('autocapitalize', 'off');
+  ta.setAttribute('autocorrect', 'off');
+  body.appendChild(ta);
+  $('editBar').style.display = 'flex';
+  $('editMessage').value = 'Update ' + state.selectedFile.path + ' via Nebula Studio';
+  $('editBtn').style.display = 'none';
+  ta.focus();
+}
+function cancelEditor() {
+  if (!v2.editing) return;
+  const entry = v2.editing.entry;
+  v2.editing = null;
+  $('editBar').style.display = 'none';
+  openFile(entry);
+}
+async function saveEditor() {
+  if (!v2.editing) return;
+  const entry = v2.editing.entry;
+  const ta = $('codeEditor');
+  if (!ta) return;
+  const newText = ta.value;
+  if (newText === v2.editing.original) { showToast('Keine Änderungen', 'info', 1800); return; }
+  const msg = ($('editMessage').value.trim() || ('Update ' + entry.path + ' via Nebula Studio'));
+  const btn = $('editSaveBtn');
+  btn.disabled = true;
+  btn.textContent = 'Speichere…';
+  try {
+    await putFileFast(entry.path, utf8ToBase64(newText), msg);
+    v2.editing = null;
+    $('editBar').style.display = 'none';
+    const size = new TextEncoder().encode(newText).length;
+    treeAdd({ path: entry.path, type: 'blob', sha: '', size: size });
+    showToast('💾 ' + entry.path + ' gespeichert', 'success');
+    await openFile(entry);
+    syncTreeInBackground([entry.path]);
+  } catch (e) {
+    showToast('Speichern fehlgeschlagen: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💾 Speichern';
+  }
+}
+
+function closePreview() {
+  const preview = $('previewPane');
+  preview.style.display = 'none';
+  preview.classList.remove('open');
+  $('filePane').classList.remove('with-preview');
+  state.selectedFile = null;
+  v2.editing = null;
+  v2.selectedText = null;
+  const eb = $('editBar'); if (eb) eb.style.display = 'none';
+  const eb2 = $('editBtn'); if (eb2) eb2.style.display = 'none';
+}
+
+async function downloadSelected() {
+  if (!state.selectedFile) return;
+  const entry = state.selectedFile;
+  try {
+    const data = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+      '/contents/' + encodeURIComponent(entry.path) + '?ref=' + encodeURIComponent(state.currentBranch));
+    const binary = atob((data.content || '').replace(/\n/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    await saveFile(entry.path.split('/').pop(), new Blob([bytes]));
+  } catch (e) {
+    showToast('Download fehlgeschlagen: ' + e.message, 'error');
+  }
+}
+/* ---------- upload from device (files + folders) ---------- */
+function openUploadModal() {
+  if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error');
+  v2.uploadItems = [];
+  $('uploadFileInput').value = '';
+  $('uploadFolderInput').value = '';
+  $('uploadFileList').textContent = '';
+  $('uploadTarget').value = '/' + state.currentRepo.full_name + '/' + state.currentPath;
+  $('uploadMessage').value = v2.settings.commitMsg || 'Upload via Nebula Studio';
+  $('uploadProgress').style.display = 'none';
+  $('uploadFill').style.width = '0%';
+  $('uploadProgressLabel').textContent = '';
+  $('uploadLog').style.display = 'none';
+  clear($('uploadLog'));
+  $('uploadOverlay').classList.add('show');
+}
+function setUploadItems(items) {
+  v2.uploadItems = items || [];
+  const box = $('uploadFileList');
+  if (!v2.uploadItems.length) { box.textContent = ''; return; }
+  const total = v2.uploadItems.reduce(function (s, it) { return s + it.file.size; }, 0);
+  const names = v2.uploadItems.slice(0, 4).map(function (it) { return it.rel; }).join(', ');
+  box.textContent = v2.uploadItems.length + ' Datei' + (v2.uploadItems.length === 1 ? '' : 'en') + ' · ' +
+    formatSize(total) + ' — ' + names + (v2.uploadItems.length > 4 ? ', …' : '');
+}
+function setUploadFiles(fileList) {
+  const items = Array.prototype.slice.call(fileList || []).map(function (f) {
+    return { file: f, rel: (f.webkitRelativePath || f.name).replace(/^\/+/, '') };
+  });
+  setUploadItems(items);
+}
+function openDevicePicker() {
+  if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error');
+  openUploadModal();
+  $('uploadFileInput').click();
+}
+function openFolderPicker() {
+  if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error');
+  openUploadModal();
+  $('uploadFolderInput').click();
+}
+function traverseEntry(entry, prefix, out) {
+  return new Promise(function (resolve) {
+    if (entry.isFile) {
+      entry.file(function (f) {
+        out.push({ file: f, rel: prefix ? prefix + '/' + f.name : f.name });
+        resolve();
+      }, function () { resolve(); });
+    } else if (entry.isDirectory) {
+      const childPrefix = prefix ? prefix + '/' + entry.name : entry.name;
+      const reader = entry.createReader();
+      const all = [];
+      const readBatch = function () {
+        reader.readEntries(function (entries) {
+          if (!entries.length) {
+            Promise.all(all.map(function (en) { return traverseEntry(en, childPrefix, out); })).then(resolve, resolve);
+            return;
+          }
+          all.push.apply(all, entries);
+          readBatch();
+        }, function () { resolve(); });
+      };
+      readBatch();
+    } else resolve();
+  });
+}
+async function handleUploadDrop(ev) {
+  const dt = ev.dataTransfer;
+  if (!dt) return;
+  let entries = [];
+  try {
+    if (dt.items && dt.items.length) {
+      entries = Array.prototype.slice.call(dt.items)
+        .map(function (it) { return it.webkitGetAsEntry ? it.webkitGetAsEntry() : null; })
+        .filter(Boolean);
+    }
+  } catch (_) { entries = []; }
+  if (entries.length) {
+    const out = [];
+    for (let i = 0; i < entries.length; i++) await traverseEntry(entries[i], '', out);
+    if (out.length) { setUploadItems(out); return; }
+  }
+  setUploadFiles(dt.files);
+}
+async function doUpload() {
+  const items = v2.uploadItems;
+  if (!items.length) return showToast('Keine Dateien gewählt', 'error');
+  const message = $('uploadMessage').value.trim() || 'Upload via Nebula Studio';
+  const progress = $('uploadProgress');
+  const fill = $('uploadFill');
+  const label = $('uploadProgressLabel');
+  const logBox = $('uploadLog');
+  progress.style.display = '';
+  fill.style.width = '0%';
+  clear(logBox);
+  logBox.style.display = 'none';
+
+  const total = items.length;
+  let okCount = 0;
+  let errCount = 0;
+  const addedPaths = [];
+
+  for (let i = 0; i < total; i++) {
+    const it = items[i];
+    const targetPath = state.currentPath ? (state.currentPath + '/' + it.rel) : it.rel;
+    try {
+      label.textContent = 'Lade ' + it.rel + ' (' + (i + 1) + ' / ' + total + ')…';
+      const b64 = await fileToBase64(it.file);
+      await putFileFast(targetPath, b64, message + ': ' + it.rel);
+      okCount++;
+      treeAdd({ path: targetPath, type: 'blob', sha: '', size: it.file.size });
+      addedPaths.push(targetPath);
+      logEntry(logBox, true, targetPath);
+    } catch (e) {
+      errCount++;
+      logEntry(logBox, false, targetPath + ': ' + e.message);
+    }
+    fill.style.width = (((i + 1) / total) * 100) + '%';
+    label.textContent = (i + 1) + ' / ' + total + ' · ' + okCount + ' OK · ' + errCount + ' Fehler';
+  }
+
+  const btn = $('uploadConfirm');
+  if (btn) btn.disabled = false;
+  showToast('Upload abgeschlossen: ' + okCount + ' OK, ' + errCount + ' Fehler', errCount ? 'warning' : 'success');
+  $('uploadOverlay').classList.remove('show');
+  if (okCount > 0) syncTreeInBackground(addedPaths);
+}
+
+/* ---------- delete (with undo for single files) ---------- */
+async function deleteFile(path, row) {
+  if (!confirm('Datei wirklich löschen?\n\n' + path)) return;
+  const owner = state.currentRepo.owner, repoName = state.currentRepo.name, branch = state.currentBranch;
+  const url = '/repos/' + owner + '/' + repoName + '/contents/' + path.split('/').map(encodeURIComponent).join('/');
+  try {
+    const existing = await api(url + '?ref=' + encodeURIComponent(branch));
+    const backup = { content: (existing.content || '').replace(/\n/g, ''), size: existing.size || 0 };
+    animateRemoveRow(row, function () { treeRemoveExact(path); });
+    state.selected.delete(path);
+    updateSelBar();
+    showToast('🗑 Lösche ' + path + '…', 'info', 1500);
+    await api(url, {
+      method: 'DELETE',
+      body: JSON.stringify({ message: 'Delete ' + path + ' via Nebula Studio', sha: existing.sha, branch: branch }),
+    });
+    if (state.selectedFile && state.selectedFile.path === path) closePreview();
+    showToast('🗑 ' + path + ' gelöscht', 'success', 7000, {
+      label: 'Rückgängig',
+      run: async function () {
+        try {
+          await putFileFast(path, backup.content, 'Restore ' + path + ' via Nebula Studio');
+          treeAdd({ path: path, type: 'blob', sha: '', size: backup.size });
+          syncTreeInBackground([path]);
+          showToast('♻ ' + path + ' wiederhergestellt', 'success');
+        } catch (e) { showToast('Wiederherstellen fehlgeschlagen: ' + e.message, 'error'); }
+      },
+    });
+  } catch (e) {
+    showToast('Löschen fehlgeschlagen: ' + e.message, 'error');
+    await loadTree();
+  }
+}
+
+async function deleteSelected() {
+  const paths = Array.from(state.selected);
+  if (!paths.length) return;
+  if (!confirm(paths.length + ' Datei(en) wirklich löschen?\n\n' + paths.slice(0, 12).join('\n') + (paths.length > 12 ? '\n…' : ''))) return;
+  const owner = state.currentRepo.owner, repoName = state.currentRepo.name, branch = state.currentBranch;
+  let ok = 0, err = 0;
+  for (let i = 0; i < paths.length; i++) {
+    const p = paths[i];
+    const url = '/repos/' + owner + '/' + repoName + '/contents/' + p.split('/').map(encodeURIComponent).join('/');
+    try {
+      const existing = await api(url + '?ref=' + encodeURIComponent(branch));
+      await api(url, {
+        method: 'DELETE',
+        body: JSON.stringify({ message: 'Delete ' + p + ' via Nebula Studio', sha: existing.sha, branch: branch }),
+      });
+      state.selected.delete(p);
+      state.tree = state.tree.filter(function (e) { return e.path !== p; });
+      state.treeByPath.delete(p);
+      ok++;
+      renderFileList();
+      updateSelBar();
+    } catch (e) { err++; }
+  }
+  showToast('🗑 ' + ok + ' gelöscht' + (err ? ', ' + err + ' Fehler' : ''), err ? 'warning' : 'success');
+  if (err) await loadTree();
+  if (state.selectedFile && !state.treeByPath.has(state.selectedFile.path)) closePreview();
+}
+/* ---------- ZIP downloads ---------- */
+async function fetchBytesAt(path) {
+  const data = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+    '/contents/' + encodeURIComponent(path) + '?ref=' + encodeURIComponent(state.currentBranch));
+  const binary = atob((data.content || '').replace(/\n/g, ''));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+async function buildZip(paths, zipName, basePrefix) {
+  if (typeof JSZip === 'undefined') return showToast('ZIP-Bibliothek nicht geladen – bitte Internet prüfen', 'error');
+  if (!paths.length) return showToast('Keine Dateien ausgewählt', 'warning');
+  const MAX_FILES = 300, MAX_BYTES = 40 * 1024 * 1024;
+  let totalBytes = 0;
+  const list = [];
+  for (let i = 0; i < paths.length && list.length < MAX_FILES; i++) {
+    const e = state.treeByPath.get(paths[i]);
+    const size = e && e.size ? e.size : 0;
+    if (totalBytes + size > MAX_BYTES) continue;
+    totalBytes += size;
+    list.push(paths[i]);
+  }
+  if (!list.length) return showToast('Dateien sind zu groß für ein ZIP', 'warning');
+  const zip = new JSZip();
+  const t = showProgressToast('📦 Erstelle ZIP… 0 / ' + list.length);
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      const bytes = await fetchBytesAt(p);
+      let rel = p;
+      if (basePrefix && p.indexOf(basePrefix + '/') === 0) rel = p.slice(basePrefix.length + 1);
+      zip.file(rel, bytes);
+      t.set('📦 Erstelle ZIP… ' + (i + 1) + ' / ' + list.length);
+    }
+    const blob = await zip.generateAsync({ type: 'blob' });
+    t.done();
+    const skipped = paths.length - list.length;
+    if (skipped) showToast('ℹ ' + skipped + ' Datei(en) übersprungen (Limit 300 Dateien / 40 MB)', 'info', 3500);
+    await saveFile(zipName, blob);
+  } catch (e) {
+    t.done();
+    showToast('ZIP fehlgeschlagen: ' + e.message, 'error');
+  }
+}
+function downloadSelectedZip() {
+  const paths = Array.from(state.selected);
+  if (!paths.length) return showToast('Keine Dateien ausgewählt', 'warning');
+  buildZip(paths, 'nebula-' + state.currentRepo.name + '-' + paths.length + '-dateien.zip', state.currentPath);
+}
+function downloadFolderZip() {
+  if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error');
+  const prefix = state.currentPath;
+  const paths = state.tree.filter(function (e) {
+    return e.type === 'blob' && (!prefix || e.path.indexOf(prefix + '/') === 0) && !isHiddenPath(e.path);
+  }).map(function (e) { return e.path; });
+  const base = (prefix || state.currentRepo.name).split('/').pop() || state.currentRepo.name;
+  buildZip(paths, 'nebula-' + base + '-' + state.currentBranch + '.zip', prefix);
+}
+
+/* ---------- new file ---------- */
+function openNewFileModal() {
+  if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error');
+  $('newFileName').value = state.currentPath ? state.currentPath + '/' : '';
+  $('newFileContent').value = '';
+  $('newFileMessage').value = 'Neue Datei via Nebula Studio';
+  $('newFileOverlay').classList.add('show');
+  setTimeout(function () { $('newFileName').focus(); }, 60);
+}
+async function doCreateFile() {
+  const raw = $('newFileName').value.trim().replace(/^\/+/, '');
+  if (!raw) return showToast('Dateiname fehlt', 'error');
+  if (/\/$/.test(raw)) return showToast('Pfad darf nicht mit "/" enden', 'error');
+  if (state.treeByPath.has(raw)) return showToast('Datei existiert bereits – öffne sie zum Bearbeiten', 'warning');
+  const content = $('newFileContent').value;
+  const msg = $('newFileMessage').value.trim() || ('Neue Datei ' + raw + ' via Nebula Studio');
+  const btn = $('createFileBtn');
+  btn.disabled = true;
+  btn.textContent = 'Erstelle…';
+  try {
+    await putFileFast(raw, utf8ToBase64(content), msg);
+    $('newFileOverlay').classList.remove('show');
+    treeAdd({ path: raw, type: 'blob', sha: '', size: new TextEncoder().encode(content).length });
+    if (raw.indexOf('/') !== -1) {
+      const dir = raw.split('/').slice(0, -1).join('/');
+      if (state.currentPath !== dir) navigateTo(dir, false);
+    }
+    showToast('📄 ' + raw + ' erstellt', 'success');
+    syncTreeInBackground([raw]);
+    const entry = state.treeByPath.get(raw) || { path: raw, type: 'blob', sha: '', size: new TextEncoder().encode(content).length };
+    openFile(entry);
+  } catch (e) {
+    showToast('Erstellen fehlgeschlagen: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Erstellen';
+  }
+}
+
+/* ---------- new repository ---------- */
+function openNewRepoModal() {
+  $('newRepoName').value = '';
+  $('newRepoDesc').value = '';
+  $('newRepoPrivate').checked = true;
+  $('newRepoOverlay').classList.add('show');
+  setTimeout(function () { $('newRepoName').focus(); }, 60);
+}
+async function doCreateRepo() {
+  const name = $('newRepoName').value.trim();
+  if (!/^[A-Za-z0-9._-]+$/.test(name)) return showToast('Name: nur Buchstaben, Zahlen, . _ -', 'error');
+  const btn = $('createRepoBtn');
+  btn.disabled = true;
+  btn.textContent = 'Erstelle…';
+  try {
+    const repo = await api('/user/repos', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: name,
+        description: $('newRepoDesc').value.trim(),
+        private: $('newRepoPrivate').checked,
+        auto_init: true,
+      }),
+    });
+    $('newRepoOverlay').classList.remove('show');
+    showToast('📦 Repository "' + repo.full_name + '" erstellt', 'success');
+    await loadRepos();
+    await selectRepo(repo);
+  } catch (e) {
+    showToast('Repo konnte nicht erstellt werden: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Erstellen';
+  }
+}
+/* ---------- command palette + quick open ---------- */
+function fuzzyScore(q, text) {
+  q = q.toLowerCase();
+  text = String(text).toLowerCase();
+  if (!q) return 1;
+  const idx = text.indexOf(q);
+  if (idx !== -1) return 1000 - idx + (idx === 0 ? 200 : 0);
+  let qi = 0, score = 0, last = -1;
+  for (let i = 0; i < text.length && qi < q.length; i++) {
+    if (text[i] === q[qi]) {
+      score += (i === last + 1) ? 6 : 2;
+      if (i === 0) score += 6;
+      last = i;
+      qi++;
+    }
+  }
+  if (qi < q.length) return -1;
+  return score - text.length * 0.05;
+}
+function getCommands() {
+  return [
+    { icon: '🔎', label: 'Datei suchen', hint: 'Strg+P', run: function () { openPalette('files'); } },
+    { icon: '📱', label: 'Dateien vom Gerät hochladen', hint: 'Dateiauswahl', run: openDevicePicker },
+    { icon: '🗂', label: 'Ordner vom Gerät hochladen', hint: 'Ganzer Ordner', run: openFolderPicker },
+    { icon: '📤', label: 'Upload-Fenster öffnen', hint: 'Drag & Drop', run: openUploadModal },
+    { icon: '＋', label: 'Neue Datei erstellen', hint: 'Strg+Shift+N', run: openNewFileModal },
+    { icon: '📁', label: 'Neuen Ordner erstellen', hint: '', run: function () { if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error'); $('newFolderName').value = ''; $('folderOverlay').classList.add('show'); } },
+    { icon: '📦', label: 'Ordner als ZIP herunterladen', hint: '', run: downloadFolderZip },
+    { icon: '🕘', label: 'Commit-Historie', hint: '', run: function () { if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error'); openHistory(); } },
+    { icon: '🌿', label: 'Neuen Branch erstellen', hint: '', run: function () { if (!state.currentRepo) return showToast('Kein Repo gewählt', 'error'); $('newBranchName').value = ''; $('branchOverlay').classList.add('show'); } },
+    { icon: '➕', label: 'Neues Repository erstellen', hint: '', run: openNewRepoModal },
+    { icon: '🔄', label: 'Aktualisieren', hint: 'F5', run: function () { if (state.currentRepo) loadTree(); } },
+    { icon: '🌓', label: 'Hell / Dunkel wechseln', hint: '', run: toggleTheme },
+    { icon: '🎨', label: 'Akzentfarbe wechseln', hint: '', run: cycleAccent },
+    { icon: '⚙', label: 'Einstellungen', hint: '', run: openSettings },
+    { icon: '⌨', label: 'Tastenkürzel', hint: '?', run: openShortcuts },
+    { icon: '🚪', label: 'Abmelden', hint: '', run: function () { doLogout(); } },
+  ];
+}
+function openPalette(mode) {
+  if (mode === 'files' && !state.currentRepo) {
+    showToast('Kein Repo gewählt', 'error');
+    mode = 'commands';
+  }
+  v2.paletteMode = mode || 'commands';
+  v2.paletteIndex = 0;
+  $('paletteTitle').textContent = v2.paletteMode === 'files' ? 'Datei öffnen' : 'Befehle';
+  $('paletteIcon').textContent = v2.paletteMode === 'files' ? '🔎' : '⌘';
+  $('paletteInput').placeholder = v2.paletteMode === 'files' ? 'Dateiname suchen…' : 'Befehl suchen…';
+  $('paletteInput').value = '';
+  $('paletteOverlay').classList.add('show');
+  renderPalette();
+  setTimeout(function () { $('paletteInput').focus(); }, 50);
+}
+function renderPalette() {
+  const q = $('paletteInput').value.trim();
+  const list = $('paletteList');
+  clear(list);
+  let items;
+  if (v2.paletteMode === 'files') {
+    items = state.tree
+      .filter(function (e) { return e.type === 'blob'; })
+      .map(function (e) {
+        return { icon: fileIcon(e.path), text: e.path, hint: formatSize(e.size), score: fuzzyScore(q, e.path), entry: e };
+      })
+      .filter(function (it) { return it.score >= 0; })
+      .sort(function (a, b) { return b.score - a.score || a.text.length - b.text.length; })
+      .slice(0, 80)
+      .map(function (it) {
+        return { html: it, run: function () { openTreeFile(it.entry); } };
+      });
+  } else {
+    items = getCommands()
+      .map(function (c) { return { c: c, score: fuzzyScore(q, c.label + ' ' + c.hint) }; })
+      .filter(function (x) { return x.score >= 0; })
+      .sort(function (a, b) { return b.score - a.score; })
+      .map(function (x) { return { html: { icon: x.c.icon, text: x.c.label, hint: x.c.hint }, run: x.c.run }; });
+  }
+  v2.paletteResults = items;
+  if (v2.paletteIndex >= items.length) v2.paletteIndex = 0;
+  if (!items.length) {
+    list.appendChild(el('div', 'empty-state', v2.paletteMode === 'files' ? 'Keine Datei gefunden' : 'Kein Befehl gefunden'));
+    return;
+  }
+  items.forEach(function (it, idx) {
+    const row = el('div', 'pal-item' + (idx === v2.paletteIndex ? ' active' : ''));
+    row.appendChild(el('span', 'pal-icon', it.html.icon));
+    row.appendChild(el('span', 'pal-text', it.html.text));
+    if (it.html.hint) row.appendChild(el('span', 'pal-hint', it.html.hint));
+    row.addEventListener('mousemove', function () {
+      if (v2.paletteIndex !== idx) { v2.paletteIndex = idx; syncPaletteActive(); }
+    });
+    row.addEventListener('click', function () { runPaletteItem(idx); });
+    list.appendChild(row);
+  });
+}
+function syncPaletteActive() {
+  const rows = $('paletteList').querySelectorAll('.pal-item');
+  rows.forEach(function (r, i) {
+    r.classList.toggle('active', i === v2.paletteIndex);
+    if (i === v2.paletteIndex && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
+  });
+}
+function runPaletteItem(idx) {
+  const it = v2.paletteResults[idx];
+  if (!it) return;
+  $('paletteOverlay').classList.remove('show');
+  try { it.run(); } catch (e) { showToast('Fehler: ' + e.message, 'error'); }
+}
+function openTreeFile(entry) {
+  const dir = entry.path.indexOf('/') !== -1 ? entry.path.split('/').slice(0, -1).join('/') : '';
+  if (state.currentPath !== dir) navigateTo(dir);
+  openFile(entry);
+}
+/* ---------- commit history (pagination + detail + restore) ---------- */
+async function openHistory() {
+  v2.historySha = null;
+  v2.historyPage = 0;
+  $('historyTitle').textContent = 'Letzte Commits';
+  $('historyBackBtn').style.display = 'none';
+  $('historyOverlay').classList.add('show');
+  const body = $('historyBody');
+  clear(body);
+  const ph = el('div', 'empty-state');
+  ph.appendChild(el('span', 'spinner'));
+  ph.appendChild(document.createTextNode(' Lade Commits…'));
+  body.appendChild(ph);
+  await loadHistoryPage();
+}
+async function loadHistoryPage() {
+  const body = $('historyBody');
+  const owner = state.currentRepo.owner, repoName = state.currentRepo.name, branch = state.currentBranch;
+  const page = ++v2.historyPage;
+  try {
+    const commits = await api('/repos/' + owner + '/' + repoName +
+      '/commits?sha=' + encodeURIComponent(branch) + '&per_page=30&page=' + page);
+    const oldBtn = $('historyMoreBtn');
+    if (oldBtn) oldBtn.remove();
+    if (page === 1) clear(body);
+    if (!Array.isArray(commits) || !commits.length) {
+      if (page === 1) body.appendChild(el('div', 'empty-state', 'Keine Commits'));
+      return;
+    }
+    commits.forEach(function (c) {
+      const row = el('div', 'history-item clickable');
+      const msg = (c.commit && c.commit.message ? c.commit.message.split('\n')[0] : '');
+      row.appendChild(el('div', 'msg', msg));
+      const meta = el('div', 'meta');
+      const author = c.commit && c.commit.author ? c.commit.author.name : '';
+      const dateStr = (c.commit && c.commit.author && c.commit.author.date)
+        ? new Date(c.commit.author.date).toLocaleString('de-DE') : '';
+      meta.appendChild(document.createTextNode(author + ' · ' + dateStr + ' · '));
+      meta.appendChild(el('span', 'sha', (c.sha || '').slice(0, 7)));
+      row.appendChild(meta);
+      row.addEventListener('click', function () { openCommit(c.sha); });
+      body.appendChild(row);
+    });
+    if (commits.length === 30) {
+      const more = el('button', 'btn small', 'Mehr laden');
+      more.id = 'historyMoreBtn';
+      more.type = 'button';
+      more.style.cssText = 'display:block;margin:.8rem auto';
+      more.addEventListener('click', function () { more.remove(); loadHistoryPage(); });
+      body.appendChild(more);
+    }
+  } catch (e) {
+    if (page === 1) {
+      clear(body);
+      body.appendChild(el('div', 'empty-state', 'Fehler: ' + e.message));
+    }
+  }
+}
+async function openCommit(sha) {
+  v2.historySha = sha;
+  $('historyTitle').textContent = 'Commit ' + String(sha).slice(0, 7);
+  $('historyBackBtn').style.display = '';
+  const body = $('historyBody');
+  clear(body);
+  const ph = el('div', 'empty-state');
+  ph.appendChild(el('span', 'spinner'));
+  ph.appendChild(document.createTextNode(' Lade Commit…'));
+  body.appendChild(ph);
+  try {
+    const c = await api('/repos/' + state.currentRepo.owner + '/' + state.currentRepo.name +
+      '/commits/' + encodeURIComponent(sha));
+    clear(body);
+    const head = el('div', 'commit-head');
+    const msg = el('div', 'commit-msg', (c.commit && c.commit.message) || '');
+    msg.style.whiteSpace = 'pre-wrap';
+    head.appendChild(msg);
+    const meta = el('div', 'commit-meta');
+    const author = c.commit && c.commit.author ? c.commit.author.name : '';
+    const dateStr = (c.commit && c.commit.author && c.commit.author.date)
+      ? new Date(c.commit.author.date).toLocaleString('de-DE') : '';
+    meta.appendChild(document.createTextNode(author + ' · ' + dateStr + ' · '));
+    meta.appendChild(el('span', 'sha', String(sha).slice(0, 7)));
+    head.appendChild(meta);
+    const headActions = el('div', 'commit-actions');
+    const copyBtn = el('button', 'btn small', '⧉ SHA kopieren');
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', function () { copyText(sha, 'SHA kopiert'); });
+    const ghBtn = el('button', 'btn small', '🔗 Auf GitHub');
+    ghBtn.type = 'button';
+    ghBtn.addEventListener('click', function () {
+      openExternal('https://github.com/' + state.currentRepo.full_name + '/commit/' + sha);
+    });
+    headActions.appendChild(copyBtn);
+    headActions.appendChild(ghBtn);
+    head.appendChild(headActions);
+    body.appendChild(head);
+
+    const files = c.files || [];
+    if (!files.length) {
+      body.appendChild(el('div', 'empty-state', 'Keine Dateiänderungen'));
+      return;
+    }
+    files.forEach(function (f) {
+      const row = el('div', 'commit-file');
+      const st = f.status === 'added' ? 'A' : f.status === 'removed' ? 'D' : f.status === 'renamed' ? 'R' : 'M';
+      row.appendChild(el('span', 'cf-st cf-' + (f.status || 'modified'), st));
+      const nameEl = el('span', 'cf-name', f.filename);
+      nameEl.title = f.previous_filename ? (f.previous_filename + ' → ' + f.filename) : f.filename;
+      row.appendChild(nameEl);
+      const stat = el('span', 'cf-stat');
+      stat.appendChild(el('span', 'add', '+' + (f.additions || 0)));
+      stat.appendChild(el('span', 'del', '−' + (f.deletions || 0)));
+      row.appendChild(stat);
+      if (f.status !== 'removed') {
+        const restore = el('button', 'btn small', '♻ Wiederherstellen');
+        restore.type = 'button';
+        restore.title = 'Stand aus diesem Commit in den aktuellen Branch kopieren';
+        restore.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          restoreFromCommit(f.filename, sha, restore);
+        });
+        row.appendChild(restore);
+      }
+      row.addEventListener('click', function () {
+        const e2 = state.treeByPath.get(f.filename);
+        if (f.status !== 'removed' && e2) {
+          $('historyOverlay').classList.remove('show');
+          openTreeFile(e2);
+        }
+      });
+      body.appendChild(row);
+    });
+    body.appendChild(el('div', 'commit-hint',
+      'Klicke eine Datei, um sie im aktuellen Stand zu öffnen. „Wiederherstellen“ kopiert den Stand aus diesem Commit.'));
+  } catch (e) {
+    clear(body);
+    body.appendChild(el('div', 'empty-state', 'Fehler: ' + e.message));
+  }
+}
+async function restoreFromCommit(path, sha, btn) {
+  if (!confirm('Datei "' + path + '" auf den Stand dieses Commits zurücksetzen?')) return;
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  const owner = state.currentRepo.owner, repoName = state.currentRepo.name, branch = state.currentBranch;
+  const enc = path.split('/').map(encodeURIComponent).join('/');
+  try {
+    const src = await api('/repos/' + owner + '/' + repoName + '/contents/' + enc +
+      '?ref=' + encodeURIComponent(sha));
+    let shaNow = null;
+    try {
+      const cur = await api('/repos/' + owner + '/' + repoName + '/contents/' + enc +
+        '?ref=' + encodeURIComponent(branch));
+      shaNow = cur.sha;
+    } catch (e2) {
+      if (e2.status !== 404) throw e2;
+    }
+    const body = {
+      message: 'Restore ' + path + ' from ' + String(sha).slice(0, 7) + ' via Nebula Studio',
+      content: (src.content || '').replace(/\n/g, ''),
+      branch: branch,
+    };
+    if (shaNow) body.sha = shaNow;
+    await api('/repos/' + owner + '/' + repoName + '/contents/' + enc, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+    treeAdd({ path: path, type: 'blob', sha: '', size: src.size || 0 });
+    syncTreeInBackground([path]);
+    showToast('♻ ' + path + ' wiederhergestellt', 'success');
+    if (btn) btn.textContent = '✓ Erledigt';
+  } catch (e) {
+    showToast('Wiederherstellen fehlgeschlagen: ' + e.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = '♻ Wiederherstellen'; }
+  }
+}
+/* ---------- settings actions ---------- */
+function openSettings() {
+  applySettings();
+  $('settingsOverlay').classList.add('show');
+}
+function toggleTheme() {
+  v2.settings.theme = v2.settings.theme === 'light' ? 'dark' : 'light';
+  saveSettings();
+  applySettings();
+  showToast(v2.settings.theme === 'light' ? '☀️ Helles Design' : '🌙 Dunkles Design', 'info', 1500);
+}
+function cycleAccent() {
+  const order = ['blue', 'violet', 'emerald', 'amber', 'rose'];
+  const names = { blue: 'Blau', violet: 'Violett', emerald: 'Smaragd', amber: 'Bernstein', rose: 'Rosé' };
+  const i = order.indexOf(v2.settings.accent);
+  const next = order[(i + 1) % order.length];
+  v2.settings.accent = next;
+  saveSettings();
+  applySettings();
+  showToast('🎨 Akzent: ' + names[next], 'info', 1500);
+}
+function openShortcuts() {
+  $('shortcutsOverlay').classList.add('show');
+}
+
+/* ---------- event wiring ---------- */
+$('loginBtn').addEventListener('click', function () {
+  v2.settings.remember = !!$('loginRemember').checked;
+  saveSettings();
+}, true);
+
+$('settingsBtn').addEventListener('click', openSettings);
+$('themeBtn').addEventListener('click', toggleTheme);
+$('settingsCloseX').addEventListener('click', function () { $('settingsOverlay').classList.remove('show'); });
+$('settingsDoneBtn').addEventListener('click', function () { $('settingsOverlay').classList.remove('show'); });
+$('setShortcutsBtn').addEventListener('click', function () {
+  $('settingsOverlay').classList.remove('show');
+  openShortcuts();
+});
+$('shortcutsCloseX').addEventListener('click', function () { $('shortcutsOverlay').classList.remove('show'); });
+
+document.querySelectorAll('[data-accent-pick]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    v2.settings.accent = b.dataset.accentPick;
+    saveSettings();
+    applySettings();
+  });
+});
+document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    v2.settings.theme = b.dataset.themePick;
+    saveSettings();
+    applySettings();
+  });
+});
+$('setMotion').addEventListener('change', function (e) {
+  v2.settings.motion = e.target.checked ? 'reduced' : 'full';
+  saveSettings();
+  applySettings();
+});
+$('setCompact').addEventListener('change', function (e) {
+  v2.settings.density = e.target.checked ? 'compact' : 'comfy';
+  saveSettings();
+  applySettings();
+});
+$('setHidden').addEventListener('change', function (e) {
+  v2.settings.showHidden = e.target.checked;
+  saveSettings();
+  if (state.currentRepo) renderFileList();
+});
+$('setRemember').addEventListener('change', function (e) {
+  v2.settings.remember = e.target.checked;
+  saveSettings();
+  applySettings();
+});
+$('setFontSize').addEventListener('change', function (e) {
+  v2.settings.fontSize = parseInt(e.target.value, 10) || 13;
+  saveSettings();
+  applySettings();
+});
+$('setCommitMsg').addEventListener('input', function (e) {
+  v2.settings.commitMsg = e.target.value.trim() || 'Upload via Nebula Studio';
+  saveSettings();
+});
+
+/* new file */
+$('newFileBtn').addEventListener('click', openNewFileModal);
+$('newFileCloseX').addEventListener('click', function () { $('newFileOverlay').classList.remove('show'); });
+$('newFileCancel').addEventListener('click', function () { $('newFileOverlay').classList.remove('show'); });
+$('createFileBtn').addEventListener('click', doCreateFile);
+$('newFileContent').addEventListener('keydown', function (e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    doCreateFile();
+  }
+});
+
+/* new repo */
+$('newRepoBtn').addEventListener('click', openNewRepoModal);
+$('newRepoCloseX').addEventListener('click', function () { $('newRepoOverlay').classList.remove('show'); });
+$('newRepoCancel').addEventListener('click', function () { $('newRepoOverlay').classList.remove('show'); });
+$('createRepoBtn').addEventListener('click', doCreateRepo);
+$('newRepoName').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') doCreateRepo();
+});
+
+/* toolbar */
+$('pickBtn').addEventListener('click', openDevicePicker);
+$('zipDownBtn').addEventListener('click', downloadFolderZip);
+$('searchBtn').addEventListener('click', function () { openPalette('files'); });
+
+/* upload folder picker + folder drag&drop */
+$('uploadFolderPickBtn').addEventListener('click', function (e) {
+  e.stopPropagation();
+  $('uploadFolderInput').click();
+});
+$('uploadFolderInput').addEventListener('change', function (e) {
+  const items = Array.prototype.slice.call(e.target.files || []).map(function (f) {
+    return { file: f, rel: (f.webkitRelativePath || f.name).replace(/^\/+/, '') };
+  });
+  setUploadItems(items);
+});
+$('uploadDropzone').addEventListener('drop', function (e) {
+  handleUploadDrop(e);
+});
+
+/* preview actions */
+$('editBtn').addEventListener('click', openEditor);
+$('editCancelBtn').addEventListener('click', cancelEditor);
+$('editSaveBtn').addEventListener('click', saveEditor);
+$('copyPathBtn').addEventListener('click', function () {
+  if (state.selectedFile) copyText(state.selectedFile.path, 'Pfad kopiert');
+});
+$('rawBtn').addEventListener('click', function () {
+  if (!state.selectedFile || !state.currentRepo) return;
+  const p = state.selectedFile.path.split('/').map(encodeURIComponent).join('/');
+  copyText('https://raw.githubusercontent.com/' + state.currentRepo.full_name + '/' + state.currentBranch + '/' + p, 'Raw-URL kopiert');
+});
+$('ghBtn').addEventListener('click', function () {
+  if (!state.selectedFile || !state.currentRepo) return;
+  const p = state.selectedFile.path.split('/').map(encodeURIComponent).join('/');
+  openExternal('https://github.com/' + state.currentRepo.full_name + '/blob/' + state.currentBranch + '/' + p);
+});
+
+/* selection bar */
+$('selZipBtn').addEventListener('click', downloadSelectedZip);
+$('selCopyBtn').addEventListener('click', function () {
+  copyText(Array.from(state.selected).join('\n'), state.selected.size + ' Pfade kopiert');
+});
+$('selDelBtn').addEventListener('click', deleteSelected);
+$('selClearBtn').addEventListener('click', clearSelection);
+
+/* history */
+$('historyBackBtn').addEventListener('click', function () { openHistory(); });
+
+/* palette */
+$('paletteInput').addEventListener('input', function () {
+  v2.paletteIndex = 0;
+  renderPalette();
+});
+$('paletteInput').addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    if (v2.paletteResults.length) { v2.paletteIndex = (v2.paletteIndex + 1) % v2.paletteResults.length; syncPaletteActive(); }
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (v2.paletteResults.length) { v2.paletteIndex = (v2.paletteIndex - 1 + v2.paletteResults.length) % v2.paletteResults.length; syncPaletteActive(); }
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    runPaletteItem(v2.paletteIndex);
+  }
+});
+
+/* backdrop close for all overlays (also new ones) */
+document.querySelectorAll('.overlay').forEach(function (o) {
+  o.addEventListener('click', function (e) { if (e.target === o) o.classList.remove('show'); });
+});
+
+/* keyboard shortcuts (capture phase, so the old handler does not swallow them) */
+document.addEventListener('keydown', function (e) {
+  const tgt = e.target;
+  const typing = tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA' || tgt.tagName === 'SELECT' || tgt.isContentEditable);
+  if (e.key === 'Escape') {
+    const openOv = document.querySelectorAll('.overlay.show');
+    if (openOv.length) {
+      e.preventDefault();
+      e.stopPropagation();
+      openOv.forEach(function (o) { o.classList.remove('show'); });
+      return;
+    }
+    if (v2.editing && $('editBar').style.display !== 'none') {
+      e.preventDefault();
+      e.stopPropagation();
+      cancelEditor();
+      return;
+    }
+    return;
+  }
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); openPalette('commands'); return; }
+  if (mod && e.key.toLowerCase() === 'p') { e.preventDefault(); e.stopPropagation(); openPalette('files'); return; }
+  if (mod && e.key.toLowerCase() === 's' && v2.editing) { e.preventDefault(); e.stopPropagation(); saveEditor(); return; }
+  if (typing) return;
+  if (mod && e.key.toLowerCase() === 'e' && state.selectedFile) {
+    e.preventDefault(); e.stopPropagation();
+    if (v2.selectedText !== null) openEditor();
+    return;
+  }
+  if (mod && e.shiftKey && e.key.toLowerCase() === 'n') { e.preventDefault(); e.stopPropagation(); openNewFileModal(); return; }
+  if (mod && e.shiftKey && e.key.toLowerCase() === 'u') { e.preventDefault(); e.stopPropagation(); openDevicePicker(); return; }
+  if (e.key === 'F2' && state.selectedFile) { e.preventDefault(); e.stopPropagation(); openRenameModal(state.selectedFile); return; }
+  if (e.key === '?' && !mod) { e.preventDefault(); e.stopPropagation(); openShortcuts(); return; }
+}, true);
+
+/* Android hardware back button */
+(function () {
+  if (!isNativeApp()) return;
+  try {
+    const App = nativePlugin('App');
+    if (!App) return;
+    App.addListener('backButton', function () {
+      const ov = document.querySelector('.overlay.show');
+      if (ov) { ov.classList.remove('show'); return; }
+      if ($('previewPane').style.display !== 'none') { closePreview(); return; }
+      if ($('sidebar').classList.contains('open')) { closeMobileSidebar(); return; }
+      if (state.currentPath) {
+        navigateTo(state.currentPath.split('/').slice(0, -1).join('/'));
+        return;
+      }
+      try { App.minimizeApp(); } catch (_) { try { App.exitApp(); } catch (__) {} }
+    });
+  } catch (_) {}
+})();
+
+/* ---------- init ---------- */
+loadSettings();
+applySettings();
+updateSelBar();
+
 </script>
 </body>
 </html>

@@ -1,0 +1,82 @@
+name: Build Nebula Repo Studio APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'github3.html'
+      - 'nebula-app/**'
+      - '.github/workflows/nebula-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nebula-app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Install npm packages
+        run: npm install --no-audit --no-fund
+
+      - name: Download JSZip for the app bundle
+        run: |
+          mkdir -p www
+          curl -fL --retry 5 --retry-delay 3 -o www/jszip.min.js "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"
+          test -s www/jszip.min.js
+          wc -c www/jszip.min.js
+
+      - name: Build app page from github3.html
+        run: node prepare.mjs
+
+      - name: Add Android platform and sync the app
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-repo-studio-debug-apk
+          path: nebula-app/android/app/build/outputs/apk/debug/app-debug.apk
+          compression-level: 0
+
+      - name: Publish APK to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk nebula-repo-studio.apk
+          ls -lh nebula-repo-studio.apk
+          gh release view nebula-apk > /dev/null 2>&1 || gh release create nebula-apk --title "Nebula Repo Studio APK" --notes "Android app for Nebula Repo Studio (github3.html). Manage GitHub repos from your phone: pick files and folders from the device, edit files, download ZIPs, restore commits. Built from /nebula-app by GitHub Actions. Download nebula-repo-studio.apk below." --latest=false
+          gh release upload nebula-apk nebula-repo-studio.apk --clobber

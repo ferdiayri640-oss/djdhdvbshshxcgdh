@@ -1,0 +1,11 @@
+{
+  "appId": "gg.obliviondbf.nebula",
+  "appName": "Nebula Repo Studio",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+android/
+www/index.html
+www/jszip.min.js
+.DS_Store
